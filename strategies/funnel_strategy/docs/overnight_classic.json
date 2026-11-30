@@ -1,55 +1,55 @@
 {
   "title": "最严格杨永兴版 · 14:30 全市场主板",
   "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
-  "date": "2026-11-27",
-  "updated": "2026-11-27 06:52:57",
+  "date": "2026-11-30",
+  "updated": "2026-11-30 06:38:08",
   "steps": [
     {
       "name": "14:30-14:50 尾盘窗口",
-      "pass": 5,
+      "pass": 18,
       "eliminated": "",
       "rule": "只做尾盘，不碰 14:55 突击拉高"
     },
     {
       "name": "主板 + 涨幅 3%~5%",
-      "pass": 5,
+      "pass": 18,
       "eliminated": "",
       "rule": "仅 60/00 主板，排除 300/688/ST"
     },
     {
       "name": "近 20 日涨停基因",
-      "pass": 5,
+      "pass": 18,
       "eliminated": "",
       "rule": "近 20 个交易日至少一次涨停"
     },
     {
       "name": "量比 > 1",
-      "pass": 5,
+      "pass": 18,
       "eliminated": "",
       "rule": "当日量能高于近 5 日均量"
     },
     {
       "name": "换手率 5%~10%",
-      "pass": 5,
+      "pass": 18,
       "eliminated": "",
       "rule": "兼顾流动性与不过热"
     },
     {
       "name": "流通市值 50~200亿",
-      "pass": 5,
+      "pass": 18,
       "eliminated": "",
       "rule": "中盘弹性区间"
     },
     {
       "name": "VWAP + 强于大盘",
-      "pass": 5,
+      "pass": 18,
       "eliminated": 0,
       "rule": "全天在 VWAP 上方，且强于上证/深证"
     },
     {
       "name": "回踩 VWAP 不破",
-      "pass": 0,
-      "eliminated": 5,
+      "pass": 4,
+      "eliminated": 14,
       "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"
     }
   ],
@@ -57,95 +57,344 @@
     {
       "code": "002226.SZ",
       "name": "江南化工",
-      "score": 81.6,
-      "entry": 5.86,
-      "stop": 5.784,
-      "target": 6.036,
-      "quant_score": 81.6,
+      "score": 99.2,
+      "entry": 6.19,
+      "stop": 5.991,
+      "target": 6.376,
+      "quant_score": 99.2,
       "tags": [
         "VWAP上方",
+        "强于大盘",
         "待确认"
       ],
       "source": "腾讯1m",
-      "vwap": 5.784,
-      "pct_chg": 3.16,
+      "vwap": 5.991,
+      "pct_chg": 4.92,
       "confirmed": false,
       "path": "待确认"
     },
     {
-      "code": "601929.SH",
-      "name": "吉视传媒",
-      "score": 93.9,
-      "entry": 2.35,
-      "stop": 2.3,
-      "target": 2.421,
-      "quant_score": 93.9,
+      "code": "002249.SZ",
+      "name": "大洋电机",
+      "score": 86.3,
+      "entry": 6.84,
+      "stop": 6.724,
+      "target": 7.045,
+      "quant_score": 86.3,
       "tags": [
         "VWAP上方",
+        "强于大盘",
         "待确认"
       ],
       "source": "腾讯1m",
-      "vwap": 2.3,
-      "pct_chg": 4.39,
+      "vwap": 6.724,
+      "pct_chg": 3.63,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "603687.SH",
+      "name": "大胜达",
+      "score": 80.0,
+      "entry": 14.08,
+      "stop": 14.265,
+      "target": 14.502,
+      "quant_score": 80.0,
+      "tags": [
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 14.265,
+      "pct_chg": 3.0,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "600666.SH",
+      "name": "奥瑞德",
+      "score": 91.7,
+      "entry": 3.0,
+      "stop": 2.968,
+      "target": 3.09,
+      "quant_score": 91.7,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 2.968,
+      "pct_chg": 4.17,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "002310.SZ",
+      "name": "东方新能",
+      "score": 84.0,
+      "entry": 2.43,
+      "stop": 2.399,
+      "target": 2.503,
+      "quant_score": 84.0,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 2.399,
+      "pct_chg": 3.4,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "002580.SZ",
+      "name": "圣阳股份",
+      "score": 83.2,
+      "entry": 15.81,
+      "stop": 15.569,
+      "target": 16.284,
+      "quant_score": 83.2,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 15.569,
+      "pct_chg": 3.32,
       "confirmed": false,
       "path": "待确认"
     },
     {
       "code": "002181.SZ",
       "name": "粤 传 媒",
-      "score": 98.5,
-      "entry": 8.8,
-      "stop": 8.577,
-      "target": 9.064,
-      "quant_score": 98.5,
+      "score": 92.8,
+      "entry": 9.24,
+      "stop": 9.045,
+      "target": 9.517,
+      "quant_score": 92.8,
       "tags": [
         "VWAP上方",
+        "强于大盘",
         "待确认"
       ],
       "source": "腾讯1m",
-      "vwap": 8.577,
-      "pct_chg": 4.85,
+      "vwap": 9.045,
+      "pct_chg": 4.28,
       "confirmed": false,
       "path": "待确认"
     },
     {
       "code": "002292.SZ",
       "name": "奥飞娱乐",
-      "score": 93.4,
-      "entry": 7.66,
-      "stop": 7.523,
-      "target": 7.89,
-      "quant_score": 93.4,
+      "score": 81.1,
+      "entry": 7.97,
+      "stop": 7.83,
+      "target": 8.209,
+      "quant_score": 81.1,
       "tags": [
         "VWAP上方",
+        "强于大盘",
         "待确认"
       ],
       "source": "腾讯1m",
-      "vwap": 7.523,
-      "pct_chg": 4.34,
+      "vwap": 7.83,
+      "pct_chg": 3.11,
       "confirmed": false,
       "path": "待确认"
     },
     {
-      "code": "002026.SZ",
-      "name": "山东威达",
-      "score": 98.4,
-      "entry": 11.83,
-      "stop": 11.602,
-      "target": 12.185,
-      "quant_score": 98.4,
+      "code": "002190.SZ",
+      "name": "成飞集成",
+      "score": 90.3,
+      "entry": 22.16,
+      "stop": 21.987,
+      "target": 22.825,
+      "quant_score": 90.3,
+      "tags": [
+        "VWAP上方",
+        "回踩不破",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 21.987,
+      "pct_chg": 4.03,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "000593.SZ",
+      "name": "德龙汇能",
+      "score": 81.0,
+      "entry": 23.64,
+      "stop": 23.461,
+      "target": 24.349,
+      "quant_score": 81.0,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 23.461,
+      "pct_chg": 3.1,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "002421.SZ",
+      "name": "达实智能",
+      "score": 98.0,
+      "entry": 2.85,
+      "stop": 2.779,
+      "target": 2.936,
+      "quant_score": 98.0,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 2.779,
+      "pct_chg": 4.8,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "603166.SH",
+      "name": "福达股份",
+      "score": 83.0,
+      "entry": 11.54,
+      "stop": 11.285,
+      "target": 11.886,
+      "quant_score": 83.0,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 11.285,
+      "pct_chg": 3.3,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "002045.SZ",
+      "name": "国光电器",
+      "score": 81.3,
+      "entry": 9.57,
+      "stop": 9.318,
+      "target": 9.857,
+      "quant_score": 81.3,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 9.318,
+      "pct_chg": 3.13,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "600088.SH",
+      "name": "中视传媒",
+      "score": 86.7,
+      "entry": 12.66,
+      "stop": 12.603,
+      "target": 13.04,
+      "quant_score": 86.7,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 12.603,
+      "pct_chg": 3.67,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "001314.SZ",
+      "name": "亿道信息",
+      "score": 83.5,
+      "entry": 40.75,
+      "stop": 40.049,
+      "target": 41.973,
+      "quant_score": 83.5,
       "tags": [
         "VWAP上方",
         "待确认"
       ],
       "source": "腾讯1m",
-      "vwap": 11.602,
-      "pct_chg": 4.84,
+      "vwap": 40.049,
+      "pct_chg": 3.35,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "001233.SZ",
+      "name": "海安集团",
+      "score": 94.0,
+      "entry": 40.84,
+      "stop": 40.046,
+      "target": 42.065,
+      "quant_score": 94.0,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 40.046,
+      "pct_chg": 4.4,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "002824.SZ",
+      "name": "和胜股份",
+      "score": 93.6,
+      "entry": 16.55,
+      "stop": 16.133,
+      "target": 17.047,
+      "quant_score": 93.6,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 16.133,
+      "pct_chg": 4.36,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "603248.SH",
+      "name": "锡华科技",
+      "score": 98.6,
+      "entry": 14.88,
+      "stop": 14.557,
+      "target": 15.326,
+      "quant_score": 98.6,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 14.557,
+      "pct_chg": 4.86,
       "confirmed": false,
       "path": "待确认"
     }
   ],
-  "candidate_count": 5,
-  "confirmed_count": 0,
+  "candidate_count": 18,
+  "confirmed_count": 4,
   "note": "严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。"
 }
