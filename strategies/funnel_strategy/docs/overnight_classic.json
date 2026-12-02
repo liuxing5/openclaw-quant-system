@@ -2,7 +2,7 @@
   "title": "最严格杨永兴版 · 14:30 全市场主板",
   "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
   "date": "2026-12-02",
-  "updated": "2026-12-02 03:25:03",
+  "updated": "2026-12-02 06:38:17",
   "steps": [
     {
       "name": "14:30-14:50 尾盘窗口",
@@ -43,18 +43,210 @@
     {
       "name": "VWAP + 强于大盘",
       "pass": 10,
-      "eliminated": 10,
+      "eliminated": 0,
       "rule": "全天在 VWAP 上方，且强于上证/深证"
     },
     {
       "name": "回踩 VWAP 不破",
-      "pass": 0,
-      "eliminated": 10,
+      "pass": 8,
+      "eliminated": 2,
       "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"
     }
   ],
-  "candidates": [],
-  "candidate_count": 0,
-  "confirmed_count": 0,
+  "candidates": [
+    {
+      "code": "603618.SH",
+      "name": "杭电股份",
+      "score": 81.4,
+      "entry": 23.66,
+      "stop": 23.482,
+      "target": 24.37,
+      "quant_score": 81.4,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 23.482,
+      "pct_chg": 3.14,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "603678.SH",
+      "name": "火炬电子",
+      "score": 87.9,
+      "entry": 32.48,
+      "stop": 31.914,
+      "target": 33.454,
+      "quant_score": 87.9,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 31.914,
+      "pct_chg": 3.79,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "600589.SH",
+      "name": "大位科技",
+      "score": 86.0,
+      "entry": 6.63,
+      "stop": 6.561,
+      "target": 6.829,
+      "quant_score": 86.0,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 6.561,
+      "pct_chg": 3.6,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "603773.SH",
+      "name": "沃格光电",
+      "score": 91.2,
+      "entry": 56.28,
+      "stop": 55.71,
+      "target": 57.968,
+      "quant_score": 91.2,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 55.71,
+      "pct_chg": 4.12,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "603936.SH",
+      "name": "博敏电子",
+      "score": 93.0,
+      "entry": 14.09,
+      "stop": 13.956,
+      "target": 14.513,
+      "quant_score": 93.0,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 13.956,
+      "pct_chg": 4.3,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "600345.SH",
+      "name": "长江通信",
+      "score": 99.2,
+      "entry": 38.38,
+      "stop": 38.105,
+      "target": 39.531,
+      "quant_score": 99.2,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 38.105,
+      "pct_chg": 4.92,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "000510.SZ",
+      "name": "新金路",
+      "score": 82.3,
+      "entry": 8.97,
+      "stop": 8.884,
+      "target": 9.239,
+      "quant_score": 82.3,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 8.884,
+      "pct_chg": 3.23,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "605178.SH",
+      "name": "时空科技",
+      "score": 80.7,
+      "entry": 59.92,
+      "stop": 58.966,
+      "target": 61.718,
+      "quant_score": 80.7,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 58.966,
+      "pct_chg": 3.07,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "002885.SZ",
+      "name": "京泉华",
+      "score": 98.4,
+      "entry": 20.61,
+      "stop": 20.467,
+      "target": 21.228,
+      "quant_score": 98.4,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 20.467,
+      "pct_chg": 4.84,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "603686.SH",
+      "name": "福龙马",
+      "score": 91.7,
+      "entry": 12.86,
+      "stop": 12.767,
+      "target": 13.246,
+      "quant_score": 91.7,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "14:30新高",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 12.767,
+      "pct_chg": 4.17,
+      "confirmed": true,
+      "path": "原版确认"
+    }
+  ],
+  "candidate_count": 10,
+  "confirmed_count": 8,
   "note": "严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。"
 }
