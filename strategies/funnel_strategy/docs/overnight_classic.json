@@ -2,7 +2,7 @@
   "title": "最严格杨永兴版 · 14:30 全市场主板",
   "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
   "date": "2026-12-08",
-  "updated": "2026-12-07 20:07:11",
+  "updated": "2026-12-08 06:37:42",
   "steps": [
     {
       "name": "14:30-14:50 尾盘窗口",
@@ -43,7 +43,7 @@
     {
       "name": "VWAP + 强于大盘",
       "pass": 2,
-      "eliminated": 2,
+      "eliminated": 0,
       "rule": "全天在 VWAP 上方，且强于上证/深证"
     },
     {
@@ -53,8 +53,47 @@
       "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"
     }
   ],
-  "candidates": [],
-  "candidate_count": 0,
+  "candidates": [
+    {
+      "code": "600961.SH",
+      "name": "株冶集团",
+      "score": 90.7,
+      "entry": 17.09,
+      "stop": 16.663,
+      "target": 17.603,
+      "quant_score": 90.7,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 16.663,
+      "pct_chg": 4.07,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "002959.SZ",
+      "name": "小熊电器",
+      "score": 96.3,
+      "entry": 41.52,
+      "stop": 39.688,
+      "target": 42.766,
+      "quant_score": 96.3,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 39.688,
+      "pct_chg": 4.63,
+      "confirmed": false,
+      "path": "待确认"
+    }
+  ],
+  "candidate_count": 2,
   "confirmed_count": 0,
   "note": "严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。"
 }
