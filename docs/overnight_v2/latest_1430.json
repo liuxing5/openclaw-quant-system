@@ -1,7 +1,7 @@
 {
   "trade_date": "2026-12-10",
   "scan_time": "14:30",
-  "scan_completed_at": "2026-12-10 05:31:23",
+  "scan_completed_at": "2026-12-10 05:34:23",
   "entry_window": "14:40-14:50",
   "universe": 5226,
   "breadth": 0.2252,
@@ -18,7 +18,7 @@
     "A级": 3,
     "B级": 1,
     "C级": 2,
-    "scan_completed_at": "2026-12-10 05:31:23"
+    "scan_completed_at": "2026-12-10 05:34:23"
   },
   "candidates": [
     {
