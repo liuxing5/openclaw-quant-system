@@ -2,59 +2,134 @@
   "title": "最严格杨永兴版 · 14:30 全市场主板",
   "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
   "date": "2026-12-10",
-  "updated": "2026-12-09 21:34:39",
+  "updated": "2026-12-10 06:37:17",
   "steps": [
     {
       "name": "14:30-14:50 尾盘窗口",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "只做尾盘，不碰 14:55 突击拉高"
     },
     {
       "name": "主板 + 涨幅 3%~5%",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "仅 60/00 主板，排除 300/688/ST"
     },
     {
       "name": "近 20 日涨停基因",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "近 20 个交易日至少一次涨停"
     },
     {
       "name": "量比 > 1",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "当日量能高于近 5 日均量"
     },
     {
       "name": "换手率 5%~10%",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "兼顾流动性与不过热"
     },
     {
       "name": "流通市值 50~200亿",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "中盘弹性区间"
     },
     {
       "name": "VWAP + 强于大盘",
-      "pass": 2,
-      "eliminated": 2,
+      "pass": 4,
+      "eliminated": 0,
       "rule": "全天在 VWAP 上方，且强于上证/深证"
     },
     {
       "name": "回踩 VWAP 不破",
-      "pass": 0,
+      "pass": 2,
       "eliminated": 2,
       "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"
     }
   ],
-  "candidates": [],
-  "candidate_count": 0,
-  "confirmed_count": 0,
+  "candidates": [
+    {
+      "code": "600171.SH",
+      "name": "上海贝岭",
+      "score": 81.6,
+      "entry": 23.31,
+      "stop": 22.942,
+      "target": 24.009,
+      "quant_score": 81.6,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 22.942,
+      "pct_chg": 3.16,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "600114.SH",
+      "name": "东睦股份",
+      "score": 82.2,
+      "entry": 21.21,
+      "stop": 21.286,
+      "target": 21.846,
+      "quant_score": 82.2,
+      "tags": [
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 21.286,
+      "pct_chg": 3.22,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "603031.SH",
+      "name": "安孚科技",
+      "score": 100.0,
+      "entry": 27.23,
+      "stop": 27.533,
+      "target": 28.047,
+      "quant_score": 100.0,
+      "tags": [
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 27.533,
+      "pct_chg": 5.0,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "601595.SH",
+      "name": "上海电影",
+      "score": 94.3,
+      "entry": 30.23,
+      "stop": 30.011,
+      "target": 31.137,
+      "quant_score": 94.3,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 30.011,
+      "pct_chg": 4.43,
+      "confirmed": true,
+      "path": "原版确认"
+    }
+  ],
+  "candidate_count": 4,
+  "confirmed_count": 2,
   "note": "严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。"
 }
