@@ -154,8 +154,8 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     <div>
       <h1>📊 六策略对比选股系统</h1>
       <div class="sub">
-        报告日期: 2026-10-29 | 生成: 2026-12-10 15:24:51
-        <input type="date" class="date-input" id="datePicker" value="2026-10-29" min="2026-01-05" max="2026-12-10" onchange="switchDate(this.value)">
+        报告日期: 2026-10-29 | 生成: 2026-12-11 09:58:17
+        <input type="date" class="date-input" id="datePicker" value="2026-10-29" min="2026-01-05" max="2026-12-11" onchange="switchDate(this.value)">
       </div>
     </div>
     <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
@@ -226,7 +226,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="step-pass">2</span>
               
               <span class="rule-inline">综合评分≥阈值(85+)，量化+情绪加权</span>
-            </div><div class="step-note"> 情绪正常·涨停池异常(55分)</div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-12-09 · 候选 998 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-10（北京时间） · 数据截止 2026-12-09</div></div>
+            </div><div class="step-note"> 情绪正常·涨停池异常(55分)</div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-12-10 · 候选 1007 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-11（北京时间） · 数据截止 2026-12-10</div></div>
     <div style="overflow-x:auto;margin:8px 0;">
     <div style="font-size:.7rem;color:var(--text-secondary);margin-bottom:4px;">前向收益统计</div>
     <table style="width:100%;font-size:.68rem;border-collapse:collapse;white-space:nowrap;">
@@ -250,28 +250,28 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
         </tr>
         <tr>
           <td><strong>20日</strong></td>
-          <td>626</td>
+          <td>630</td>
           <td style="color:#f85149"><strong>25.1%</strong></td>
-          <td>-8.74%</td>
+          <td>-8.75%</td>
           <td>-15.09%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.76</td>
-          <td>-4.43%</td>
-          <td style="color:#f85149">-4.31%</td>
+          <td>-0.77</td>
+          <td>-4.39%</td>
+          <td style="color:#f85149">-4.36%</td>
           <td>n=10 +13.41% t=0.77</td>
         </tr>
         <tr>
           <td><strong>60日</strong></td>
-          <td>441</td>
-          <td style="color:#f85149"><strong>16.8%</strong></td>
-          <td>-21.96%</td>
-          <td>-29.04%</td>
+          <td>448</td>
+          <td style="color:#f85149"><strong>16.7%</strong></td>
+          <td>-21.86%</td>
+          <td>-28.56%</td>
           <td>0.0%</td>
           <td>0.0%</td>
           <td>-0.88</td>
-          <td>-11.19%</td>
-          <td style="color:#f85149">-10.77%</td>
+          <td>-11.26%</td>
+          <td style="color:#f85149">-10.60%</td>
           <td>n=3 -31.93% t=-3.97</td>
         </tr></tbody>
     </table>
@@ -279,10 +279,10 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
       含交易成本 0.25%（买 0.10%+卖 0.15%） · 基准=全市场等权同窗口 · 非重叠=窗口不重叠的独立子样本
       （价格为前复权价）<br>* p&lt;0.05，** p&lt;0.01；t 检验用 Student-t 分布，按评估日聚类（同日截面相关聚合为日均值）并以 日数//窗口 校正重叠；n_eff&lt;10 标注&#x27;低功效&#x27;不作显著性结论；多重比较未校正，参数与评估同区间，p 值偏乐观
     </div>
-    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.63 · 20日 t=-0.29（低功效） · 60日 t=-0.41（低功效）</div>
-    </div><div style="font-size:.66rem;color:var(--text-secondary);margin-top:4px;">隔夜段 -1.62% t=-7.05 · 日内段 -0.30% t=-2.02（验证"A股隔夜收益为负"文献结论）</div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 21 · 无入场价 32 · 无出场价 23</div></div>
+    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.63 · 20日 t=-0.30（低功效） · 60日 t=-0.40（低功效）</div>
+    </div><div style="font-size:.66rem;color:var(--text-secondary);margin-top:4px;">隔夜段 -1.63% t=-7.07 · 日内段 -0.29% t=-2.01（验证"A股隔夜收益为负"文献结论）</div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 25 · 无入场价 32 · 无出场价 23</div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">候选标的 (3只)</h3>
-      <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ 八步法候选日期 <strong>2026-10-29</strong> · 滞后 <strong>42</strong> 天（非当日数据，回看窗口 7 天）</div>
+      <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ 八步法候选日期 <strong>2026-10-29</strong> · 滞后 <strong>43</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid"><div class="path-group"><div class="path-label path-upper" style="margin-bottom:8px;">高位路径</div><div class="cards-grid">
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-603279','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -381,7 +381,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="step-pass">0</span>
               
               <span class="rule-inline">14:30后买入；止损=入场价-1ATR（上限8%）；目标=入场价+2ATR；盈亏比≥2:1</span>
-            </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-12-09 · 候选 404 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-10（北京时间） · 数据截止 2026-12-09</div></div>
+            </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-12-09 · 候选 404 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-11（北京时间） · 数据截止 2026-12-10</div></div>
     <div style="overflow-x:auto;margin:8px 0;">
     <div style="font-size:.7rem;color:var(--text-secondary);margin-bottom:4px;">前向收益统计</div>
     <table style="width:100%;font-size:.68rem;border-collapse:collapse;white-space:nowrap;">
@@ -405,28 +405,28 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
         </tr>
         <tr>
           <td><strong>20日</strong></td>
-          <td>388</td>
-          <td style="color:#f85149"><strong>35.6%</strong></td>
-          <td>-3.73%</td>
+          <td>389</td>
+          <td style="color:#f85149"><strong>35.5%</strong></td>
+          <td>-3.76%</td>
           <td>-6.27%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.53</td>
-          <td>-2.96%</td>
-          <td style="color:#f85149">-0.77%</td>
+          <td>-0.54</td>
+          <td>-2.92%</td>
+          <td style="color:#f85149">-0.85%</td>
           <td>n=10 +0.39% t=0.04</td>
         </tr>
         <tr>
           <td><strong>60日</strong></td>
-          <td>315</td>
-          <td style="color:#f85149"><strong>31.7%</strong></td>
-          <td>-9.09%</td>
-          <td>-18.77%</td>
+          <td>320</td>
+          <td style="color:#f85149"><strong>31.9%</strong></td>
+          <td>-8.95%</td>
+          <td>-17.98%</td>
           <td>0.0%</td>
           <td>0.0%</td>
           <td>-0.39</td>
-          <td>-10.98%</td>
-          <td style="color:#3fb950">+1.90%</td>
+          <td>-11.08%</td>
+          <td style="color:#3fb950">+2.13%</td>
           <td>n=3 -22.73% t=-1.42</td>
         </tr></tbody>
     </table>
@@ -434,10 +434,10 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
       含交易成本 0.25%（买 0.10%+卖 0.15%） · 基准=全市场等权同窗口 · 非重叠=窗口不重叠的独立子样本
       （价格为前复权价）<br>* p&lt;0.05，** p&lt;0.01；t 检验用 Student-t 分布，按评估日聚类（同日截面相关聚合为日均值）并以 日数//窗口 校正重叠；n_eff&lt;10 标注&#x27;低功效&#x27;不作显著性结论；多重比较未校正，参数与评估同区间，p 值偏乐观
     </div>
-    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.26 · 20日 t=-0.15（低功效） · 60日 t=0.03（低功效）</div>
+    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.26 · 20日 t=-0.17（低功效） · 60日 t=0.04（低功效）</div>
     </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 2 · 无入场价 1 · 无出场价 2</div></div>
       
-      <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ 漏斗候选日期 <strong>2026-10-29</strong> · 滞后 <strong>42</strong> 天（非当日数据，回看窗口 7 天）</div>
+      <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ 漏斗候选日期 <strong>2026-10-29</strong> · 滞后 <strong>43</strong> 天（非当日数据，回看窗口 7 天）</div>
       
     </div>
 
@@ -471,7 +471,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
           <span class="step-name">精选标记</span>
           <span class="step-pass">5</span>
           <span class="rule-inline">综合评分≥25分且多源交叉验证(≥2个独立信号源)标记为精选，最多取5只</span>
-        </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-11-20 · 候选 2888 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-10（北京时间） · 数据截止 2026-12-09</div></div>
+        </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-11-20 · 候选 2888 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-11（北京时间） · 数据截止 2026-12-10</div></div>
     <div style="overflow-x:auto;margin:8px 0;">
     <div style="font-size:.7rem;color:var(--text-secondary);margin-bottom:4px;">前向收益统计</div>
     <table style="width:100%;font-size:.68rem;border-collapse:collapse;white-space:nowrap;">
@@ -482,15 +482,15 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     <tbody>
         <tr>
           <td><strong>10日</strong></td>
-          <td>2595</td>
-          <td style="color:#f85149"><strong>39.5%</strong></td>
-          <td>-1.34%</td>
-          <td>-5.24%</td>
+          <td>2610</td>
+          <td style="color:#f85149"><strong>39.7%</strong></td>
+          <td>-1.26%</td>
+          <td>-5.09%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.49</td>
-          <td>-1.08%</td>
-          <td style="color:#f85149">-0.26%</td>
+          <td>-0.47</td>
+          <td>-0.95%</td>
+          <td style="color:#f85149">-0.30%</td>
           <td>n=21 -6.70% t=-1.39</td>
         </tr>
         <tr>
@@ -508,15 +508,15 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
         </tr>
         <tr>
           <td><strong>60日</strong></td>
-          <td>2000</td>
-          <td style="color:#f85149"><strong>22.3%</strong></td>
-          <td>-14.80%</td>
-          <td>-31.30%</td>
+          <td>2015</td>
+          <td style="color:#f85149"><strong>22.1%</strong></td>
+          <td>-15.03%</td>
+          <td>-31.64%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.68</td>
-          <td>-9.92%</td>
-          <td style="color:#f85149">-4.88%</td>
+          <td>-0.69</td>
+          <td>-9.98%</td>
+          <td style="color:#f85149">-5.05%</td>
           <td>n=3 +22.11% t=0.46</td>
         </tr></tbody>
     </table>
@@ -524,10 +524,10 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
       含交易成本 0.25%（买 0.10%+卖 0.15%） · 基准=全市场等权同窗口 · 非重叠=窗口不重叠的独立子样本
       （价格为前复权价）<br>* p&lt;0.05，** p&lt;0.01；t 检验用 Student-t 分布，按评估日聚类（同日截面相关聚合为日均值）并以 日数//窗口 校正重叠；n_eff&lt;10 标注&#x27;低功效&#x27;不作显著性结论；多重比较未校正，参数与评估同区间，p 值偏乐观
     </div>
-    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.22 · 20日 t=-0.26（低功效） · 60日 t=-0.26（低功效）</div>
-    </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 15 · 无入场价 249 · 无出场价 13</div></div>
+    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.24 · 20日 t=-0.26（低功效） · 60日 t=-0.26（低功效）</div>
+    </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 0 · 无入场价 249 · 无出场价 13</div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">候选标的 (15只)</h3>
-      <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ LLM多源候选日期 <strong>2026-10-29</strong> · 滞后 <strong>42</strong> 天（非当日数据，回看窗口 7 天）</div>
+      <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ LLM多源候选日期 <strong>2026-10-29</strong> · 滞后 <strong>43</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid">
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300750','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -714,7 +714,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
           <span class="step-pass">8 只</span>
         </div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">今日候选 (8只)</h3>
-      <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ 主升浪候选日期 <strong>2026-10-29</strong> · 滞后 <strong>42</strong> 天（非当日数据，回看窗口 7 天）</div>
+      <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ 主升浪候选日期 <strong>2026-10-29</strong> · 滞后 <strong>43</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid">
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-688818','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -756,7 +756,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
           <div class="cand-header">
             <div>
               <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-601328" target="_blank" style="color:inherit;text-decoration:none">601328.SH</a></span>
-              <span class="cand-name">交通银行</span>
+              <span class="cand-name">XD交通银</span>
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">主升浪</span>
               
             </div>
@@ -810,35 +810,35 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
 
     <!-- ========== 回调买入法 ========== -->
     <div class="section">
-      <h2>🪝 回调买入法<span class="section-subtitle">2026-12-10 07:33:46</span></h2>
+      <h2>🪝 回调买入法<span class="section-subtitle">2026-12-11 09:42:45</span></h2>
       <div class="steps-area" style="overflow-y:auto;">
         <div class="step-row">
           <span class="step-name">扫描日期</span>
-          <span class="rule-inline">2026-12-09</span>
+          <span class="rule-inline">2026-12-10</span>
         </div>
         <div class="step-row" title="成交额≥0.5亿 · 股价≥3元 · 非ST · 上市≥60天 · 当日未涨停(按板块规则)">
           <span class="step-name">流动性/风控</span>
-          <span class="step-pass">2680</span>
+          <span class="step-pass">3372</span>
           <span class="rule-inline">成交额≥0.5亿 · 股价≥3元 · 非ST · 上市≥60天 · 当日未涨停(按板块规则)</span>
         </div>
         <div class="step-row" title="120日动能居当日截面前30% · EMA9>EMA21>EMA50 多头 · 收盘>EMA50">
           <span class="step-name">强势股筛选</span>
-          <span class="step-pass">552</span>
+          <span class="step-pass">687</span>
           <span class="rule-inline">120日动能居当日截面前30% · EMA9>EMA21>EMA50 多头 · 收盘>EMA50</span>
         </div>
         <div class="step-row" title="自20日高点回撤5%~25% · 低点触及EMA21/EMA50(±3%) · 回调段缩量">
           <span class="step-name">回调至支撑</span>
-          <span class="step-pass">40</span>
+          <span class="step-pass">83</span>
           <span class="rule-inline">自20日高点回撤5%~25% · 低点触及EMA21/EMA50(±3%) · 回调段缩量</span>
         </div>
         <div class="step-row" title="收阳 · 收盘>前日收盘 · 重新站上EMA21">
           <span class="step-name">回升确认</span>
-          <span class="step-pass">36</span>
+          <span class="step-pass">45</span>
           <span class="rule-inline">收阳 · 收盘>前日收盘 · 重新站上EMA21</span>
         </div>
         <div class="step-row" title="止损=min(结构止损, 1.5×ATR14) · 风险≤6% · 目标=入场+2×风险">
           <span class="step-name">波动率止损达标</span>
-          <span class="step-pass">36</span>
+          <span class="step-pass">45</span>
           <span class="rule-inline">止损=min(结构止损, 1.5×ATR14) · 风险≤6% · 目标=入场+2×风险</span>
         </div>
         <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
@@ -922,26 +922,26 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     </table>
     </div>
         </div></div>
-      <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">今日候选 (18只)</h3>
-      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ 回调买入候选日期 <strong>2026-12-09</strong> · 滞后 <strong>1</strong> 天（非当日数据，回看窗口 7 天）</div>
+      <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">今日候选 (10只)</h3>
+      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ 回调买入候选日期 <strong>2026-12-10</strong> · 滞后 <strong>1</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid">
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300469','_blank')" style="cursor:pointer">
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-600611','_blank')" style="cursor:pointer">
           <div class="cand-header">
             <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300469" target="_blank" style="color:inherit;text-decoration:none">300469.SZ</a></span>
-              <span class="cand-name">信息发展</span>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-600611" target="_blank" style="color:inherit;text-decoration:none">600611.SH</a></span>
+              <span class="cand-name">大众交通</span>
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
-            <span class="cand-score">37</span>
+            <span class="cand-score">38</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">27.32</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">26.47</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">33.23</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">37</span><span class="ml">量化分</span></div>
+            <div class="metric"><span class="mv">3.89</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">3.77</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">4.73</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">38</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位74% · 回撤16% · 止损6.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位72% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
         </div>
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300825','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -951,51 +951,15 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
-            <span class="cand-score">37</span>
+            <span class="cand-score">36</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">12.38</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">11.99</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">15.06</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">37</span><span class="ml">量化分</span></div>
+            <div class="metric"><span class="mv">12.20</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">11.82</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">14.84</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">36</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位75% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
-        </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-002315','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-002315" target="_blank" style="color:inherit;text-decoration:none">002315.SZ</a></span>
-              <span class="cand-name">焦点科技</span>
-              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
-              <span class="src-badge">1源</span>
-            </div>
-            <span class="cand-score">32</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">26.38</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">25.57</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">32.10</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">32</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">动能分位85% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
-        </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-603606','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-603606" target="_blank" style="color:inherit;text-decoration:none">603606.SH</a></span>
-              <span class="cand-name">东方电缆</span>
-              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
-              <span class="src-badge">1源</span>
-            </div>
-            <span class="cand-score">32</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">34.14</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">33.45</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">40.46</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">32</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">动能分位74% · 回撤9% · 止损5.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位76% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
         </div>
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-001308','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -1005,51 +969,69 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
+            <span class="cand-score">34</span>
+          </div>
+          <div class="cand-metrics">
+            <div class="metric"><span class="mv">19.24</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">18.65</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">23.41</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">34</span><span class="ml">量化分</span></div>
+          </div>
+          <div class="cand-tags">动能分位77% · 回撤17% · 止损6.0% · 盈亏比3:1</div>
+        </div>
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-688316','_blank')" style="cursor:pointer">
+          <div class="cand-header">
+            <div>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-688316" target="_blank" style="color:inherit;text-decoration:none">688316.SH</a></span>
+              <span class="cand-name">青云科技</span>
+              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
+              <span class="src-badge">1源</span>
+            </div>
+            <span class="cand-score">32</span>
+          </div>
+          <div class="cand-metrics">
+            <div class="metric"><span class="mv">46.33</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">44.89</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">56.36</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">32</span><span class="ml">量化分</span></div>
+          </div>
+          <div class="cand-tags">动能分位77% · 回撤12% · 止损6.0% · 盈亏比3:1</div>
+        </div>
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-002315','_blank')" style="cursor:pointer">
+          <div class="cand-header">
+            <div>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-002315" target="_blank" style="color:inherit;text-decoration:none">002315.SZ</a></span>
+              <span class="cand-name">焦点科技</span>
+              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
+              <span class="src-badge">1源</span>
+            </div>
             <span class="cand-score">31</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">19.36</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">18.76</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">23.55</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">26.04</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">25.24</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">31.68</span><span class="ml">目标</span></div>
             <div class="metric"><span class="mv">31</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位82% · 回撤17% · 止损6.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位87% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
         </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-001282','_blank')" style="cursor:pointer">
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300213','_blank')" style="cursor:pointer">
           <div class="cand-header">
             <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-001282" target="_blank" style="color:inherit;text-decoration:none">001282.SZ</a></span>
-              <span class="cand-name">三联锻造</span>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300213" target="_blank" style="color:inherit;text-decoration:none">300213.SZ</a></span>
+              <span class="cand-name">佳讯飞鸿</span>
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
             <span class="cand-score">30</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">15.85</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">15.36</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">19.28</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">5.98</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">5.79</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">7.27</span><span class="ml">目标</span></div>
             <div class="metric"><span class="mv">30</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位79% · 回撤18% · 止损6.0% · 盈亏比3:1</div>
-        </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-002354','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-002354" target="_blank" style="color:inherit;text-decoration:none">002354.SZ</a></span>
-              <span class="cand-name">天娱数科</span>
-              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
-              <span class="src-badge">1源</span>
-            </div>
-            <span class="cand-score">30</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">6.84</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">6.63</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">8.32</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">30</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">动能分位88% · 回撤14% · 止损6.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位72% · 回撤10% · 止损6.0% · 盈亏比3:1</div>
         </div>
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-002443','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -1059,15 +1041,33 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
-            <span class="cand-score">28</span>
+            <span class="cand-score">29</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">10.26</span><span class="ml">入场</span></div>
+            <div class="metric"><span class="mv">10.25</span><span class="ml">入场</span></div>
             <div class="metric stop"><span class="mv">9.94</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">12.48</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">28</span><span class="ml">量化分</span></div>
+            <div class="metric target"><span class="mv">12.47</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">29</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位83% · 回撤12% · 止损6.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位81% · 回撤12% · 止损6.0% · 盈亏比3:1</div>
+        </div>
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-001282','_blank')" style="cursor:pointer">
+          <div class="cand-header">
+            <div>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-001282" target="_blank" style="color:inherit;text-decoration:none">001282.SZ</a></span>
+              <span class="cand-name">三联锻造</span>
+              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
+              <span class="src-badge">1源</span>
+            </div>
+            <span class="cand-score">29</span>
+          </div>
+          <div class="cand-metrics">
+            <div class="metric"><span class="mv">15.84</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">15.35</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">19.27</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">29</span><span class="ml">量化分</span></div>
+          </div>
+          <div class="cand-tags">动能分位82% · 回撤18% · 止损6.0% · 盈亏比3:1</div>
         </div></div>
     </div>
   </div>
@@ -1095,7 +1095,7 @@ function toggleTheme() {
 }
 function switchDate(dateVal) {
   if (!dateVal) return;
-  var available = ["2026-12-10", "2026-12-09", "2026-12-08", "2026-12-07", "2026-12-04", "2026-12-03", "2026-12-02", "2026-12-01", "2026-11-30", "2026-11-27", "2026-11-26", "2026-11-25", "2026-11-24", "2026-11-23", "2026-11-20", "2026-11-19", "2026-11-18", "2026-11-17", "2026-11-16", "2026-11-13", "2026-11-12", "2026-11-11", "2026-11-10", "2026-11-09", "2026-11-06", "2026-11-05", "2026-11-04", "2026-11-03", "2026-11-02", "2026-10-30", "2026-10-29", "2026-10-28", "2026-10-27", "2026-10-26", "2026-10-23", "2026-10-22", "2026-10-21", "2026-10-20", "2026-10-19", "2026-10-16", "2026-10-15", "2026-10-14", "2026-10-13", "2026-10-12", "2026-09-30", "2026-09-29", "2026-09-28", "2026-09-24", "2026-09-23", "2026-09-22", "2026-09-21", "2026-09-18", "2026-09-17", "2026-09-16", "2026-09-15", "2026-09-14", "2026-09-11", "2026-09-10", "2026-09-09", "2026-09-08", "2026-09-07", "2026-09-04", "2026-09-03", "2026-09-02", "2026-09-01", "2026-08-31", "2026-08-28", "2026-08-27", "2026-08-26", "2026-08-25", "2026-08-24", "2026-08-21", "2026-08-20", "2026-08-19", "2026-08-18", "2026-08-17", "2026-08-14", "2026-08-13", "2026-08-12", "2026-08-11", "2026-08-10", "2026-08-07", "2026-08-06", "2026-08-05", "2026-08-04", "2026-08-03", "2026-07-31", "2026-07-30", "2026-07-29", "2026-07-28", "2026-07-27", "2026-07-24", "2026-07-23", "2026-07-22", "2026-07-21", "2026-07-20", "2026-07-17", "2026-07-16", "2026-07-15", "2026-07-14", "2026-07-13", "2026-07-10", "2026-07-09", "2026-07-08", "2026-07-07", "2026-07-03", "2026-07-02", "2026-07-01", "2026-06-30", "2026-06-29", "2026-06-26", "2026-06-25", "2026-06-24", "2026-06-23", "2026-06-22", "2026-06-18", "2026-06-17", "2026-06-16", "2026-06-15", "2026-06-12", "2026-06-11", "2026-06-10", "2026-06-09", "2026-06-08", "2026-06-05", "2026-06-04", "2026-06-03", "2026-06-02", "2026-06-01", "2026-05-29", "2026-05-28", "2026-05-27", "2026-05-26", "2026-05-25", "2026-05-22", "2026-05-21", "2026-05-20", "2026-05-19", "2026-05-18", "2026-05-15", "2026-05-14", "2026-05-13", "2026-05-12", "2026-05-11", "2026-05-08", "2026-05-06", "2026-04-30", "2026-04-29", "2026-04-28", "2026-04-27", "2026-04-24", "2026-04-23", "2026-04-22", "2026-04-21", "2026-04-20", "2026-04-17", "2026-04-16", "2026-04-15", "2026-04-14", "2026-04-13", "2026-04-10", "2026-04-09", "2026-04-08", "2026-04-07", "2026-04-03", "2026-04-02", "2026-04-01", "2026-03-31", "2026-03-30", "2026-03-27", "2026-03-26", "2026-03-25", "2026-03-24", "2026-03-23", "2026-03-20", "2026-03-19", "2026-03-18", "2026-03-17", "2026-03-16", "2026-03-13", "2026-03-12", "2026-03-11", "2026-03-10", "2026-03-09", "2026-03-06", "2026-03-05", "2026-03-04", "2026-03-03", "2026-03-02", "2026-02-27", "2026-02-26", "2026-02-25", "2026-02-24", "2026-02-13", "2026-02-12", "2026-02-11", "2026-02-10", "2026-02-09", "2026-02-06", "2026-02-05", "2026-02-04", "2026-02-03", "2026-02-02", "2026-01-30", "2026-01-29", "2026-01-28", "2026-01-27", "2026-01-26", "2026-01-23", "2026-01-22", "2026-01-21", "2026-01-20", "2026-01-19", "2026-01-16", "2026-01-14", "2026-01-13", "2026-01-12", "2026-01-09", "2026-01-08", "2026-01-07", "2026-01-06", "2026-01-05"];
+  var available = ["2026-12-11", "2026-12-10", "2026-12-09", "2026-12-08", "2026-12-07", "2026-12-04", "2026-12-03", "2026-12-02", "2026-12-01", "2026-11-30", "2026-11-27", "2026-11-26", "2026-11-25", "2026-11-24", "2026-11-23", "2026-11-20", "2026-11-19", "2026-11-18", "2026-11-17", "2026-11-16", "2026-11-13", "2026-11-12", "2026-11-11", "2026-11-10", "2026-11-09", "2026-11-06", "2026-11-05", "2026-11-04", "2026-11-03", "2026-11-02", "2026-10-30", "2026-10-29", "2026-10-28", "2026-10-27", "2026-10-26", "2026-10-23", "2026-10-22", "2026-10-21", "2026-10-20", "2026-10-19", "2026-10-16", "2026-10-15", "2026-10-14", "2026-10-13", "2026-10-12", "2026-09-30", "2026-09-29", "2026-09-28", "2026-09-24", "2026-09-23", "2026-09-22", "2026-09-21", "2026-09-18", "2026-09-17", "2026-09-16", "2026-09-15", "2026-09-14", "2026-09-11", "2026-09-10", "2026-09-09", "2026-09-08", "2026-09-07", "2026-09-04", "2026-09-03", "2026-09-02", "2026-09-01", "2026-08-31", "2026-08-28", "2026-08-27", "2026-08-26", "2026-08-25", "2026-08-24", "2026-08-21", "2026-08-20", "2026-08-19", "2026-08-18", "2026-08-17", "2026-08-14", "2026-08-13", "2026-08-12", "2026-08-11", "2026-08-10", "2026-08-07", "2026-08-06", "2026-08-05", "2026-08-04", "2026-08-03", "2026-07-31", "2026-07-30", "2026-07-29", "2026-07-28", "2026-07-27", "2026-07-24", "2026-07-23", "2026-07-22", "2026-07-21", "2026-07-20", "2026-07-17", "2026-07-16", "2026-07-15", "2026-07-14", "2026-07-13", "2026-07-10", "2026-07-09", "2026-07-08", "2026-07-07", "2026-07-03", "2026-07-02", "2026-07-01", "2026-06-30", "2026-06-29", "2026-06-26", "2026-06-25", "2026-06-24", "2026-06-23", "2026-06-22", "2026-06-18", "2026-06-17", "2026-06-16", "2026-06-15", "2026-06-12", "2026-06-11", "2026-06-10", "2026-06-09", "2026-06-08", "2026-06-05", "2026-06-04", "2026-06-03", "2026-06-02", "2026-06-01", "2026-05-29", "2026-05-28", "2026-05-27", "2026-05-26", "2026-05-25", "2026-05-22", "2026-05-21", "2026-05-20", "2026-05-19", "2026-05-18", "2026-05-15", "2026-05-14", "2026-05-13", "2026-05-12", "2026-05-11", "2026-05-08", "2026-05-06", "2026-04-30", "2026-04-29", "2026-04-28", "2026-04-27", "2026-04-24", "2026-04-23", "2026-04-22", "2026-04-21", "2026-04-20", "2026-04-17", "2026-04-16", "2026-04-15", "2026-04-14", "2026-04-13", "2026-04-10", "2026-04-09", "2026-04-08", "2026-04-07", "2026-04-03", "2026-04-02", "2026-04-01", "2026-03-31", "2026-03-30", "2026-03-27", "2026-03-26", "2026-03-25", "2026-03-24", "2026-03-23", "2026-03-20", "2026-03-19", "2026-03-18", "2026-03-17", "2026-03-16", "2026-03-13", "2026-03-12", "2026-03-11", "2026-03-10", "2026-03-09", "2026-03-06", "2026-03-05", "2026-03-04", "2026-03-03", "2026-03-02", "2026-02-27", "2026-02-26", "2026-02-25", "2026-02-24", "2026-02-13", "2026-02-12", "2026-02-11", "2026-02-10", "2026-02-09", "2026-02-06", "2026-02-05", "2026-02-04", "2026-02-03", "2026-02-02", "2026-01-30", "2026-01-29", "2026-01-28", "2026-01-27", "2026-01-26", "2026-01-23", "2026-01-22", "2026-01-21", "2026-01-20", "2026-01-19", "2026-01-16", "2026-01-14", "2026-01-13", "2026-01-12", "2026-01-09", "2026-01-08", "2026-01-07", "2026-01-06", "2026-01-05"];
   if (available.indexOf(dateVal) === -1) {
     // 自动跳转到最近的有数据的日期
     var closest = null;
@@ -1130,5 +1130,5 @@ function switchDate(dateVal) {
   }
 })();
 </script>
-<div class="container" style="padding-top:0"><div class="section" style="margin-top:16px"><h2>🧭 最严格杨永兴版 · 14:30 全市场主板<span class="section-subtitle">2026-12-10 14:30</span></h2><div class="step-note">📌 与八步 v3.1 的区别：v3.1 是全市场 A/B/C 分档（A/B 可买、C 观察）；杨永兴严格法只做主板 14:30 尾盘窗口，要求 VWAP 上方 + 强于大盘 + 回踩不破，标注「原版确认 / 待确认」。两者独立执行、独立选股。</div><div class="step-note">⏰ 14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出</div><div class="steps-area"><div class="step-row"><span class="step-name">14:30-14:50 尾盘窗口</span><span class="step-pass">4</span><span class="rule-inline">只做尾盘，不碰 14:55 突击拉高</span></div><div class="step-row"><span class="step-name">主板 + 涨幅 3%~5%</span><span class="step-pass">4</span><span class="rule-inline">仅 60/00 主板，排除 300/688/ST</span></div><div class="step-row"><span class="step-name">近 20 日涨停基因</span><span class="step-pass">4</span><span class="rule-inline">近 20 个交易日至少一次涨停</span></div><div class="step-row"><span class="step-name">量比 &gt; 1</span><span class="step-pass">4</span><span class="rule-inline">当日量能高于近 5 日均量</span></div><div class="step-row"><span class="step-name">换手率 5%~10%</span><span class="step-pass">4</span><span class="rule-inline">兼顾流动性与不过热</span></div><div class="step-row"><span class="step-name">流通市值 50~200亿</span><span class="step-pass">4</span><span class="rule-inline">中盘弹性区间</span></div><div class="step-row"><span class="step-name">VWAP + 强于大盘</span><span class="step-pass">4</span><span class="elim">0</span><span class="rule-inline">全天在 VWAP 上方，且强于上证/深证</span></div><div class="step-row"><span class="step-name">回踩 VWAP 不破</span><span class="step-pass">2</span><span class="elim">2</span><span class="rule-inline">尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓</span></div></div><h3 style="font-size:.9rem;margin:14px 0 8px;">候选标的 (4只，确认2只)</h3><div class="cards-grid"><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-600171','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-600171" target="_blank" style="color:inherit;text-decoration:none">600171.SH</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-600171" target="_blank" style="color:inherit;text-decoration:none">上海贝岭</a><span class="src-badge">原版确认</span></div><span class="cand-score">81.6</span></div><div class="cand-metrics"><div class="metric"><span class="mv">23.31</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">22.942</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">22.942</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">24.009</span><span class="ml">目标</span></div></div><div class="cand-tags">VWAP上方 · 强于大盘 · 回踩不破</div></div><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-600114','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-600114" target="_blank" style="color:inherit;text-decoration:none">600114.SH</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-600114" target="_blank" style="color:inherit;text-decoration:none">东睦股份</a><span class="src-badge">待确认</span></div><span class="cand-score">82.2</span></div><div class="cand-metrics"><div class="metric"><span class="mv">21.21</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">21.286</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">21.286</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">21.846</span><span class="ml">目标</span></div></div><div class="cand-tags">强于大盘 · 待确认</div></div><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-603031','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-603031" target="_blank" style="color:inherit;text-decoration:none">603031.SH</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-603031" target="_blank" style="color:inherit;text-decoration:none">安孚科技</a><span class="src-badge">待确认</span></div><span class="cand-score">100.0</span></div><div class="cand-metrics"><div class="metric"><span class="mv">27.23</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">27.533</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">27.533</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">28.047</span><span class="ml">目标</span></div></div><div class="cand-tags">强于大盘 · 待确认</div></div><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-601595','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-601595" target="_blank" style="color:inherit;text-decoration:none">601595.SH</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-601595" target="_blank" style="color:inherit;text-decoration:none">上海电影</a><span class="src-badge">原版确认</span></div><span class="cand-score">94.3</span></div><div class="cand-metrics"><div class="metric"><span class="mv">30.23</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">30.011</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">30.011</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">31.137</span><span class="ml">目标</span></div></div><div class="cand-tags">VWAP上方 · 强于大盘 · 回踩不破</div></div></div><div style="font-size:.66rem;color:var(--text-secondary);margin-top:8px;">严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。</div></div></div></body>
+<div class="container" style="padding-top:0"><div class="section" style="margin-top:16px"><h2>🧭 最严格杨永兴版 · 14:30 全市场主板<span class="section-subtitle">2026-12-11 14:30</span></h2><div class="step-note">📌 与八步 v3.1 的区别：v3.1 是全市场 A/B/C 分档（A/B 可买、C 观察）；杨永兴严格法只做主板 14:30 尾盘窗口，要求 VWAP 上方 + 强于大盘 + 回踩不破，标注「原版确认 / 待确认」。两者独立执行、独立选股。</div><div class="step-note">⏰ 14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出</div><div class="steps-area"><div class="step-row"><span class="step-name">14:30-14:50 尾盘窗口</span><span class="step-pass">4</span><span class="rule-inline">只做尾盘，不碰 14:55 突击拉高</span></div><div class="step-row"><span class="step-name">主板 + 涨幅 3%~5%</span><span class="step-pass">4</span><span class="rule-inline">仅 60/00 主板，排除 300/688/ST</span></div><div class="step-row"><span class="step-name">近 20 日涨停基因</span><span class="step-pass">4</span><span class="rule-inline">近 20 个交易日至少一次涨停</span></div><div class="step-row"><span class="step-name">量比 &gt; 1</span><span class="step-pass">4</span><span class="rule-inline">当日量能高于近 5 日均量</span></div><div class="step-row"><span class="step-name">换手率 5%~10%</span><span class="step-pass">4</span><span class="rule-inline">兼顾流动性与不过热</span></div><div class="step-row"><span class="step-name">流通市值 50~200亿</span><span class="step-pass">4</span><span class="rule-inline">中盘弹性区间</span></div><div class="step-row"><span class="step-name">VWAP + 强于大盘</span><span class="step-pass">4</span><span class="elim">4</span><span class="rule-inline">全天在 VWAP 上方，且强于上证/深证</span></div><div class="step-row"><span class="step-name">回踩 VWAP 不破</span><span class="step-pass">0</span><span class="elim">4</span><span class="rule-inline">尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓</span></div></div><h3 style="font-size:.9rem;margin:14px 0 8px;">候选标的 (0只，确认0只)</h3><div class="cards-grid"><div class="empty-state"><div class="empty-icon" aria-hidden="true">🔍</div><div class="empty-title">本期暂无符合原版条件的标的</div><div class="empty-desc">严格条件未触发，不强行凑数</div><div class="empty-meta">原版策略已正常执行</div></div></div><div style="font-size:.66rem;color:var(--text-secondary);margin-top:8px;">严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。</div></div></div></body>
 </html>
