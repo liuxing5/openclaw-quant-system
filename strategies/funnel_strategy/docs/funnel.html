@@ -154,7 +154,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     <div>
       <h1>📊 六策略对比选股系统</h1>
       <div class="sub">
-        报告日期: 2026-12-11 | 生成: 2026-12-11 07:23:59
+        报告日期: 2026-12-11 | 生成: 2026-12-11 14:37:36
         <input type="date" class="date-input" id="datePicker" value="2026-12-11" min="2026-01-05" max="2026-12-11" onchange="switchDate(this.value)">
       </div>
     </div>
@@ -186,170 +186,116 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
             </div>
             <div class="step-row" title="T-1 收盘&gt;MA20&gt;MA60；20 日动量&gt;3%；5 日趋势&gt;-2%；近 20 日涨停≤1">
               <span class="step-name">2 趋势结构</span>
-              <span class="step-pass">225</span>
+              <span class="step-pass">215</span>
               <span class="rule-inline">T-1 收盘&gt;MA20&gt;MA60；20 日动量&gt;3%；5 日趋势&gt;-2%；近 20 日涨停≤1</span>
             </div>
             <div class="step-row" title="14:30 涨跌幅 -7.0%~-2.0%">
               <span class="step-name">3 尾盘回踩</span>
-              <span class="step-pass">13</span>
+              <span class="step-pass">10</span>
               <span class="rule-inline">14:30 涨跌幅 -7.0%~-2.0%</span>
             </div>
             <div class="step-row" title="14:30 位置&lt;0.2，且不低于 VWAP 的 -2%">
               <span class="step-name">4 恐慌收盘</span>
-              <span class="step-pass">6</span>
+              <span class="step-pass">2</span>
               <span class="rule-inline">14:30 位置&lt;0.2，且不低于 VWAP 的 -2%</span>
             </div>
             <div class="step-row" title="成交额≥1 亿；流通市值 50~2000 亿">
               <span class="step-name">5 流动性</span>
-              <span class="step-pass">3</span>
+              <span class="step-pass">2</span>
               <span class="rule-inline">成交额≥1 亿；流通市值 50~2000 亿</span>
             </div>
             <div class="step-row" title="换手 1.5%~8%；量能≥20 日均额 80%">
               <span class="step-name">6 换手量能</span>
-              <span class="step-pass">2</span>
+              <span class="step-pass">1</span>
               <span class="rule-inline">换手 1.5%~8%；量能≥20 日均额 80%</span>
             </div>
             <div class="step-row" title="全部条件通过；14:40-14:50 买入，单票 20%">
               <span class="step-name">A 级可买</span>
-              <span class="step-pass">2</span>
+              <span class="step-pass">1</span>
               <span class="rule-inline">全部条件通过；14:40-14:50 买入，单票 20%</span>
             </div>
             <div class="step-row" title="差一项质量条件；单票 10%">
               <span class="step-name">B 级小仓</span>
-              <span class="step-pass">3</span>
+              <span class="step-pass">1</span>
               <span class="rule-inline">差一项质量条件；单票 10%</span>
             </div>
             <div class="step-row" title="只观察不买，等 A/B 信号">
               <span class="step-name">C 级观察</span>
               <span class="step-pass">2</span>
               <span class="rule-inline">只观察不买，等 A/B 信号</span>
-            </div><div class="step-note"> 情绪risk_on(30分)</div><div class="step-note">⏰ 全市场 14:30 扫描；14:40-14:50 买入；<strong>止盈 10.5% / 止损 8% / 最长持有 9 日</strong>（2026-11-26 改造：诊断证明次日早盘卖吃的是隔夜负收益段；统一参数扫描 375 组中该组合 Calmar 最高 4.47）。前向收益统计见 <a href="./overnight_v2.html">八步 v3 报告</a>。</div></div>
-      <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">候选标的 (7只)</h3>
+            </div><div class="step-note"> 情绪risk_on(34分)</div><div class="step-note">⏰ 全市场 14:30 扫描；14:40-14:50 买入；<strong>止盈 10.5% / 止损 8% / 最长持有 9 日</strong>（2026-11-26 改造：诊断证明次日早盘卖吃的是隔夜负收益段；统一参数扫描 375 组中该组合 Calmar 最高 4.47）。前向收益统计见 <a href="./overnight_v2.html">八步 v3 报告</a>。</div></div>
+      <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">候选标的 (4只)</h3>
       
       <div class="cards-grid">
-        <div class="candidate-card " onclick="window.open('https://finance.baidu.com/stock/ab-603036','_blank')" style="cursor:pointer">
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-000596','_blank')" style="cursor:pointer">
           <div class="cand-header">
             <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-603036" target="_blank" style="color:inherit;text-decoration:none">603036.SH</a></span>
-              <span class="cand-name">如通股份</span>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-000596" target="_blank" style="color:inherit;text-decoration:none">000596.SZ</a></span>
+              <span class="cand-name">古井贡酒</span>
               
               
             </div>
-            <span class="cand-score">83</span>
+            <span class="cand-score">87</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">14.44</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">13.35</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">16.03</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">83</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">八步v3.1 · C级 · 14:30全市场 · 14:40-14:50买入</div>
-        </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-601886','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-601886" target="_blank" style="color:inherit;text-decoration:none">601886.SH</a></span>
-              <span class="cand-name">江河集团</span>
-              
-              
-            </div>
-            <span class="cand-score">83</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">13.79</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">12.75</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">15.32</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">83</span><span class="ml">量化分</span></div>
+            <div class="metric"><span class="mv">112.50</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">104.02</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">124.94</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">87</span><span class="ml">量化分</span></div>
           </div>
           <div class="cand-tags">八步v3.1 · A级 · 14:30全市场 · 14:40-14:50买入</div>
         </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300969','_blank')" style="cursor:pointer">
+        <div class="candidate-card " onclick="window.open('https://finance.baidu.com/stock/ab-600436','_blank')" style="cursor:pointer">
           <div class="cand-header">
             <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300969" target="_blank" style="color:inherit;text-decoration:none">300969.SZ</a></span>
-              <span class="cand-name">恒帅股份</span>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-600436" target="_blank" style="color:inherit;text-decoration:none">600436.SH</a></span>
+              <span class="cand-name">片仔癀</span>
               
               
             </div>
-            <span class="cand-score">81</span>
+            <span class="cand-score">87</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">96.35</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">89.08</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">107.00</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">81</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">八步v3.1 · B级 · 14:30全市场 · 14:40-14:50买入</div>
-        </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300628','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300628" target="_blank" style="color:inherit;text-decoration:none">300628.SZ</a></span>
-              <span class="cand-name">亿联网络</span>
-              
-              
-            </div>
-            <span class="cand-score">81</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">41.56</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">38.43</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">46.16</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">81</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">八步v3.1 · A级 · 14:30全市场 · 14:40-14:50买入</div>
-        </div>
-        <div class="candidate-card " onclick="window.open('https://finance.baidu.com/stock/ab-300652','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300652" target="_blank" style="color:inherit;text-decoration:none">300652.SZ</a></span>
-              <span class="cand-name">雷迪克</span>
-              
-              
-            </div>
-            <span class="cand-score">78</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">36.50</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">33.75</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">40.53</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">78</span><span class="ml">量化分</span></div>
+            <div class="metric"><span class="mv">139.07</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">128.59</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">154.45</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">87</span><span class="ml">量化分</span></div>
           </div>
           <div class="cand-tags">八步v3.1 · C级 · 14:30全市场 · 14:40-14:50买入</div>
         </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300293','_blank')" style="cursor:pointer">
+        <div class="candidate-card " onclick="window.open('https://finance.baidu.com/stock/ab-300916','_blank')" style="cursor:pointer">
           <div class="cand-header">
             <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300293" target="_blank" style="color:inherit;text-decoration:none">300293.SZ</a></span>
-              <span class="cand-name">蓝英装备</span>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300916" target="_blank" style="color:inherit;text-decoration:none">300916.SZ</a></span>
+              <span class="cand-name">朗特智能</span>
               
               
             </div>
-            <span class="cand-score">78</span>
+            <span class="cand-score">86</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">14.90</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">13.77</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">16.54</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">78</span><span class="ml">量化分</span></div>
+            <div class="metric"><span class="mv">31.47</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">29.10</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">34.95</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">86</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">八步v3.1 · B级 · 14:30全市场 · 14:40-14:50买入</div>
+          <div class="cand-tags">八步v3.1 · C级 · 14:30全市场 · 14:40-14:50买入</div>
         </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300695','_blank')" style="cursor:pointer">
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-603019','_blank')" style="cursor:pointer">
           <div class="cand-header">
             <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300695" target="_blank" style="color:inherit;text-decoration:none">300695.SZ</a></span>
-              <span class="cand-name">兆丰股份</span>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-603019" target="_blank" style="color:inherit;text-decoration:none">603019.SH</a></span>
+              <span class="cand-name">中科曙光</span>
               
               
             </div>
-            <span class="cand-score">76</span>
+            <span class="cand-score">86</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">76.02</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">70.29</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">84.42</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">76</span><span class="ml">量化分</span></div>
+            <div class="metric"><span class="mv">81.78</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">75.61</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">90.82</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">86</span><span class="ml">量化分</span></div>
           </div>
           <div class="cand-tags">八步v3.1 · B级 · 14:30全市场 · 14:40-14:50买入</div>
         </div></div>
@@ -563,8 +509,96 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
 
     <!-- ========== 主升浪 ========== -->
     <div class="section">
-      <h2>📈 主升浪检测<span class="section-subtitle">2026-12-11</span></h2>
-      <div class="steps-area"><div class="empty-state"><div class="empty-icon" aria-hidden="true">📈</div><div class="empty-title">暂无主升浪数据</div><div class="empty-desc">运行主升浪检测后自动展示分层结果</div><div class="empty-meta">等待下一次扫描</div></div></div>
+      <h2>📈 主升浪检测<span class="section-subtitle">2026-12-11 09:53:10</span></h2>
+      <div class="steps-area">
+        <div class="step-row">
+          <span class="step-name">运行时间</span>
+          <span class="step-pass">2026-12-11 09:53:10</span>
+        </div>
+        <div class="step-row">
+          <span class="step-name">A 层预筛池</span>
+          <span class="step-pass">2107 只</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">A1 业绩加速</span>
+          <span class="rule-inline">归母净利润同比 &gt; 30%</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">A2 市值适中</span>
+          <span class="rule-inline">流通市值 50-200 亿</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">A3 行业景气</span>
+          <span class="rule-inline">申万二级行业近60日涨幅排名前50%（2026-10-13: 形成期20→60日，避开A股反转区间）</span>
+        </div>
+        <div class="step-row">
+          <span class="step-name">B 层启动信号</span>
+          <span class="step-pass">0 只</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">B1 量能突破</span>
+          <span class="rule-inline">量比 &gt; 1.5 且换手率 &gt; 3%</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">B2 价格突破</span>
+          <span class="rule-inline">突破60日箱体高点 &gt; 1% 或刚站上120日均线</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">B3 主力资金</span>
+          <span class="rule-inline">已降级为弱加权项，不再一票否决（主力净流入无独立预测力，2026-10-13审查）</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">B4 封单质量</span>
+          <span class="rule-inline">涨停封单额/流通市值 &gt; 0.5% 或涨幅 &gt; 3%</span>
+        </div>
+        <div class="step-row">
+          <span class="step-name">C 层持续性</span>
+          <span class="step-pass">0 只</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">C1 分时形态</span>
+          <span class="rule-inline">当日上涨即可（回测模式）</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">C2 大单买入</span>
+          <span class="rule-inline">成交额/20日均 &gt; 1.0 且当日上涨</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">C3 缩量上涨</span>
+          <span class="rule-inline">量比 0.2~1.5 且当日上涨</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">C4 板上量比</span>
+          <span class="rule-inline">涨停或涨幅 &gt; 3%</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">C5 板块联动</span>
+          <span class="rule-inline">行业平均涨幅 &gt; 0% 且至少1只同涨</span>
+        </div>
+        <div class="step-row">
+          <span class="step-name">D 层通过</span>
+          <span class="step-pass">0 只</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">D1 ST/退市</span>
+          <span class="rule-inline">剔除ST、*ST、退市股</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">D2 减持</span>
+          <span class="rule-inline">近30日内无重大减持公告</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">D3 诱多</span>
+          <span class="rule-inline">量比 &gt; 5 但封单不足流通市值0.3%剔除</span>
+        </div>
+        <div class="step-row" style="padding-left:16px;font-size:.65rem;color:var(--text-secondary);">
+          <span class="step-name" style="font-size:.6rem;">D4 高质押</span>
+          <span class="rule-inline">大股东质押 &gt; 50% 且连板 &gt; 3 剔除</span>
+        </div>
+        <div class="step-row">
+          <span class="step-name">最终候选</span>
+          <span class="step-pass">0 只</span>
+        </div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">今日候选</h3>
       
       <div class="cards-grid"><div class="empty-state"><div class="empty-icon" aria-hidden="true">📈</div><div class="empty-title">无今日候选</div><div class="empty-desc">主升浪检测已运行，但今天没有标的通过全部层级</div><div class="empty-meta">等待下一次扫描</div></div></div>
@@ -572,35 +606,35 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
 
     <!-- ========== 回调买入法 ========== -->
     <div class="section">
-      <h2>🪝 回调买入法<span class="section-subtitle">2026-12-10 07:33:46</span></h2>
+      <h2>🪝 回调买入法<span class="section-subtitle">2026-12-11 09:42:45</span></h2>
       <div class="steps-area" style="overflow-y:auto;">
         <div class="step-row">
           <span class="step-name">扫描日期</span>
-          <span class="rule-inline">2026-12-09</span>
+          <span class="rule-inline">2026-12-10</span>
         </div>
         <div class="step-row" title="成交额≥0.5亿 · 股价≥3元 · 非ST · 上市≥60天 · 当日未涨停(按板块规则)">
           <span class="step-name">流动性/风控</span>
-          <span class="step-pass">2680</span>
+          <span class="step-pass">3372</span>
           <span class="rule-inline">成交额≥0.5亿 · 股价≥3元 · 非ST · 上市≥60天 · 当日未涨停(按板块规则)</span>
         </div>
         <div class="step-row" title="120日动能居当日截面前30% · EMA9>EMA21>EMA50 多头 · 收盘>EMA50">
           <span class="step-name">强势股筛选</span>
-          <span class="step-pass">552</span>
+          <span class="step-pass">687</span>
           <span class="rule-inline">120日动能居当日截面前30% · EMA9>EMA21>EMA50 多头 · 收盘>EMA50</span>
         </div>
         <div class="step-row" title="自20日高点回撤5%~25% · 低点触及EMA21/EMA50(±3%) · 回调段缩量">
           <span class="step-name">回调至支撑</span>
-          <span class="step-pass">40</span>
+          <span class="step-pass">83</span>
           <span class="rule-inline">自20日高点回撤5%~25% · 低点触及EMA21/EMA50(±3%) · 回调段缩量</span>
         </div>
         <div class="step-row" title="收阳 · 收盘>前日收盘 · 重新站上EMA21">
           <span class="step-name">回升确认</span>
-          <span class="step-pass">36</span>
+          <span class="step-pass">45</span>
           <span class="rule-inline">收阳 · 收盘>前日收盘 · 重新站上EMA21</span>
         </div>
         <div class="step-row" title="止损=min(结构止损, 1.5×ATR14) · 风险≤6% · 目标=入场+2×风险">
           <span class="step-name">波动率止损达标</span>
-          <span class="step-pass">36</span>
+          <span class="step-pass">45</span>
           <span class="rule-inline">止损=min(结构止损, 1.5×ATR14) · 风险≤6% · 目标=入场+2×风险</span>
         </div>
         <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);">
@@ -684,26 +718,26 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     </table>
     </div>
         </div></div>
-      <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">今日候选 (18只)</h3>
-      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ 回调买入候选日期 <strong>2026-12-09</strong> · 滞后 <strong>2</strong> 天（非当日数据，回看窗口 7 天）</div>
+      <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">今日候选 (10只)</h3>
+      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ 回调买入候选日期 <strong>2026-12-10</strong> · 滞后 <strong>1</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid">
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300469','_blank')" style="cursor:pointer">
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-600611','_blank')" style="cursor:pointer">
           <div class="cand-header">
             <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300469" target="_blank" style="color:inherit;text-decoration:none">300469.SZ</a></span>
-              <span class="cand-name">信息发展</span>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-600611" target="_blank" style="color:inherit;text-decoration:none">600611.SH</a></span>
+              <span class="cand-name">大众交通</span>
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
-            <span class="cand-score">37</span>
+            <span class="cand-score">38</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">27.32</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">26.47</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">33.23</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">37</span><span class="ml">量化分</span></div>
+            <div class="metric"><span class="mv">3.89</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">3.77</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">4.73</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">38</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位74% · 回撤16% · 止损6.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位72% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
         </div>
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300825','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -713,51 +747,15 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
-            <span class="cand-score">37</span>
+            <span class="cand-score">36</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">12.38</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">11.99</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">15.06</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">37</span><span class="ml">量化分</span></div>
+            <div class="metric"><span class="mv">12.20</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">11.82</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">14.84</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">36</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位75% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
-        </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-002315','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-002315" target="_blank" style="color:inherit;text-decoration:none">002315.SZ</a></span>
-              <span class="cand-name">焦点科技</span>
-              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
-              <span class="src-badge">1源</span>
-            </div>
-            <span class="cand-score">32</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">26.38</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">25.57</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">32.10</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">32</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">动能分位85% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
-        </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-603606','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-603606" target="_blank" style="color:inherit;text-decoration:none">603606.SH</a></span>
-              <span class="cand-name">东方电缆</span>
-              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
-              <span class="src-badge">1源</span>
-            </div>
-            <span class="cand-score">32</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">34.14</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">33.45</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">40.46</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">32</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">动能分位74% · 回撤9% · 止损5.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位76% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
         </div>
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-001308','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -767,51 +765,69 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
+            <span class="cand-score">34</span>
+          </div>
+          <div class="cand-metrics">
+            <div class="metric"><span class="mv">19.24</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">18.65</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">23.41</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">34</span><span class="ml">量化分</span></div>
+          </div>
+          <div class="cand-tags">动能分位77% · 回撤17% · 止损6.0% · 盈亏比3:1</div>
+        </div>
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-688316','_blank')" style="cursor:pointer">
+          <div class="cand-header">
+            <div>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-688316" target="_blank" style="color:inherit;text-decoration:none">688316.SH</a></span>
+              <span class="cand-name">青云科技</span>
+              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
+              <span class="src-badge">1源</span>
+            </div>
+            <span class="cand-score">32</span>
+          </div>
+          <div class="cand-metrics">
+            <div class="metric"><span class="mv">46.33</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">44.89</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">56.36</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">32</span><span class="ml">量化分</span></div>
+          </div>
+          <div class="cand-tags">动能分位77% · 回撤12% · 止损6.0% · 盈亏比3:1</div>
+        </div>
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-002315','_blank')" style="cursor:pointer">
+          <div class="cand-header">
+            <div>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-002315" target="_blank" style="color:inherit;text-decoration:none">002315.SZ</a></span>
+              <span class="cand-name">焦点科技</span>
+              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
+              <span class="src-badge">1源</span>
+            </div>
             <span class="cand-score">31</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">19.36</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">18.76</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">23.55</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">26.04</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">25.24</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">31.68</span><span class="ml">目标</span></div>
             <div class="metric"><span class="mv">31</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位82% · 回撤17% · 止损6.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位87% · 回撤15% · 止损6.0% · 盈亏比3:1</div>
         </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-001282','_blank')" style="cursor:pointer">
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300213','_blank')" style="cursor:pointer">
           <div class="cand-header">
             <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-001282" target="_blank" style="color:inherit;text-decoration:none">001282.SZ</a></span>
-              <span class="cand-name">三联锻造</span>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-300213" target="_blank" style="color:inherit;text-decoration:none">300213.SZ</a></span>
+              <span class="cand-name">佳讯飞鸿</span>
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
             <span class="cand-score">30</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">15.85</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">15.36</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">19.28</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">5.98</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">5.79</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">7.27</span><span class="ml">目标</span></div>
             <div class="metric"><span class="mv">30</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位79% · 回撤18% · 止损6.0% · 盈亏比3:1</div>
-        </div>
-        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-002354','_blank')" style="cursor:pointer">
-          <div class="cand-header">
-            <div>
-              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-002354" target="_blank" style="color:inherit;text-decoration:none">002354.SZ</a></span>
-              <span class="cand-name">天娱数科</span>
-              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
-              <span class="src-badge">1源</span>
-            </div>
-            <span class="cand-score">30</span>
-          </div>
-          <div class="cand-metrics">
-            <div class="metric"><span class="mv">6.84</span><span class="ml">入场</span></div>
-            <div class="metric stop"><span class="mv">6.63</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">8.32</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">30</span><span class="ml">量化分</span></div>
-          </div>
-          <div class="cand-tags">动能分位88% · 回撤14% · 止损6.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位72% · 回撤10% · 止损6.0% · 盈亏比3:1</div>
         </div>
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-002443','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -821,15 +837,33 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
               <span class="src-badge">1源</span>
             </div>
-            <span class="cand-score">28</span>
+            <span class="cand-score">29</span>
           </div>
           <div class="cand-metrics">
-            <div class="metric"><span class="mv">10.26</span><span class="ml">入场</span></div>
+            <div class="metric"><span class="mv">10.25</span><span class="ml">入场</span></div>
             <div class="metric stop"><span class="mv">9.94</span><span class="ml">止损</span></div>
-            <div class="metric target"><span class="mv">12.48</span><span class="ml">目标</span></div>
-            <div class="metric"><span class="mv">28</span><span class="ml">量化分</span></div>
+            <div class="metric target"><span class="mv">12.47</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">29</span><span class="ml">量化分</span></div>
           </div>
-          <div class="cand-tags">动能分位83% · 回撤12% · 止损6.0% · 盈亏比3:1</div>
+          <div class="cand-tags">动能分位81% · 回撤12% · 止损6.0% · 盈亏比3:1</div>
+        </div>
+        <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-001282','_blank')" style="cursor:pointer">
+          <div class="cand-header">
+            <div>
+              <span class="cand-code"><a href="https://finance.baidu.com/stock/ab-001282" target="_blank" style="color:inherit;text-decoration:none">001282.SZ</a></span>
+              <span class="cand-name">三联锻造</span>
+              <span class="badge-8step" style="background:var(--funnel-badge-bg);color:var(--funnel-badge-text)">回调买入</span>
+              <span class="src-badge">1源</span>
+            </div>
+            <span class="cand-score">29</span>
+          </div>
+          <div class="cand-metrics">
+            <div class="metric"><span class="mv">15.84</span><span class="ml">入场</span></div>
+            <div class="metric stop"><span class="mv">15.35</span><span class="ml">止损</span></div>
+            <div class="metric target"><span class="mv">19.27</span><span class="ml">目标</span></div>
+            <div class="metric"><span class="mv">29</span><span class="ml">量化分</span></div>
+          </div>
+          <div class="cand-tags">动能分位82% · 回撤18% · 止损6.0% · 盈亏比3:1</div>
         </div></div>
     </div>
   </div>
@@ -892,5 +926,5 @@ function switchDate(dateVal) {
   }
 })();
 </script>
-<div class="container" style="padding-top:0"><div class="section" style="margin-top:16px"><h2>🧭 最严格杨永兴版 · 14:30 全市场主板<span class="section-subtitle">2026-12-11 14:30</span></h2><div class="step-note">📌 与八步 v3.1 的区别：v3.1 是全市场 A/B/C 分档（A/B 可买、C 观察）；杨永兴严格法只做主板 14:30 尾盘窗口，要求 VWAP 上方 + 强于大盘 + 回踩不破，标注「原版确认 / 待确认」。两者独立执行、独立选股。</div><div class="step-note">⏰ 14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出</div><div class="steps-area"><div class="step-row"><span class="step-name">14:30-14:50 尾盘窗口</span><span class="step-pass">4</span><span class="rule-inline">只做尾盘，不碰 14:55 突击拉高</span></div><div class="step-row"><span class="step-name">主板 + 涨幅 3%~5%</span><span class="step-pass">4</span><span class="rule-inline">仅 60/00 主板，排除 300/688/ST</span></div><div class="step-row"><span class="step-name">近 20 日涨停基因</span><span class="step-pass">4</span><span class="rule-inline">近 20 个交易日至少一次涨停</span></div><div class="step-row"><span class="step-name">量比 &gt; 1</span><span class="step-pass">4</span><span class="rule-inline">当日量能高于近 5 日均量</span></div><div class="step-row"><span class="step-name">换手率 5%~10%</span><span class="step-pass">4</span><span class="rule-inline">兼顾流动性与不过热</span></div><div class="step-row"><span class="step-name">流通市值 50~200亿</span><span class="step-pass">4</span><span class="rule-inline">中盘弹性区间</span></div><div class="step-row"><span class="step-name">VWAP + 强于大盘</span><span class="step-pass">4</span><span class="elim">4</span><span class="rule-inline">全天在 VWAP 上方，且强于上证/深证</span></div><div class="step-row"><span class="step-name">回踩 VWAP 不破</span><span class="step-pass">0</span><span class="elim">4</span><span class="rule-inline">尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓</span></div></div><h3 style="font-size:.9rem;margin:14px 0 8px;">候选标的 (0只，确认0只)</h3><div class="cards-grid"><div class="empty-state"><div class="empty-icon" aria-hidden="true">🔍</div><div class="empty-title">本期暂无符合原版条件的标的</div><div class="empty-desc">严格条件未触发，不强行凑数</div><div class="empty-meta">原版策略已正常执行</div></div></div><div style="font-size:.66rem;color:var(--text-secondary);margin-top:8px;">严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。</div></div></div></body>
+<div class="container" style="padding-top:0"><div class="section" style="margin-top:16px"><h2>🧭 最严格杨永兴版 · 14:30 全市场主板<span class="section-subtitle">2026-12-11 14:30</span></h2><div class="step-note">📌 与八步 v3.1 的区别：v3.1 是全市场 A/B/C 分档（A/B 可买、C 观察）；杨永兴严格法只做主板 14:30 尾盘窗口，要求 VWAP 上方 + 强于大盘 + 回踩不破，标注「原版确认 / 待确认」。两者独立执行、独立选股。</div><div class="step-note">⏰ 14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出</div><div class="steps-area"><div class="step-row"><span class="step-name">14:30-14:50 尾盘窗口</span><span class="step-pass">6</span><span class="rule-inline">只做尾盘，不碰 14:55 突击拉高</span></div><div class="step-row"><span class="step-name">主板 + 涨幅 3%~5%</span><span class="step-pass">6</span><span class="rule-inline">仅 60/00 主板，排除 300/688/ST</span></div><div class="step-row"><span class="step-name">近 20 日涨停基因</span><span class="step-pass">6</span><span class="rule-inline">近 20 个交易日至少一次涨停</span></div><div class="step-row"><span class="step-name">量比 &gt; 1</span><span class="step-pass">6</span><span class="rule-inline">当日量能高于近 5 日均量</span></div><div class="step-row"><span class="step-name">换手率 5%~10%</span><span class="step-pass">6</span><span class="rule-inline">兼顾流动性与不过热</span></div><div class="step-row"><span class="step-name">流通市值 50~200亿</span><span class="step-pass">6</span><span class="rule-inline">中盘弹性区间</span></div><div class="step-row"><span class="step-name">VWAP + 强于大盘</span><span class="step-pass">6</span><span class="elim">0</span><span class="rule-inline">全天在 VWAP 上方，且强于上证/深证</span></div><div class="step-row"><span class="step-name">回踩 VWAP 不破</span><span class="step-pass">1</span><span class="elim">5</span><span class="rule-inline">尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓</span></div></div><h3 style="font-size:.9rem;margin:14px 0 8px;">候选标的 (6只，确认1只)</h3><div class="cards-grid"><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-603662','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-603662" target="_blank" style="color:inherit;text-decoration:none">603662.SH</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-603662" target="_blank" style="color:inherit;text-decoration:none">柯力传感</a><span class="src-badge">待确认</span></div><span class="cand-score">90.3</span></div><div class="cand-metrics"><div class="metric"><span class="mv">62.66</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">60.545</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">60.545</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">64.54</span><span class="ml">目标</span></div></div><div class="cand-tags">VWAP上方 · 强于大盘 · 待确认</div></div><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-000070','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-000070" target="_blank" style="color:inherit;text-decoration:none">000070.SZ</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-000070" target="_blank" style="color:inherit;text-decoration:none">特发信息</a><span class="src-badge">待确认</span></div><span class="cand-score">90.3</span></div><div class="cand-metrics"><div class="metric"><span class="mv">12.62</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">12.304</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">12.304</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">12.999</span><span class="ml">目标</span></div></div><div class="cand-tags">VWAP上方 · 强于大盘 · 待确认</div></div><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-603040','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-603040" target="_blank" style="color:inherit;text-decoration:none">603040.SH</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-603040" target="_blank" style="color:inherit;text-decoration:none">新坐标</a><span class="src-badge">待确认</span></div><span class="cand-score">83.9</span></div><div class="cand-metrics"><div class="metric"><span class="mv">48.99</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">48.042</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">48.042</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">50.46</span><span class="ml">目标</span></div></div><div class="cand-tags">VWAP上方 · 强于大盘 · 待确认</div></div><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-003010','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-003010" target="_blank" style="color:inherit;text-decoration:none">003010.SZ</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-003010" target="_blank" style="color:inherit;text-decoration:none">若羽臣</a><span class="src-badge">待确认</span></div><span class="cand-score">97.8</span></div><div class="cand-metrics"><div class="metric"><span class="mv">34.5</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">33.517</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">33.517</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">35.535</span><span class="ml">目标</span></div></div><div class="cand-tags">VWAP上方 · 强于大盘 · 待确认</div></div><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-003033','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-003033" target="_blank" style="color:inherit;text-decoration:none">003033.SZ</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-003033" target="_blank" style="color:inherit;text-decoration:none">征和工业</a><span class="src-badge">待确认</span></div><span class="cand-score">96.0</span></div><div class="cand-metrics"><div class="metric"><span class="mv">87.09</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">84.42</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">84.42</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">89.703</span><span class="ml">目标</span></div></div><div class="cand-tags">VWAP上方 · 强于大盘 · 待确认</div></div><div class="candidate-card" style="cursor:pointer" onclick="window.open('https://finance.baidu.com/stock/ab-600121','_blank')"><div class="cand-header"><div><a class="cand-code" href="https://finance.baidu.com/stock/ab-600121" target="_blank" style="color:inherit;text-decoration:none">600121.SH</a><a class="cand-name" href="https://finance.baidu.com/stock/ab-600121" target="_blank" style="color:inherit;text-decoration:none">郑州煤电</a><span class="src-badge">原版确认</span></div><span class="cand-score">85.3</span></div><div class="cand-metrics"><div class="metric"><span class="mv">4.4</span><span class="ml">14:30价</span></div><div class="metric"><span class="mv">4.357</span><span class="ml">VWAP</span></div><div class="metric stop"><span class="mv">4.357</span><span class="ml">防守</span></div><div class="metric target"><span class="mv">4.532</span><span class="ml">目标</span></div></div><div class="cand-tags">VWAP上方 · 强于大盘 · 回踩不破</div></div></div><div style="font-size:.66rem;color:var(--text-secondary);margin-top:8px;">严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。</div></div></div></body>
 </html>
