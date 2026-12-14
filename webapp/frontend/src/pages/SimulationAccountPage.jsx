@@ -16,6 +16,7 @@ import {
   SectionHeader,
   Select,
   StatTile,
+  TextLink,
 } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
 import { fmtAmount, fmtNum, fmtPct, pctTone } from '../lib/format.js'
@@ -236,6 +237,7 @@ export default function SimulationAccountPage() {
       subtitle="真实费率撮合的模拟盘：实时价成交、T+1 不限制、整手买入、可重置"
       actions={
         <div className="flex items-center gap-2">
+          <TextLink to="/simulation/orders">全部委托 →</TextLink>
           <Select
             value={accountId}
             onChange={setAccountId}

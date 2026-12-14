@@ -1,4 +1,4 @@
-# 量化投研平台：前端构建 + FastAPI 运行时
+# 投研平台：前端构建 + FastAPI 运行时
 FROM node:20-slim AS frontend
 WORKDIR /app/webapp/frontend
 COPY webapp/frontend/package.json webapp/frontend/package-lock.json ./

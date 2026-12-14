@@ -10,7 +10,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import Chart, { DOWN, Sparkline, TIP, UP } from '../components/Chart.jsx'
-import { AsyncBlock, Badge, Card, EmptyState, PageShell, SectionHeader, Tabs } from '../components/ui.jsx'
+import { AsyncBlock, Badge, Card, EmptyState, PageShell, SectionHeader, Tabs, TextLink } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
 import { fmtAmount, fmtDate, fmtNum, fmtPct, pctTone } from '../lib/format.js'
 
@@ -226,7 +226,12 @@ export default function IndexOverviewPage() {
     <PageShell
       title="指数总览"
       subtitle={subtitle}
-      actions={<span className="text-[11px] text-slate-400">每 60 秒自动刷新</span>}
+      actions={
+        <div className="flex items-center gap-3">
+          <TextLink to="/index/components">指数成分 →</TextLink>
+          <span className="text-[11px] text-slate-400">每 60 秒自动刷新</span>
+        </div>
+      }
     >
       {!data ? (
         <AsyncBlock

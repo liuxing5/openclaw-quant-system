@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import Chart, { ACCENT, TIP } from '../components/Chart.jsx'
-import { AsyncBlock, Badge, Card, PageShell, SectionHeader, Tabs } from '../components/ui.jsx'
+import { AsyncBlock, Badge, Card, PageShell, SectionHeader, Tabs, TextLink } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
 import { fmtDateTime, fmtNum, fmtPct, pctTone } from '../lib/format.js'
 
@@ -46,7 +46,12 @@ export default function GlobalMarketPage() {
     <PageShell
       title="全球行情"
       subtitle="A股 / 港股 / 美股 / 日股 / 韩股 · 腾讯行情源 · 历史深度以数据源为准"
-      actions={<Tabs tabs={MARKETS.map((m) => ({ value: m.value, label: m.label }))} value={market} onChange={switchMarket} />}
+      actions={
+        <div className="flex items-center gap-3">
+          <TextLink to="/global-index">外围指数 →</TextLink>
+          <Tabs tabs={MARKETS.map((m) => ({ value: m.value, label: m.label }))} value={market} onChange={switchMarket} />
+        </div>
+      }
     >
       <div className="space-y-4">
         <Card>

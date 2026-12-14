@@ -7,11 +7,9 @@ import { useAuth } from './lib/auth.jsx'
 
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'))
 
-const RootPage = lazy(() => import('./pages/RootPage.jsx'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
 const WatchlistPage = lazy(() => import('./pages/WatchlistPage.jsx'))
 const StrategyPage = lazy(() => import('./pages/StrategyPage.jsx'))
-const RecommendPage = lazy(() => import('./pages/RecommendPage.jsx'))
 const StockAnalysisPage = lazy(() => import('./pages/StockAnalysisPage.jsx'))
 const AiSkillsPage = lazy(() => import('./pages/AiSkillsPage.jsx'))
 const MorePage = lazy(() => import('./pages/MorePage.jsx'))
@@ -112,9 +110,8 @@ export default function App() {
         }
       >
         <Routes>
-          <Route path="/" element={<RootPage />} />
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/recommend" element={<RecommendPage />} />
           <Route path="/watchlist" element={<WatchlistPage />} />
           <Route path="/strategy" element={<StrategyPage />} />
           <Route path="/strategy/:id" element={<StrategyPage />} />

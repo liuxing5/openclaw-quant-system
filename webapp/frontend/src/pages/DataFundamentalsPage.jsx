@@ -10,7 +10,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AsyncBlock, Badge, Card, Pagination, PageShell, SectionHeader, Select } from '../components/ui.jsx'
+import { AsyncBlock, Badge, Card, Pagination, PageShell, SectionHeader, Select, TextLink } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
 import { fmtAmount, fmtDate, fmtNum, pctTone } from '../lib/format.js'
 
@@ -184,7 +184,9 @@ export default function DataFundamentalsPage() {
       title="基本面数据"
       subtitle="全市场最新一期财报与估值 · 服务端分页与排序"
       actions={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <TextLink to="/finance/statements">财务报表 →</TextLink>
+          <TextLink to="/finance/indicators">财务指标 →</TextLink>
           {reportDate ? <Badge tone="blue">报告期 {fmtDate(reportDate)}</Badge> : null}
           {loading && data ? <span className="text-[11px] text-slate-400">刷新中…</span> : null}
         </div>

@@ -14,6 +14,7 @@
 """
 from __future__ import annotations
 
+import concurrent.futures
 from datetime import date, datetime, timedelta
 
 from ..cache import ttl_cache
@@ -690,15 +691,24 @@ def index_overview(day: date | None = None) -> list[dict]:
 # --------------------------------------------------------------------------
 
 
-def sentiment(day: date | None = None) -> dict:
-    """市场情绪：6 个 0-100 维度 + 综合分 + 分档提示。"""
+def sentiment(
+    day: date | None = None,
+    ladder_data: dict | None = None,
+    amounts_data: list | None = None,
+    trend_data: dict | None = None,
+) -> dict:
+    """市场情绪：6 个 0-100 维度 + 综合分 + 分档提示。
+
+    总览聚合会把 ``ladder_data`` / ``amounts_data`` / ``trend_data`` 一次传入，
+    避免同一屏重复跑连板、成交额和趋势这三条冷启动最贵的 SQL。
+    """
     day = day or latest_trade_date()
     if not day:
         return {}
     br = breadth(day)
-    trend = trend_and_newhigh(day)
-    ladder = limit_ladder(day, detail=False)
-    amounts = amount_series(day, 21)
+    trend = trend_data if trend_data is not None else trend_and_newhigh(day)
+    ladder = ladder_data if ladder_data is not None else limit_ladder(day, detail=False)
+    amounts = amounts_data if amounts_data is not None else amount_series(day, 21)
 
     today_amount = amounts[-1]["amount"] if amounts else 0
     prev_amounts = [a["amount"] for a in amounts[:-1]]
@@ -783,22 +793,56 @@ def dashboard_overview(refresh: bool = False) -> dict:
         return {"trade_date": None, "empty": True}
 
     br = breadth(day)
+    tasks = {
+        "indexes": lambda: index_overview(day),
+        "trend": lambda: trend_and_newhigh(day),
+        "ladder": lambda: limit_ladder(day, detail=True),
+        "amount_series": lambda: amount_series(day, 30),
+        "rankings:pct_chg_desc": lambda: rankings(day, "pct_chg_desc", 8),
+        "rankings:pct_chg_asc": lambda: rankings(day, "pct_chg_asc", 8),
+        "rankings:amount": lambda: rankings(day, "amount", 8),
+        "rankings:turnover_rate": lambda: rankings(day, "turnover_rate", 8),
+        "concepts": lambda: board_top(day, "concept", 5),
+        "industries": lambda: board_top(day, "industry", 5),
+    }
+    results: dict[str, object] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {name: pool.submit(fn) for name, fn in tasks.items()}
+        for name, future in futures.items():
+            try:
+                results[name] = future.result()
+            except Exception:  # noqa: BLE001
+                results[name] = None
+
+    def pick(name: str, default):
+        value = results.get(name)
+        return default if value is None else value
+
+    ladder = pick("ladder", {"trade_date": str(day), "tiers": [], "max_streak": 0, "limit_up": 0})
+    amounts = pick("amount_series", [])
+    senti = sentiment(
+        day,
+        ladder_data=ladder,
+        amounts_data=amounts[-21:],
+        trend_data=results.get("trend"),
+    )
+
     return {
         "trade_date": str(day),
         "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "indexes": index_overview(day),
+        "indexes": pick("indexes", []),
         "breadth": br,
-        "sentiment": sentiment(day),
-        "ladder": limit_ladder(day, detail=True),
+        "sentiment": senti,
+        "ladder": ladder,
         "rankings": {
-            "pct_chg_desc": rankings(day, "pct_chg_desc", 8),
-            "pct_chg_asc": rankings(day, "pct_chg_asc", 8),
-            "amount": rankings(day, "amount", 8),
-            "turnover_rate": rankings(day, "turnover_rate", 8),
+            "pct_chg_desc": pick("rankings:pct_chg_desc", []),
+            "pct_chg_asc": pick("rankings:pct_chg_asc", []),
+            "amount": pick("rankings:amount", []),
+            "turnover_rate": pick("rankings:turnover_rate", []),
         },
-        "concepts": board_top(day, "concept", 5),
-        "industries": board_top(day, "industry", 5),
-        "amount_series": amount_series(day, 30),
+        "concepts": pick("concepts", {"gainers": [], "losers": [], "trade_date": str(day), "total": 0}),
+        "industries": pick("industries", {"gainers": [], "losers": [], "trade_date": str(day), "total": 0}),
+        "amount_series": amounts,
     }
 
 

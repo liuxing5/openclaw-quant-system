@@ -11,7 +11,7 @@
  */
 import React, { useEffect, useMemo } from 'react'
 import Chart, { ACCENT, DOWN, Sparkline, TIP, UP } from '../components/Chart.jsx'
-import { AsyncBlock, Badge, Card, PageShell, SectionHeader, StatTile } from '../components/ui.jsx'
+import { AsyncBlock, Badge, Card, PageShell, SectionHeader, StatTile, TextLink } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
 import { fmtAmount, fmtDate, fmtNum, fmtPct, pctTone } from '../lib/format.js'
 
@@ -322,7 +322,12 @@ export default function MarketEnvPage() {
           ? `交易日 ${fmtDate(data.trade_date)} · 环境分 ${fmtNum(data.env_score, 0)} · ${data.env_level || '—'}`
           : '大盘环境与仓位建议'
       }
-      actions={<span className="text-[11px] text-slate-400">每 60 秒自动刷新</span>}
+      actions={
+        <div className="flex items-center gap-3">
+          <TextLink to="/market-env/history">历史曲线 →</TextLink>
+          <span className="text-[11px] text-slate-400">每 60 秒自动刷新</span>
+        </div>
+      }
     >
       {!data ? (
         <AsyncBlock

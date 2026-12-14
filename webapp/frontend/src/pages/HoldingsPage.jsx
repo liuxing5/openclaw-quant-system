@@ -23,6 +23,7 @@ import {
   PageShell,
   Pagination,
   SectionHeader,
+  TextLink,
 } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
 import { fmtAmount, fmtDate, fmtNum, fmtPct, marketTag, pctTone } from '../lib/format.js'
@@ -288,7 +289,10 @@ export default function HoldingsPage() {
       title="持仓账户"
       subtitle={`共 ${total} 笔持仓 · 行情 45 秒自动刷新 · 红涨绿跌`}
       actions={
-        <Button onClick={() => setShowAdd((v) => !v)}>{showAdd ? '收起添加' : '添加持仓'}</Button>
+        <div className="flex items-center gap-3">
+          <TextLink to="/holdings/alerts">价格提醒 →</TextLink>
+          <Button onClick={() => setShowAdd((v) => !v)}>{showAdd ? '收起添加' : '添加持仓'}</Button>
+        </div>
       }
     >
       <div className="space-y-4">

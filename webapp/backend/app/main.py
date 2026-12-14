@@ -58,7 +58,7 @@ class SafeJSONResponse(JSONResponse):
 
 
 app = FastAPI(
-    title="量化投研平台",
+    title="投研平台",
     description="本地 PostgreSQL 数据底座驱动的股票投研看板",
     version="1.0.0",
     default_response_class=SafeJSONResponse,

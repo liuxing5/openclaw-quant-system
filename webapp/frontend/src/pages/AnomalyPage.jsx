@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AsyncBlock, Badge, Button, Card, EmptyState, PageShell, Pagination, SectionHeader, Tabs } from '../components/ui.jsx'
+import { AsyncBlock, Badge, Button, Card, EmptyState, PageShell, Pagination, SectionHeader, Tabs, TextLink } from '../components/ui.jsx'
 import FundDashboard from '../components/FundDashboard.jsx'
 import { api, useApi } from '../lib/api.js'
 import { baseCode, fmtNum, fmtPct, fmtTime, pctTone } from '../lib/format.js'
@@ -190,6 +190,7 @@ export default function AnomalyPage() {
       }
       actions={
         <div className="flex items-center gap-2 text-[11px] text-slate-400">
+          <TextLink to="/info/fund-flow">板块资金明细 →</TextLink>
           <span>
             最近成功扫描 <b className="tabular-nums text-slate-600 dark:text-slate-300">{lastScan ? fmtTime(lastScan) : '—'}</b>
           </span>

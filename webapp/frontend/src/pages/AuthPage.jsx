@@ -51,7 +51,7 @@ export default function AuthPage({ mode = 'login' }) {
             <Logo size={64} className="drop-shadow-[0_8px_24px_rgba(37,99,235,0.35)]" />
           </div>
           <p className="text-xs font-semibold tracking-[0.3em] text-amber-300">QUANT RESEARCH</p>
-          <h1 className="mt-2 text-3xl font-bold">量化投研平台</h1>
+          <h1 className="mt-2 text-3xl font-bold">投研平台</h1>
           <p className="mt-2 text-sm text-slate-400">注册即送 3 天免费试用 · 到期后订阅月/季/年卡</p>
         </div>
 

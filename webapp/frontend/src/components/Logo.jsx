@@ -6,7 +6,7 @@ export default function Logo({ size = 32, className = '' }) {
       height={size}
       viewBox="0 0 64 64"
       role="img"
-      aria-label="量化投研平台"
+      aria-label="投研平台"
       className={className}
     >
       <defs>

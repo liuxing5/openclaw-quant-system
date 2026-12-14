@@ -956,7 +956,14 @@ def board_top(board_type: str = "concept", limit: int = 5) -> dict:
 # 聚合
 # ---------------------------------------------------------------------------
 
-def overview(refresh: bool = False) -> dict:
+def _build_overview(refresh: bool = False) -> dict:
+    """构建总览快照。
+
+    冷启动慢的根因是串行调用：指数/情绪/梯队/四榜单/两板块各自都要走
+    外部快照或数据库，耗时相加。这里把互不依赖的子查询并行化，并把
+    广度（被情绪与成交额序列复用）先算一次；单块失败只降级为默认值，
+    不再让整页 504。
+    """
     if not available():
         return market.dashboard_overview(refresh=refresh)
     if refresh:
@@ -967,27 +974,62 @@ def overview(refresh: bool = False) -> dict:
 
     day = today()
     br = breadth()
-    amounts = amount_series(30)
+    tasks = {
+        "indexes": lambda: indexes(),
+        "sentiment": lambda: sentiment(),
+        "ladder": lambda: limit_ladder(detail=True),
+        "rankings:pct_chg_desc": lambda: rankings("pct_chg_desc", 8),
+        "rankings:pct_chg_asc": lambda: rankings("pct_chg_asc", 8),
+        "rankings:amount": lambda: rankings("amount", 8),
+        "rankings:turnover_rate": lambda: rankings("turnover_rate", 8),
+        "concepts": lambda: board_top("concept", 5),
+        "industries": lambda: board_top("industry", 5),
+        "amount_series": lambda: amount_series(30),
+    }
+    results: dict[str, object] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        futures = {name: pool.submit(fn) for name, fn in tasks.items()}
+        for name, future in futures.items():
+            try:
+                results[name] = future.result()
+            except Exception:  # noqa: BLE001
+                results[name] = None
+
+    def pick(name: str, default):
+        value = results.get(name)
+        return default if value is None else value
+
+    empty_board = {"gainers": [], "losers": [], "trade_date": str(day), "total": 0}
     return {
         "trade_date": str(day),
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "live": True,
         "as_of": _as_of(),
         "data_source": "tencent-live + daily_quotes",
-        "indexes": indexes(),
+        "indexes": pick("indexes", []),
         "breadth": br,
-        "sentiment": sentiment(),
-        "ladder": limit_ladder(detail=True),
+        "sentiment": pick("sentiment", {}),
+        "ladder": pick("ladder", {"trade_date": str(day), "tiers": [], "max_streak": 0, "limit_up": 0}),
         "rankings": {
-            "pct_chg_desc": rankings("pct_chg_desc", 8),
-            "pct_chg_asc": rankings("pct_chg_asc", 8),
-            "amount": rankings("amount", 8),
-            "turnover_rate": rankings("turnover_rate", 8),
+            "pct_chg_desc": pick("rankings:pct_chg_desc", []),
+            "pct_chg_asc": pick("rankings:pct_chg_asc", []),
+            "amount": pick("rankings:amount", []),
+            "turnover_rate": pick("rankings:turnover_rate", []),
         },
-        "concepts": board_top("concept", 5),
-        "industries": board_top("industry", 5),
-        "amount_series": amounts,
+        "concepts": pick("concepts", dict(empty_board)),
+        "industries": pick("industries", dict(empty_board)),
+        "amount_series": pick("amount_series", []),
     }
+
+
+# 聚合结果短缓存：同一秒内多个客户端/轮询共享一次计算，避免重复外部请求。
+_overview_cache = ttl_cache(15, key_fn=lambda *a, **k: ("dashboard", "overview"))(_build_overview)
+
+
+def overview(refresh: bool = False) -> dict:
+    if refresh:
+        return _overview_cache.refresh(refresh=True)
+    return _overview_cache(refresh=False)
 
 
 def summary() -> dict:

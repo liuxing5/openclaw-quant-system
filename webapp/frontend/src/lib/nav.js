@@ -1,16 +1,10 @@
-/** 侧边导航：按“找方向 → 看行情 → 做研究 → 管交易 → 查数据”组织。 */
+/** 侧边导航：按“看行情 → 做研究 → 管交易 → 查数据 → 找工具”组织，重复入口已合并。 */
 export const NAV = [
-  {
-    group: '洞察',
-    items: [
-      { label: '今日推荐', to: '/recommend' },
-      { label: '实时资金', to: '/anomaly' },
-    ],
-  },
   {
     group: '行情',
     items: [
       { label: '市场总览', to: '/dashboard' },
+      { label: '实时资金与异动', to: '/anomaly' },
       { label: '板块行情', to: '/concept-analysis' },
       { label: '行业板块', to: '/industry-analysis' },
       { label: '全球行情', to: '/global-market' },
@@ -21,8 +15,8 @@ export const NAV = [
     group: '研究',
     items: [
       { label: '个股分析', to: '/stock-analysis' },
-      { label: 'AI策略技能', to: '/ai/skills' },
       { label: '选股策略', to: '/strategy' },
+      { label: 'AI策略技能', to: '/ai/skills' },
       { label: '游资龙虎榜', to: '/dragon-tiger' },
     ],
   },
@@ -38,7 +32,7 @@ export const NAV = [
     group: '数据',
     items: [
       { label: '行情数据', to: '/data/quotes' },
-      { label: '财务数据', to: '/finance/statements' },
+      { label: '基本面数据', to: '/data/fundamentals' },
       { label: '市场环境', to: '/market-env' },
     ],
   },
