@@ -154,7 +154,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     <div>
       <h1>📊 六策略对比选股系统</h1>
       <div class="sub">
-        报告日期: 2026-12-16 | 生成: 2026-12-16 15:42:01
+        报告日期: 2026-12-16 | 生成: 2026-12-17 00:16:06
         <input type="date" class="date-input" id="datePicker" value="2026-12-16" min="2026-01-05" max="2026-12-16" onchange="switchDate(this.value)">
       </div>
     </div>
@@ -225,7 +225,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="rule-inline">只观察不买，等 A/B 信号</span>
             </div><div class="step-note"> 情绪risk_off(42分)</div><div class="step-note">⏰ 全市场 14:30 扫描；14:40-14:50 买入；<strong>止盈 10.5% / 止损 8% / 最长持有 9 日</strong>（2026-11-26 改造：诊断证明次日早盘卖吃的是隔夜负收益段；统一参数扫描 375 组中该组合 Calmar 最高 4.47）。前向收益统计见 <a href="./overnight_v2.html">八步 v3 报告</a>。</div><div style="margin:8px 0;padding:10px 12px;border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:8px;font-weight:700;">⚠️ 大盘门控关闭（广度 41.5%，口径：全市场站上 MA20 占比）：A/B 仅观察，2026-12-16 14:37:23（北京时间24小时制）不执行买入；C 级不买。计划扫描时刻 2026-12-16 14:30。本次为计划扫描窗口内。</div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">候选标的 (11只)</h3>
-      
+      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ 八步法候选日期 <strong>2026-12-16</strong> · 滞后 <strong>1</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid">
         <div class="candidate-card " onclick="window.open('https://finance.baidu.com/stock/ab-002293','_blank')" style="cursor:pointer">
           <div class="cand-header">
@@ -486,7 +486,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="step-pass">0</span>
               
               <span class="rule-inline">14:30后买入；止损=入场价-1ATR（上限8%）；目标=入场价+2ATR；盈亏比≥2:1</span>
-            </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-12-14 · 候选 408 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-16（北京时间） · 数据截止 2026-12-15</div></div>
+            </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-12-14 · 候选 408 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-17（北京时间） · 数据截止 2026-12-16</div></div>
     <div style="overflow-x:auto;margin:8px 0;">
     <div style="font-size:.7rem;color:var(--text-secondary);margin-bottom:4px;">前向收益统计</div>
     <table style="width:100%;font-size:.68rem;border-collapse:collapse;white-space:nowrap;">
@@ -510,15 +510,15 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
         </tr>
         <tr>
           <td><strong>20日</strong></td>
-          <td>392</td>
-          <td style="color:#f85149"><strong>36.0%</strong></td>
-          <td>-3.53%</td>
-          <td>-6.17%</td>
+          <td>393</td>
+          <td style="color:#f85149"><strong>35.9%</strong></td>
+          <td>-3.60%</td>
+          <td>-6.27%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.47</td>
-          <td>-2.94%</td>
-          <td style="color:#f85149">-0.59%</td>
+          <td>-0.50</td>
+          <td>-2.97%</td>
+          <td style="color:#f85149">-0.63%</td>
           <td>n=10 +0.39% t=0.04</td>
         </tr>
         <tr>
@@ -539,7 +539,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
       含交易成本 0.25%（买 0.10%+卖 0.15%） · 基准=全市场等权同窗口 · 非重叠=窗口不重叠的独立子样本
       （价格为前复权价）<br>* p&lt;0.05，** p&lt;0.01；t 检验用 Student-t 分布，按评估日聚类（同日截面相关聚合为日均值）并以 日数//窗口 校正重叠；n_eff&lt;10 标注&#x27;低功效&#x27;不作显著性结论；多重比较未校正，参数与评估同区间，p 值偏乐观
     </div>
-    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.26 · 20日 t=-0.10（低功效） · 60日 t=0.05（低功效）</div>
+    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.26 · 20日 t=-0.13（低功效） · 60日 t=0.05（低功效）</div>
     </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 6 · 无入场价 1 · 无出场价 2</div></div>
       
       
@@ -573,7 +573,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
         <div class="step-row" title="综合评分≥25分且多源交叉验证(≥2个独立信号源)标记为精选，最多取5只">
           <span class="step-name">精选标记</span>
           <span class="rule-inline">综合评分≥25分且多源交叉验证(≥2个独立信号源)标记为精选，最多取5只</span>
-        </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-11-20 · 候选 2888 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-16（北京时间） · 数据截止 2026-12-15</div></div>
+        </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-11-20 · 候选 2888 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-17（北京时间） · 数据截止 2026-12-16</div></div>
     <div style="overflow-x:auto;margin:8px 0;">
     <div style="font-size:.7rem;color:var(--text-secondary);margin-bottom:4px;">前向收益统计</div>
     <table style="width:100%;font-size:.68rem;border-collapse:collapse;white-space:nowrap;">
@@ -597,28 +597,28 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
         </tr>
         <tr>
           <td><strong>20日</strong></td>
-          <td>2512</td>
+          <td>2527</td>
           <td style="color:#f85149"><strong>34.1%</strong></td>
-          <td>-4.00%</td>
-          <td>-11.42%</td>
+          <td>-4.03%</td>
+          <td>-11.37%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.60</td>
-          <td>-2.99%</td>
-          <td style="color:#f85149">-1.01%</td>
+          <td>-0.64</td>
+          <td>-3.00%</td>
+          <td style="color:#f85149">-1.03%</td>
           <td>n=11 +4.90% t=0.36</td>
         </tr>
         <tr>
           <td><strong>60日</strong></td>
-          <td>2060</td>
+          <td>2067</td>
           <td style="color:#f85149"><strong>21.7%</strong></td>
-          <td>-15.78%</td>
-          <td>-32.00%</td>
+          <td>-15.82%</td>
+          <td>-32.02%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.72</td>
-          <td>-10.23%</td>
-          <td style="color:#f85149">-5.55%</td>
+          <td>-0.73</td>
+          <td>-10.31%</td>
+          <td style="color:#f85149">-5.51%</td>
           <td>n=3 +22.11% t=0.46</td>
         </tr></tbody>
     </table>
@@ -626,10 +626,10 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
       含交易成本 0.25%（买 0.10%+卖 0.15%） · 基准=全市场等权同窗口 · 非重叠=窗口不重叠的独立子样本
       （价格为前复权价）<br>* p&lt;0.05，** p&lt;0.01；t 检验用 Student-t 分布，按评估日聚类（同日截面相关聚合为日均值）并以 日数//窗口 校正重叠；n_eff&lt;10 标注&#x27;低功效&#x27;不作显著性结论；多重比较未校正，参数与评估同区间，p 值偏乐观
     </div>
-    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.24 · 20日 t=-0.27（低功效） · 60日 t=-0.28（低功效）</div>
+    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.24 · 20日 t=-0.28 · 60日 t=-0.28（低功效）</div>
     </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 0 · 无入场价 249 · 无出场价 13</div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">候选标的 (0只)</h3>
-      
+      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ LLM多源候选日期 <strong>2026-12-16</strong> · 滞后 <strong>1</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid"><div class="empty-state"><div class="empty-icon" aria-hidden="true">🤖</div><div class="empty-title">本期无 LLM 候选</div><div class="empty-desc">多源信号已聚合，但没有达到入选阈值</div><div class="empty-meta">等待下一批新闻/研报信号</div></div></div>
     </div>
 
@@ -726,7 +726,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
           <span class="step-pass">0 只</span>
         </div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">今日候选</h3>
-      
+      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ 主升浪候选日期 <strong>2026-12-16</strong> · 滞后 <strong>1</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid"><div class="empty-state"><div class="empty-icon" aria-hidden="true">📈</div><div class="empty-title">无今日候选</div><div class="empty-desc">主升浪检测已运行，但今天没有标的通过全部层级</div><div class="empty-meta">等待下一次扫描</div></div></div>
     </div>
 
@@ -845,7 +845,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     </div>
         </div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">今日候选 (10只)</h3>
-      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ 回调买入候选日期 <strong>2026-12-15</strong> · 滞后 <strong>1</strong> 天（非当日数据，回看窗口 7 天）</div>
+      <div style="font-size:.66rem;color:#f0883e;margin:4px 0 6px;">⚠ 回调买入候选日期 <strong>2026-12-15</strong> · 滞后 <strong>2</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid">
         <div class="candidate-card selected" onclick="window.open('https://finance.baidu.com/stock/ab-300825','_blank')" style="cursor:pointer">
           <div class="cand-header">
