@@ -2,59 +2,136 @@
   "title": "最严格杨永兴版 · 14:30 全市场主板",
   "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
   "date": "2026-12-16",
-  "updated": "2026-12-16 02:33:13",
+  "updated": "2026-12-16 06:38:06",
   "steps": [
     {
       "name": "14:30-14:50 尾盘窗口",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "只做尾盘，不碰 14:55 突击拉高"
     },
     {
       "name": "主板 + 涨幅 3%~5%",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "仅 60/00 主板，排除 300/688/ST"
     },
     {
       "name": "近 20 日涨停基因",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "近 20 个交易日至少一次涨停"
     },
     {
       "name": "量比 > 1",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "当日量能高于近 5 日均量"
     },
     {
       "name": "换手率 5%~10%",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "兼顾流动性与不过热"
     },
     {
       "name": "流通市值 50~200亿",
-      "pass": 2,
+      "pass": 4,
       "eliminated": "",
       "rule": "中盘弹性区间"
     },
     {
       "name": "VWAP + 强于大盘",
-      "pass": 2,
-      "eliminated": 2,
+      "pass": 4,
+      "eliminated": 0,
       "rule": "全天在 VWAP 上方，且强于上证/深证"
     },
     {
       "name": "回踩 VWAP 不破",
-      "pass": 0,
+      "pass": 2,
       "eliminated": 2,
       "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"
     }
   ],
-  "candidates": [],
-  "candidate_count": 0,
-  "confirmed_count": 0,
+  "candidates": [
+    {
+      "code": "000700.SZ",
+      "name": "模塑科技",
+      "score": 93.2,
+      "entry": 17.51,
+      "stop": 17.66,
+      "target": 18.035,
+      "quant_score": 93.2,
+      "tags": [
+        "强于大盘",
+        "回踩不破",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 17.66,
+      "pct_chg": 4.32,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "001339.SZ",
+      "name": "智微智能",
+      "score": 94.8,
+      "entry": 60.25,
+      "stop": 59.562,
+      "target": 62.058,
+      "quant_score": 94.8,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 59.562,
+      "pct_chg": 4.48,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "002655.SZ",
+      "name": "共达电声",
+      "score": 86.2,
+      "entry": 25.82,
+      "stop": 25.666,
+      "target": 26.595,
+      "quant_score": 86.2,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破"
+      ],
+      "source": "腾讯1m",
+      "vwap": 25.666,
+      "pct_chg": 3.62,
+      "confirmed": true,
+      "path": "原版确认"
+    },
+    {
+      "code": "603955.SH",
+      "name": "灵动股份",
+      "score": 87.3,
+      "entry": 33.07,
+      "stop": 32.282,
+      "target": 34.062,
+      "quant_score": 87.3,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 32.282,
+      "pct_chg": 3.73,
+      "confirmed": false,
+      "path": "待确认"
+    }
+  ],
+  "candidate_count": 4,
+  "confirmed_count": 2,
   "note": "严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。"
 }
