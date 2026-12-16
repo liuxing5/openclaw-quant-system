@@ -37,6 +37,7 @@ def _jobs() -> list[tuple]:
     """返回 (函数, args, kwargs) 列表，必须与业务调用处完全一致（缓存 key 依赖 repr）。"""
     from .services import anomaly as anom
     from .services import live_market, market as svc
+    from .services import radar as radar_svc
 
     day = svc.latest_trade_date()
     if not day:
@@ -60,6 +61,8 @@ def _jobs() -> list[tuple]:
         (anom._high60, (day,), {}),  # 异动「阶段新高」的前置查询，预热后首屏不用等
         # 最后合成一次总览：前端 /dashboard/overview 直接命中，首屏不再等聚合
         (live_market.overview, (), {"refresh": False}),
+        # 短线雷达：最新交易日快照（内部按 30 分钟节流，不会每轮都重扫）
+        (radar_svc.warm_latest, (), {}),
     ]
 
 

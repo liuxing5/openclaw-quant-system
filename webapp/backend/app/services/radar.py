@@ -1,0 +1,1465 @@
+# -*- coding: utf-8 -*-
+"""短线爆发雷达（1~3 日强势股雷达）—— 四层漏斗服务层。
+
+    第一层  市场情绪过滤   market_env()      → 市场状态 / 风险等级 / 仓位建议
+    第二层  短线机会发现   STRATEGY_REGISTRY → 32 个旧策略重组为 21 个有效信号 + 11 个不参与
+    第三层  100 分综合评分 radar_sql 下推   → 六维得分 - 风险扣分 → S/A/B/C/D
+    第四层  观察价与风险   build_watch_plan() → 突破型 / 趋势回踩型 / 放量启动型
+
+数据全部来自本地 PostgreSQL（daily_quotes + stock_basic_info + stock_fundamentals），
+聚合全部下推到 SQL，回传结果集 < 100 KB。每日扫描结果落库 app_radar_candidates /
+app_radar_scans，供历史验证与次日跟踪。
+"""
+from __future__ import annotations
+
+import math
+import time
+from datetime import date, datetime, timedelta
+
+from psycopg2.extras import Json, execute_values
+
+from ..cache import cache_get, cache_set, ttl_cache
+from ..db import db_session, execute, query, query_one, scalar
+from . import market_rules
+from . import radar_sql as rs
+from .market import latest_trade_date
+
+# ---------------------------------------------------------------------------
+# 常量：策略注册表（32 个旧策略 → 21 个有效信号 + 11 个不参与）
+# ---------------------------------------------------------------------------
+# 有效策略的中文名 / 家族（与 app_strategy_defs 对齐）
+_ACTIVE_META = {
+    "limit_up_breakout": ("涨停突破", "momentum"),
+    "trend_pullback": ("趋势回踩", "trend"),
+    "volume_surge": ("放量异动", "volume"),
+    "high_turnover": ("高换手活跃", "activity"),
+    "board_leader": ("板块龙头联动", "sector"),
+    "multi_trend": ("多头趋势跟踪", "trend"),
+    "dragon_head": ("龙头策略", "momentum"),
+    "yang_three_yin": ("一阳夹三阴", "pattern"),
+    "hot_theme": ("热点题材", "sector"),
+    "low_rebound": ("低位反弹精选", "reversal"),
+    "limit_gene": ("涨停基因", "momentum"),
+    "ma_golden": ("均线金叉", "trend"),
+    "box_breakout": ("箱体首板突破", "pattern"),
+    "l1l2_resonance": ("L1-L2量价共振", "volume"),
+    "volume_breakout": ("放量突破", "volume"),
+    "capital_heat": ("资金热度", "capital"),
+    "w_bottom": ("W底突破", "pattern"),
+    "bottom_volume": ("底部放量", "reversal"),
+    "shrink_pullback": ("缩量回踩", "trend"),
+    "limit_pullback": ("打板涨停回调", "momentum"),
+    "winrate_priority": ("胜率优先", "multi_factor"),
+}
+
+# 不参与本系统筛选的旧策略及原因（数据缺失 / 与 1~3 日短线强势定位不符）
+_INACTIVE_META = {
+    "northbound_inflow": ("北向增持", "capital", "北向资金逐日明细未入库，无法做时点还原"),
+    "trend_quality": ("趋势质量", "trend", "依赖 ROE 等财务因子，属于中线质量维度，不在短线评分内重复计分"),
+    "macd_golden": ("MACD 金叉", "momentum", "滞后指标，动量维度已由 3/5 日涨幅与突破覆盖，避免重复计分"),
+    "double_low": ("双低选股", "value", "估值因子对 1~3 日短线无预测力，且估值分历史缺失"),
+    "chan_theory": ("缠论", "pattern", "笔/线段/买点需逐日结构识别，历史不可复现，暂不纳入"),
+    "growth_quality": ("成长质量", "quality", "依赖财报同比数据，属中线逻辑"),
+    "box_range": ("箱体震荡", "pattern", "箱体震荡与「短线强势」定位相反，降级为风险提示（突破前形态）"),
+    "bluechip_quality": ("蓝筹收益质量", "quality", "大盘蓝筹弹性不足，与 1~3 日短线目标不符"),
+    "wave_theory": ("波浪理论", "pattern", "浪型划分主观、历史不可复现"),
+    "balanced_factor": ("均衡多因子", "multi_factor", "依赖质量/估值分，已由六维综合评分替代"),
+    "smart_deep_scan": ("智能深度筛选", "ai", "无固定规则的全市场打分器，已由 100 分综合评分替代"),
+}
+
+STRATEGY_REGISTRY: list[dict] = [
+    {"code": c, "name": n, "family": f, "active": True}
+    for c, (n, f) in _ACTIVE_META.items()
+] + [
+    {"code": c, "name": n, "family": f, "active": False, "reason": reason}
+    for c, (n, f, reason) in _INACTIVE_META.items()
+]
+_STRATEGY_BY_CODE = {s["code"]: s for s in STRATEGY_REGISTRY}
+STRATEGY_NAMES = {s["code"]: s["name"] for s in STRATEGY_REGISTRY}
+
+# 观察价模型
+MODEL_LABELS = {"A": "突破型", "B": "趋势回踩型", "C": "放量启动型"}
+
+GRADE_LABELS = {
+    "S": "重点观察",
+    "A": "优先观察",
+    "B": "普通观察",
+    "C": "暂不优先",
+    "D": "不入选",
+}
+
+SCORE_BANDS = [
+    {"grade": "S", "min": 85, "max": 100, "label": "重点观察", "action": "列入核心观察池，等回踩或次日确认"},
+    {"grade": "A", "min": 75, "max": 85, "label": "优先观察", "action": "优先跟踪，符合观察价区间再考虑"},
+    {"grade": "B", "min": 65, "max": 75, "label": "普通观察", "action": "一般跟踪，需额外信号确认"},
+    {"grade": "C", "min": 55, "max": 65, "label": "暂不优先", "action": "暂不操作，仅记录观察"},
+    {"grade": "D", "min": 0, "max": 55, "label": "不入选", "action": "不进入榜单"},
+]
+
+# 触发观察价模型选择的策略集合
+_BREAKOUT_FLAGS = {
+    "limit_up_breakout", "box_breakout", "volume_breakout", "l1l2_resonance",
+    "dragon_head", "hot_theme", "board_leader",
+}
+_LAUNCH_FLAGS = {
+    "volume_surge", "bottom_volume", "capital_heat", "limit_gene", "ma_golden", "high_turnover",
+}
+
+RISK_NOTE_LEVELS = {"high": "高", "medium": "中", "low": "低"}
+
+
+# ---------------------------------------------------------------------------
+# 小工具
+# ---------------------------------------------------------------------------
+def _d(v) -> date | None:
+    if v is None:
+        return None
+    if isinstance(v, datetime):
+        return v.date()
+    if isinstance(v, date):
+        return v
+    return date.fromisoformat(str(v)[:10])
+
+
+def _f(v, default: float = 0.0) -> float:
+    try:
+        if v is None:
+            return default
+        x = float(v)
+        return x if math.isfinite(x) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _clamp(x: float, lo: float = 0.0, hi: float = 1.0) -> float:
+    return max(lo, min(hi, x))
+
+
+def _num(v) -> float | None:
+    """任意值 → 有限浮点数或 None（PostgreSQL 的 NaN/Infinity 一律视为缺失）。"""
+    try:
+        if v is None:
+            return None
+        x = float(v)
+        return x if math.isfinite(x) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _r2(x) -> float | None:
+    v = _num(x)
+    return None if v is None else round(v, 2)
+
+
+def _pct(x) -> float | None:
+    v = _num(x)
+    return None if v is None else round(v, 4)
+
+
+def _clean(obj):
+    """递归清理 NaN/Infinity，保证 payload 能写入 JSONB。"""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: _clean(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_clean(v) for v in obj]
+    return obj
+
+
+def _batch(sql: str, rows: list[tuple], page_size: int = 100) -> None:
+    if not rows:
+        return
+    with db_session() as conn:
+        cur = conn.cursor()
+        try:
+            execute_values(cur, sql, rows, page_size=page_size)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            cur.close()
+
+
+# ---------------------------------------------------------------------------
+# 第一层：市场情绪过滤
+# ---------------------------------------------------------------------------
+_MARKET_STATS_SQL = """
+WITH rng AS (
+  SELECT trade_date FROM trade_calendar
+  WHERE trade_date <= %(d_to)s ORDER BY trade_date DESC LIMIT %(n)s
+),
+q AS (
+  SELECT dq.ts_code, dq.trade_date, dq.close::float8 AS close, dq.amount::float8 AS amount,
+         LAG(dq.close::float8) OVER (PARTITION BY dq.ts_code ORDER BY dq.trade_date) AS pc
+  FROM daily_quotes dq
+  WHERE dq.trade_date >= (SELECT MIN(trade_date) FROM rng)
+    AND dq.trade_date <= %(d_to)s AND dq.close > 0
+),
+r AS (
+  SELECT ts_code, trade_date, close, amount,
+         CASE WHEN pc > 0 THEN (close / pc - 1) * 100.0 END AS pct
+  FROM q
+)
+SELECT trade_date,
+       AVG(pct) AS m_ret,
+       AVG(CASE WHEN pct > 0 THEN 1.0 ELSE 0.0 END) AS breadth,
+       SUM(CASE WHEN pct >= CASE
+             WHEN ts_code ~ '^(300|301|688|689)' THEN 19.5
+             WHEN ts_code ~ '^(4|8|920)' THEN 29.5
+             ELSE 9.5 END THEN 1 ELSE 0 END) AS lu_count,
+       SUM(CASE WHEN pct <= -CASE
+             WHEN ts_code ~ '^(300|301|688|689)' THEN 19.5
+             WHEN ts_code ~ '^(4|8|920)' THEN 29.5
+             ELSE 9.5 END THEN 1 ELSE 0 END) AS ld_count,
+       SUM(amount) AS total_amount,
+       COUNT(*) AS total_stocks
+FROM r
+WHERE pct IS NOT NULL
+GROUP BY trade_date
+ORDER BY trade_date
+"""
+
+_MARKET_COLS = (
+    "trade_date, m_ret, breadth, lu_count, ld_count, total_amount, total_stocks, eq_index"
+)
+
+
+def _compute_market_stats(d_to: date, n_days: int) -> dict[date, dict]:
+    rows = query(_MARKET_STATS_SQL, {"d_to": d_to, "n": n_days + 1})
+    return {_d(r["trade_date"]): r for r in rows if r["trade_date"]}
+
+
+def _ensure_market_days(day: date, need: int = 25) -> list[dict]:
+    """确保 app_radar_market_daily 覆盖 day 之前 need 个交易日，返回升序行列表。"""
+    cal_rows = query(
+        "SELECT trade_date FROM trade_calendar WHERE trade_date <= %s ORDER BY trade_date DESC LIMIT %s",
+        (day, need),
+    )
+    cal = sorted(_d(r["trade_date"]) for r in cal_rows if r["trade_date"])
+    if not cal:
+        return []
+    existing_rows = query(
+        f"SELECT {_MARKET_COLS} FROM app_radar_market_daily WHERE trade_date >= %s AND trade_date <= %s",
+        (cal[0], cal[-1]),
+    )
+    existing = {_d(r["trade_date"]): r for r in existing_rows}
+    missing = [d for d in cal if d not in existing]
+    if missing:
+        stats = _compute_market_stats(cal[-1], len(cal))
+        prev_eq = scalar(
+            "SELECT eq_index FROM app_radar_market_daily WHERE trade_date < %s ORDER BY trade_date DESC LIMIT 1",
+            (cal[0],),
+        )
+        prev_eq = _f(prev_eq, 1000.0) or 1000.0
+        upserts: list[tuple] = []
+        for d in cal:
+            if d in existing:
+                prev_eq = _f(existing[d].get("eq_index"), prev_eq) or prev_eq
+                continue
+            st = stats.get(d)
+            if not st:
+                continue
+            m_ret = _f(st.get("m_ret"), 0.0)
+            prev_eq = prev_eq * (1.0 + _clamp(m_ret, -20.0, 20.0) / 100.0)
+            upserts.append(
+                (
+                    d,
+                    m_ret,
+                    _f(st.get("breadth"), 0.0),
+                    int(st.get("lu_count") or 0),
+                    int(st.get("ld_count") or 0),
+                    _f(st.get("total_amount"), 0.0),
+                    int(st.get("total_stocks") or 0),
+                    prev_eq,
+                )
+            )
+        if upserts:
+            _batch(
+                "INSERT INTO app_radar_market_daily "
+                "(trade_date, m_ret, breadth, lu_count, ld_count, total_amount, total_stocks, eq_index) "
+                "VALUES %s ON CONFLICT (trade_date) DO UPDATE SET "
+                "m_ret=EXCLUDED.m_ret, breadth=EXCLUDED.breadth, lu_count=EXCLUDED.lu_count, "
+                "ld_count=EXCLUDED.ld_count, total_amount=EXCLUDED.total_amount, "
+                "total_stocks=EXCLUDED.total_stocks, eq_index=EXCLUDED.eq_index, updated_at=now()",
+                upserts,
+            )
+        existing_rows = query(
+            f"SELECT {_MARKET_COLS} FROM app_radar_market_daily WHERE trade_date >= %s AND trade_date <= %s",
+            (cal[0], cal[-1]),
+        )
+        existing = {_d(r["trade_date"]): r for r in existing_rows}
+    return [existing[d] for d in cal if d in existing]
+
+
+_STATE_ADVICE = {
+    "偏强": ("可积极参与强势股回踩与突破确认，单票不超过 2 成，总仓上限 7 成", "低"),
+    "震荡": ("结构性行情，半仓以内，优先趋势回踩型低吸，不追高", "中"),
+    "偏弱": ("赚钱效应不足，轻仓（≤3 成）观察，只做 S/A 级最强标的", "高"),
+    "退潮": ("情绪退潮期，以空仓观望为主，等待涨停家数与成交额修复", "高"),
+}
+
+
+@ttl_cache(60)
+def market_env(day: date | str | None = None) -> dict:
+    """第一层：市场情绪过滤。返回市场状态、情绪分、风险等级与仓位建议。"""
+    day = _d(day) or latest_trade_date()
+    if not day:
+        return {"trade_date": None, "state": "未知", "score": 0.0, "risk_level": "中",
+                "position_advice": "暂无行情数据", "metrics": {}, "drivers": [], "warnings": [],
+                "params": {}}
+    rows = _ensure_market_days(day, 25)
+    if not rows:
+        return {"trade_date": day.isoformat(), "state": "未知", "score": 0.0, "risk_level": "中",
+                "position_advice": "暂无行情数据", "metrics": {}, "drivers": [], "warnings": [],
+                "params": {}}
+    last = rows[-1]
+    eqs = [_f(r.get("eq_index"), 1000.0) for r in rows]
+    amts = [_f(r.get("total_amount"), 0.0) for r in rows]
+    lus = [_f(r.get("lu_count"), 0.0) for r in rows]
+
+    eq_index = eqs[-1]
+    eq_ma10 = sum(eqs[-10:]) / len(eqs[-10:])
+    m_ret5 = (eq_index / eqs[-6] - 1.0) if len(eqs) >= 6 and eqs[-6] > 0 else 0.0
+    m_ret10 = (eq_index / eqs[-11] - 1.0) if len(eqs) >= 11 and eqs[-11] > 0 else 0.0
+    amt_ma5 = sum(amts[-5:]) / len(amts[-5:]) if amts else 0.0
+    lu_ma5 = sum(lus[-5:]) / len(lus[-5:]) if lus else 0.0
+
+    m_ret = _f(last.get("m_ret"), 0.0)
+    breadth = _f(last.get("breadth"), 0.0)
+    lu_count = int(last.get("lu_count") or 0)
+    ld_count = int(last.get("ld_count") or 0)
+    total_amount = _f(last.get("total_amount"), 0.0)
+    total_stocks = int(last.get("total_stocks") or 0)
+
+    # 情绪分 0~100：赚钱效应 28 + 指数趋势 28 + 涨停效应 25 + 量能 19 - 跌停惩罚 10
+    s_breadth = 28.0 * _clamp(breadth)
+    s_trend = (14.0 if eq_index >= eq_ma10 else 0.0) + 14.0 * _clamp((m_ret5 + 0.03) / 0.06)
+    s_lu = 25.0 * _clamp(lu_count / max(lu_ma5 * 1.2, 1.0))
+    s_amt = 19.0 * _clamp((total_amount / amt_ma5 - 0.7) / 0.6) if amt_ma5 > 0 else 0.0
+    penalty = 10.0 * _clamp(ld_count / max(lu_count, 1))
+    score = round(max(0.0, min(100.0, s_breadth + s_trend + s_lu + s_amt - penalty)), 1)
+
+    if score >= 65:
+        state = "偏强"
+    elif score >= 50:
+        state = "震荡"
+    elif score >= 35:
+        state = "偏弱"
+    else:
+        state = "退潮"
+    # 极端退潮硬约束：涨停骤减 + 跌停增多，无论分数都按退潮处理
+    if lu_ma5 > 0 and lu_count < lu_ma5 * 0.55 and ld_count >= max(lu_count, 5):
+        state = "退潮"
+        score = min(score, 34.0)
+    advice, risk_level = _STATE_ADVICE[state]
+
+    drivers: list[str] = []
+    warnings: list[str] = []
+    drivers.append(f"等权指数 {eq_index:.1f}，{'站上' if eq_index >= eq_ma10 else '跌破'} 10 日线 {eq_ma10:.1f}")
+    drivers.append(f"上涨家数占比 {breadth * 100:.1f}%（{int(round(breadth * total_stocks))}/{total_stocks}）")
+    drivers.append(f"涨停 {lu_count} 家（5 日均值 {lu_ma5:.0f}），跌停 {ld_count} 家")
+    amt_ratio = total_amount / amt_ma5 if amt_ma5 > 0 else 0.0
+    drivers.append(f"成交额 {total_amount / 1e8:.0f} 亿（5 日均值 {amt_ma5 / 1e8:.0f} 亿，{amt_ratio * 100:.0f}%）")
+    if breadth < 0.40:
+        warnings.append(f"赚钱效应偏弱：上涨家数占比仅 {breadth * 100:.0f}%")
+    if eq_index < eq_ma10 and m_ret5 < 0:
+        warnings.append("指数位于 10 日线下方且 5 日累计下跌，趋势偏弱")
+    if amt_ratio and amt_ratio < 0.8:
+        warnings.append(f"量能萎缩至 5 日均值的 {amt_ratio * 100:.0f}%，增量资金不足")
+    if ld_count > lu_count * 0.5 and ld_count >= 5:
+        warnings.append(f"跌停 {ld_count} 家，亏钱效应抬头")
+    if lu_count < lu_ma5 * 0.7:
+        warnings.append(f"涨停家数较 5 日均值回落 {(1 - lu_count / max(lu_ma5, 1)) * 100:.0f}%")
+
+    params = {
+        "m_ret": m_ret, "breadth": breadth, "lu_count": lu_count, "ld_count": ld_count,
+        "total_amount": total_amount, "total_stocks": total_stocks,
+        "eq_index": eq_index, "eq_ma10": eq_ma10, "amt_ma5": amt_ma5, "lu_ma5": lu_ma5,
+        "m_ret5": m_ret5, "m_ret10": m_ret10,
+    }
+    return _clean({
+        "trade_date": day.isoformat(),
+        "state": state,
+        "score": score,
+        "risk_level": risk_level,
+        "position_advice": advice,
+        "summary": f"市场情绪「{state}」（{score:.0f} 分），{advice}",
+        "metrics": {
+            "m_ret": round(m_ret, 3), "m_ret5": round(m_ret5, 4), "m_ret10": round(m_ret10, 4),
+            "breadth": round(breadth, 4), "up_count": int(round(breadth * total_stocks)),
+            "down_count": int(round((1 - breadth) * total_stocks)),
+            "lu_count": lu_count, "ld_count": ld_count, "lu_ma5": round(lu_ma5, 1),
+            "lu_ratio": round(lu_count / lu_ma5, 2) if lu_ma5 > 0 else None,
+            "total_amount": round(total_amount, 1), "amt_ma5": round(amt_ma5, 1),
+            "amount_ratio": round(amt_ratio, 3) if amt_ratio else None,
+            "eq_index": round(eq_index, 2), "eq_ma10": round(eq_ma10, 2),
+            "eq_vs_ma10": round(eq_index / eq_ma10 - 1, 4) if eq_ma10 > 0 else None,
+            "total_stocks": total_stocks,
+        },
+        "sub_scores": {
+            "breadth": round(s_breadth, 1), "trend": round(s_trend, 1),
+            "limit_up": round(s_lu, 1), "amount": round(s_amt, 1), "penalty": round(-penalty, 1),
+        },
+        "drivers": drivers,
+        "warnings": warnings,
+        "params": params,
+    })
+
+
+# ---------------------------------------------------------------------------
+# 第二层：策略证据（每个命中策略给一句可读的依据）
+# ---------------------------------------------------------------------------
+def _strategy_evidence(code: str, r: dict) -> str:
+    close = _f(r.get("close"))
+    pct = _f(r.get("pct_chg"))
+    tr = _f(r.get("turnover_rate"))
+    amt = _f(r.get("amount")) / 1e8
+    vr = _f(r.get("vr"))
+    ar = _f(r.get("ar"))
+    hh20 = _f(r.get("hh20_prev"))
+    hh60 = _f(r.get("hh60_prev"))
+    lu20 = int(r.get("lu20") or 0)
+    is_lu_now = int(r.get("is_lu") or 0)
+    lu_prev20 = max(lu20 - is_lu_now, 0)
+    ind_rank = int(r.get("ind_rank") or 0)
+    ind_total = int(r.get("ind_total") or 0)
+    ema10 = _f(r.get("ema10"))
+    ma20 = _f(r.get("ma20"))
+
+    if code == "limit_up_breakout":
+        parts = [f"今日涨停（+{pct:.1f}%）"]
+        if lu_prev20 >= 1:
+            parts.append(f"近20日已有 {lu_prev20} 次涨停")
+        if hh60 > 0 and close >= hh60 * 0.995:
+            parts.append(f"突破 60 日新高 {hh60:.2f}")
+        return "，".join(parts)
+    if code == "trend_pullback":
+        return f"回踩 EMA10（{ema10:.2f}）/ MA20（{ma20:.2f}）企稳，收于 MA20 上方"
+    if code == "volume_surge":
+        return f"量比 {vr:.1f} 倍放量上攻 +{pct:.1f}%"
+    if code == "high_turnover":
+        return f"换手率 {tr:.1f}%，成交 {amt:.1f} 亿，筹码充分换手"
+    if code == "board_leader":
+        return f"所属板块涨幅居前（第 {ind_rank}/{ind_total} 名），个股 +{pct:.1f}%"
+    if code == "multi_trend":
+        return "MA5 > MA10 > MA20 多头排列，收盘站上 MA20"
+    if code == "dragon_head":
+        return f"涨幅 {pct:.1f}% + 换手 {tr:.1f}% + 成交 {amt:.1f} 亿，龙头气质"
+    if code == "yang_three_yin":
+        return "缩量回踩 MA20 上方，一阳夹三阴洗盘形态"
+    if code == "hot_theme":
+        return f"热点题材活跃：成交 {amt:.1f} 亿、换手 {tr:.1f}%、涨幅 {pct:.1f}%"
+    if code == "low_rebound":
+        return "低位反弹：站上 MA5 且仍贴近 MA20"
+    if code == "limit_gene":
+        return f"近 20 日 {lu20} 次涨停，股性活跃"
+    if code == "ma_golden":
+        return f"MA5 > MA10 > MA20 多头金叉，量能放大至均量 {vr:.1f} 倍"
+    if code == "box_breakout":
+        return f"突破 20 日箱体高点 {hh20:.2f}，涨幅 {pct:.1f}%"
+    if code == "l1l2_resonance":
+        return f"量价共振：量能达 20 日均量 {vr:.1f} 倍，涨幅 {pct:.1f}%"
+    if code == "volume_breakout":
+        return f"放量突破 20 日高点 {hh20:.2f}，量比 {vr:.1f} 倍"
+    if code == "capital_heat":
+        return f"资金热度：量能放大 {vr:.1f} 倍，成交额放大 {ar:.1f} 倍"
+    if code == "w_bottom":
+        return "W 底形态突破，收盘站上 MA20"
+    if code == "bottom_volume":
+        return f"底部放量 +{pct:.1f}%，量比 {vr:.1f} 倍"
+    if code == "shrink_pullback":
+        return "缩量回踩 MA20 上方，抛压有限"
+    if code == "limit_pullback":
+        return f"涨停后回踩 MA5 企稳，近 20 日 {lu_prev20} 次涨停"
+    if code == "winrate_priority":
+        return "均线多头 + 温和放量 + 回踩 5 日线，胜率优先形态"
+    return STRATEGY_NAMES.get(code, code)
+
+
+# ---------------------------------------------------------------------------
+# 第四层：观察价与风险计算（三种模型）
+# ---------------------------------------------------------------------------
+def _pick_model(r: dict, flags: list[str]) -> str:
+    close = _f(r.get("close"))
+    hh20 = _f(r.get("hh20_prev"))
+    hh60 = _f(r.get("hh60_prev"))
+    vr = _f(r.get("vr"))
+    pct = _f(r.get("pct_chg"))
+    is_lu = int(r.get("is_lu") or 0)
+    breakout = (
+        (hh20 > 0 and close >= hh20 * 0.985)
+        or (hh60 > 0 and close >= hh60 * 0.995)
+        or bool(set(flags) & _BREAKOUT_FLAGS)
+    )
+    if breakout:
+        return "A"
+    launch = (
+        is_lu == 1
+        or (vr >= 1.8 and pct >= 3.0)
+        or (bool(set(flags) & {"volume_surge", "bottom_volume", "l1l2_resonance"}) and pct >= 2.0)
+    )
+    if launch and (hh20 <= 0 or close < hh20 * 0.985):
+        return "C"
+    return "B"
+
+
+def build_watch_plan(r: dict, flags: list[str], env: dict | None = None) -> dict:
+    """第四层：按模型 A/B/C 计算参考观察区间、结构失效位与预期空间。
+
+    所有价格仅为研究参考，不是交易指令，也不保证成交。
+    """
+    close = _f(r.get("close"))
+    high = _f(r.get("high"), close)
+    low = _f(r.get("low"), close)
+    atr = _f(r.get("atr14"), close * 0.02) or close * 0.02
+    atr = max(atr, close * 0.005)
+    ema10 = _f(r.get("ema10"), close)
+    ema20 = _f(r.get("ema20"), close)
+    ma20 = _f(r.get("ma20"), close)
+    ma60 = _f(r.get("ma60"), close)
+    hh20 = _f(r.get("hh20_prev"))
+    hh60 = _f(r.get("hh60_prev"))
+    ll10 = _f(r.get("ll10"), low)
+    vwap = _f(r.get("vwap"), close)
+    pct = _f(r.get("pct_chg"))
+    vr = _f(r.get("vr"))
+
+    model = _pick_model(r, flags)
+    reasons: list[str] = []
+
+    if model == "A":
+        level = hh60 if (hh60 > 0 and close >= hh60 * 0.99) else hh20
+        if level <= 0:
+            level = close
+        obs_low = max(level * 0.985, close - 1.2 * atr)
+        obs_high = min(close * 1.03, close + 0.5 * atr)
+        if obs_low >= obs_high:
+            obs_low = obs_high * 0.98
+        invalidation = max(level * 0.97, close - 2.2 * atr)
+        if invalidation >= obs_low:
+            invalidation = obs_low * 0.97
+        watch_price = max(level, obs_low)
+        reasons.append(f"突破结构：关键突破位 {level:.2f} 元，回踩不破视为有效")
+        reasons.append(f"观察区间 {obs_low:.2f}~{obs_high:.2f} 元，高于 {obs_high:.2f} 不追")
+        reasons.append(f"失效条件：收盘跌破 {invalidation:.2f} 元（突破位下方约 3% 或 2.2×ATR）")
+    elif model == "C":
+        obs_high = close
+        obs_low = max(low, min(vwap, close - 0.8 * atr))
+        if obs_low >= obs_high:
+            obs_low = obs_high * 0.98
+        invalidation = min(low, vwap) * 0.97
+        invalidation = min(invalidation, obs_low * 0.98)
+        watch_price = (obs_low + obs_high) / 2.0
+        reasons.append(f"放量启动：今日量比 {vr:.1f} 倍、涨幅 {pct:.1f}%，启动日密集成交区约 {vwap:.2f} 元")
+        reasons.append(f"观察区间 {obs_low:.2f}~{obs_high:.2f} 元，等回踩企稳再考虑，不追高开")
+        reasons.append(f"失效条件：收盘跌破 {invalidation:.2f} 元（启动日低点/密集成交区下方约 3%）")
+    else:
+        obs_high = min(close, ema10 + 0.3 * atr)
+        obs_low = max(ma20 * 0.97, min(ema20, ma20) - 0.5 * atr)
+        if obs_low >= obs_high:
+            obs_low = obs_high * 0.98
+        invalidation = min(ll10, ema20) * 0.985
+        invalidation = max(invalidation, close * 0.90)
+        if invalidation >= obs_low:
+            invalidation = obs_low * 0.97
+        watch_price = (obs_low + obs_high) / 2.0
+        reasons.append(f"趋势回踩：EMA10 {ema10:.2f} / EMA20 {ema20:.2f} / MA20 {ma20:.2f} 多头支撑")
+        reasons.append(f"观察区间 {obs_low:.2f}~{obs_high:.2f} 元，回踩均线附近缩量企稳为佳")
+        reasons.append(f"失效条件：收盘跌破 {invalidation:.2f} 元（近期波段低点 {ll10:.2f} 下方）")
+
+    target = close + 2.0 * atr
+    if hh60 > close:
+        target = max(target, hh60 * 1.02)
+    risk_pct = (close - invalidation) / close if close > 0 else 0.0
+    upside_pct = (target - close) / close if close > 0 else 0.0
+    rr = (target - close) / (close - invalidation) if close > invalidation else 0.0
+
+    return {
+        "model": model,
+        "model_label": MODEL_LABELS[model],
+        "close": _r2(close),
+        "atr14": _r2(atr),
+        "breakout_level": _r2(hh60 if (model == "A" and hh60 > 0 and close >= hh60 * 0.99) else (hh20 if model == "A" else None)),
+        "obs_low": _r2(obs_low),
+        "obs_high": _r2(obs_high),
+        "watch_price": _r2(watch_price),
+        "invalidation": _r2(invalidation),
+        "target_price": _r2(target),
+        "risk_pct": _pct(risk_pct),
+        "upside_pct": _pct(upside_pct),
+        "rr": round(rr, 2) if rr else None,
+        "reasons": reasons,
+        "note": "以上为基于历史结构的参考观察区间与失效条件，不构成交易指令，不保证成交价。",
+    }
+
+
+def build_risk_notes(r: dict, flags: list[str], env: dict | None = None) -> list[dict]:
+    """风险提示（扣分项的可读说明）。返回 [{code, level, text}]。"""
+    notes: list[dict] = []
+    close = _f(r.get("close"))
+    high = _f(r.get("high"))
+    low = _f(r.get("low"))
+    open_ = _f(r.get("open"))
+    pre_close = _f(r.get("pre_close"))
+    pct = _f(r.get("pct_chg"))
+    tr = _f(r.get("turnover_rate"))
+    vr = _f(r.get("vr"))
+    ar = _f(r.get("ar"))
+    is_lu = int(r.get("is_lu") or 0)
+    limit_up = _f(r.get("limit_up_px"))
+    ma20 = _f(r.get("ma20"))
+    ret5 = _f(r.get("ret5"))
+    lu20 = int(r.get("lu20") or 0)
+    ind_pct = _f(r.get("ind_pct"))
+    ind_rank = int(r.get("ind_rank") or 0)
+    ind_total = int(r.get("ind_total") or 0)
+
+    if is_lu and limit_up > 0 and low >= limit_up - 0.005:
+        notes.append({"code": "one_word", "level": "high",
+                      "text": "一字涨停，次日大概率难以按观察价成交，仅作跟踪不追高"})
+    elif limit_up > 0 and close >= limit_up * 0.98:
+        notes.append({"code": "near_limit", "level": "high",
+                      "text": "收盘接近涨停，次日开盘溢价与执行不确定性大，避免追高"})
+    if pre_close > 0 and open_ > 0:
+        gap = (open_ / pre_close - 1) * 100
+        if gap >= 5:
+            notes.append({"code": "gap_up", "level": "medium",
+                          "text": f"今日跳空高开 {gap:.1f}%，谨防缺口回补，等回踩企稳"})
+    if high > close and (high - low) > 0:
+        upper = (high - close) / (high - low)
+        if upper > 0.5 and pct >= 3 and vr >= 1.5:
+            notes.append({"code": "upper_shadow", "level": "medium",
+                          "text": "放量冲高回落，上影线较长，短线抛压待消化"})
+    if ret5 >= 0.30 or lu20 >= 3:
+        notes.append({"code": "overheated", "level": "high" if ret5 >= 0.45 else "medium",
+                      "text": f"短期涨幅偏大（5 日 {ret5 * 100:.0f}%，近 20 日 {lu20} 次涨停），注意高位分歧与回撤"})
+    if ma20 > 0 and close / ma20 - 1 > 0.20:
+        notes.append({"code": "bias_high", "level": "medium",
+                      "text": f"收盘价高于 MA20 {((close / ma20 - 1) * 100):.0f}%，乖离率偏高"})
+    if tr > 25:
+        notes.append({"code": "turnover_hot", "level": "medium",
+                      "text": f"换手率 {tr:.0f}%，筹码交换过热，波动加大"})
+    if ind_pct < 0 or (ind_total > 0 and ind_rank / max(ind_total, 1) > 0.70):
+        notes.append({"code": "weak_sector", "level": "medium",
+                      "text": f"所属板块偏弱（今日 {ind_pct:.1f}%，排名 {ind_rank}/{ind_total}），持续性存疑"})
+    if ar >= 2.5 and vr >= 2.5 and pct < 0:
+        notes.append({"code": "volume_fade", "level": "medium", "text": "放量下跌，资金分歧明显"})
+    if env and env.get("state") in ("偏弱", "退潮"):
+        notes.append({"code": "market_weak", "level": "high" if env["state"] == "退潮" else "medium",
+                      "text": f"市场情绪「{env['state']}」，系统性风险偏高，控制仓位"})
+    return notes
+
+
+# ---------------------------------------------------------------------------
+# 第三层：候选股构建（六维拆解 + 策略证据 + 观察价 + 风险提示）
+# ---------------------------------------------------------------------------
+def _dim_list(r: dict) -> list[dict]:
+    return [
+        {"key": "sector", "label": rs.DIM_LABELS["sector"], "score": _f(r.get("sector_score")), "max": rs.WEIGHTS["sector"],
+         "detail": f"板块涨跌 {_f(r.get('ind_pct')):.2f}%，排名 {int(r.get('ind_rank') or 0)}/{int(r.get('ind_total') or 0)}，上涨占比 {_f(r.get('ind_up_ratio')) * 100:.0f}%"},
+        {"key": "rs", "label": rs.DIM_LABELS["rs"], "score": _f(r.get("rs_score")), "max": rs.WEIGHTS["rs"],
+         "detail": f"5 日 {_f(r.get('ret5')) * 100:.1f}%（超额 {(_f(r.get('ret5')) - _f(r.get('m_ret5'))) * 100:+.1f}%），10 日 {_f(r.get('ret10')) * 100:.1f}%（超额 {(_f(r.get('ret10')) - _f(r.get('m_ret10'))) * 100:+.1f}%）"},
+        {"key": "volume", "label": rs.DIM_LABELS["volume"], "score": _f(r.get("vol_score")), "max": rs.WEIGHTS["volume"],
+         "detail": f"量比 {_f(r.get('vr')):.2f}，换手 {_f(r.get('turnover_rate')):.1f}%，量能放大 {_f(r.get('ar')):.2f} 倍，收盘位置 {_f(r.get('close_pos')) * 100:.0f}%"},
+        {"key": "momentum", "label": rs.DIM_LABELS["momentum"], "score": _f(r.get("mom_score")), "max": rs.WEIGHTS["momentum"],
+         "detail": f"3 日 {_f(r.get('ret3')) * 100:+.1f}%，5 日 {_f(r.get('ret5')) * 100:+.1f}%，20 日涨停 {int(r.get('lu20') or 0)} 次"},
+        {"key": "trend", "label": rs.DIM_LABELS["trend"], "score": _f(r.get("trend_score")), "max": rs.WEIGHTS["trend"],
+         "detail": f"MA5 {_f(r.get('ma5')):.2f} / MA10 {_f(r.get('ma10')):.2f} / MA20 {_f(r.get('ma20')):.2f} / MA60 {_f(r.get('ma60')):.2f}"},
+        {"key": "price", "label": rs.DIM_LABELS["price"], "score": _f(r.get("price_score")), "max": rs.WEIGHTS["price"],
+         "detail": f"距 60 日高点 {_f(r.get('hh60_prev')):.2f} 为 {((_f(r.get('close')) / max(_f(r.get('hh60_prev')), 0.01) - 1) * 100):+.1f}%，20 日涨幅 {_f(r.get('ret20')) * 100:+.1f}%"},
+    ]
+
+
+def _build_candidate(r: dict, env: dict) -> dict:
+    flags = [code for code in rs.STRATEGY_FLAGS if int(r.get(f"s_{code}") or 0) == 1]
+    plan = build_watch_plan(r, flags, env)
+    notes = build_risk_notes(r, flags, env)
+    dims = _dim_list(r)
+    strategies = [
+        {
+            "code": c,
+            "name": _STRATEGY_BY_CODE[c]["name"],
+            "family": _STRATEGY_BY_CODE[c]["family"],
+            "evidence": _strategy_evidence(c, r),
+        }
+        for c in flags
+    ]
+    has_high = any(n["level"] == "high" for n in notes)
+    has_medium = any(n["level"] == "medium" for n in notes)
+    risk_level = "高" if has_high else ("中" if has_medium else "低")
+    trade_date = _d(r.get("trade_date"))
+    payload = {
+        "trade_date": trade_date.isoformat() if trade_date else None,
+        "ts_code": r.get("ts_code"),
+        "name": r.get("name"),
+        "industry": r.get("industry") or "未分类",
+        "rank": int(r.get("rk") or 0),
+        "score": _f(r.get("total_score")),
+        "grade": r.get("grade"),
+        "grade_label": GRADE_LABELS.get(r.get("grade"), ""),
+        "deduction": _f(r.get("deduction")),
+        "hit_count": int(r.get("hit_count") or 0),
+        "close": _f(r.get("close")),
+        "pct_chg": round(_f(r.get("pct_chg")), 2),
+        "open": _f(r.get("open")),
+        "high": _f(r.get("high")),
+        "low": _f(r.get("low")),
+        "pre_close": _f(r.get("pre_close")),
+        "volume": _f(r.get("volume")),
+        "amount": _f(r.get("amount")),
+        "turnover_rate": round(_f(r.get("turnover_rate")), 2),
+        "vr": round(_f(r.get("vr")), 2),
+        "ar": round(_f(r.get("ar")), 2),
+        "vwap": _r2(_f(r.get("vwap"))),
+        "is_lu": int(r.get("is_lu") or 0),
+        "is_ld": int(r.get("is_ld") or 0),
+        "limit_up_px": _r2(r.get("limit_up_px")),
+        "limit_dn_px": _r2(r.get("limit_dn_px")),
+        "lu20": int(r.get("lu20") or 0),
+        "lu_streak": int(r.get("lu_streak") or 0),
+        "list_days": int(r.get("list_days") or 0),
+        "total_market_cap": _f(r.get("total_market_cap")),
+        "pe_ratio": _r2(r.get("pe_ratio")),
+        "pb_ratio": _r2(r.get("pb_ratio")),
+        "dims": dims,
+        "flags": flags,
+        "strategies": strategies,
+        "tags": [s["name"] for s in strategies[:3]],
+        "plan": plan,
+        "risk_notes": notes,
+        "risk_level": risk_level,
+        "metrics": {
+            "ret1": round(_f(r.get("ret1")), 4), "ret3": round(_f(r.get("ret3")), 4),
+            "ret5": round(_f(r.get("ret5")), 4), "ret10": round(_f(r.get("ret10")), 4),
+            "ret20": round(_f(r.get("ret20")), 4), "close_pos": round(_f(r.get("close_pos")), 3),
+            "ma5": _r2(r.get("ma5")), "ma10": _r2(r.get("ma10")), "ma20": _r2(r.get("ma20")),
+            "ma60": _r2(r.get("ma60")), "ema10": _r2(r.get("ema10")), "ema20": _r2(r.get("ema20")),
+            "atr14": _r2(r.get("atr14")), "hh20_prev": _r2(r.get("hh20_prev")),
+            "hh60_prev": _r2(r.get("hh60_prev")), "ll10": _r2(r.get("ll10")),
+            "ind_pct": round(_f(r.get("ind_pct")), 2), "ind_rank": int(r.get("ind_rank") or 0),
+            "ind_total": int(r.get("ind_total") or 0),
+            "ind_up_ratio": round(_f(r.get("ind_up_ratio")), 3),
+            "ind_ret5": round(_f(r.get("ind_ret5")), 4),
+            "m_ret": round(_f(r.get("m_ret")), 3), "m_ret5": round(_f(r.get("m_ret5")), 4),
+            "m_ret10": round(_f(r.get("m_ret10")), 4),
+        },
+    }
+    return _clean(payload)
+
+
+def _select_watch(candidates: list[dict], max_n: int = 15, min_n: int = 5) -> list[dict]:
+    watch = [c for c in candidates if c["grade"] in ("S", "A", "B")][:max_n]
+    if len(watch) < min_n:
+        chosen = {c["ts_code"] for c in watch}
+        for c in candidates:
+            if len(watch) >= min_n:
+                break
+            if c["grade"] == "C" and c["ts_code"] not in chosen:
+                watch.append(c)
+                chosen.add(c["ts_code"])
+    return watch
+
+
+# ---------------------------------------------------------------------------
+# 扫描执行与落库
+# ---------------------------------------------------------------------------
+def _scan_raw(day: date, limit: int = 30) -> dict:
+    key = f"radar:scan:{day.isoformat()}:{limit}"
+    hit = cache_get(key)
+    if hit is not None:
+        return hit
+    t0 = time.time()
+    env = market_env(day)
+    params = dict(env.get("params") or {})
+    params.update({"d": day, "limit": limit})
+    sql = (
+        "WITH " + rs.scan_cte() + " SELECT " + rs.SCAN_COLUMNS_ALL
+        + " FROM ranked WHERE rk <= %(limit)s ORDER BY rk"
+    )
+    rows = [dict(r) for r in query(sql, params)]
+    res = {"rows": rows, "env": env, "elapsed_ms": int((time.time() - t0) * 1000), "data_time": datetime.now()}
+    cache_set(key, res, 300)
+    return res
+
+
+def run_scan(
+    day: date | str | None = None,
+    stage: str = "final",
+    limit: int = 30,
+    persist: bool = True,
+) -> dict:
+    """执行一次全市场扫描（第三层评分 + 第四层观察价），并落库当日快照。
+
+    stage: pre(14:30 盘中初筛) / confirm(14:50 盘前确认) / final(15:00 后收盘定稿)。
+    每次扫描都会记录数据时间 data_time，历史阶段不会被收盘数据覆盖（按 stage 分键）。
+    """
+    day = _d(day) or latest_trade_date()
+    if not day:
+        raise ValueError("暂无行情数据")
+    t0 = time.time()
+    raw = _scan_raw(day, limit)
+    env = raw["env"]
+    rows = raw["rows"]
+    candidates = [_build_candidate(r, env) for r in rows]
+    # 宁缺毋滥：市场越弱，观察池上限越小（退潮期最多 5 只）
+    state = env.get("state")
+    max_watch = 15 if state in ("偏强", "震荡") else (10 if state == "偏弱" else 5)
+    watch = _select_watch(candidates, max_n=max_watch)
+    watch_codes = {c["ts_code"] for c in watch}
+
+    scanned_cnt = int(rows[0].get("scanned_cnt") or 0) if rows else 0
+    prefiltered_cnt = int(rows[0].get("prefiltered_cnt") or 0) if rows else 0
+    qualified_cnt = int(rows[0].get("qualified_cnt") or 0) if rows else 0
+    if rows:
+        grade_counts = {
+            "S": int(rows[0].get("grade_s_cnt") or 0),
+            "A": int(rows[0].get("grade_a_cnt") or 0),
+            "B": int(rows[0].get("grade_b_cnt") or 0),
+            "C": int(rows[0].get("grade_c_cnt") or 0),
+            "D": max(0, scanned_cnt - qualified_cnt),
+        }
+    else:
+        grade_counts = _grade_counts(candidates)
+    elapsed_ms = int((time.time() - t0) * 1000)
+    data_time = datetime.now()
+
+    if persist:
+        now = datetime.now()
+        vals = [
+            (
+                day, stage, c["ts_code"], c["rank"], c["name"], c["industry"], c["close"],
+                c["pct_chg"], c["score"], c["grade"], c["hit_count"], c["ts_code"] in watch_codes,
+                Json(c), now,
+            )
+            for c in candidates
+        ]
+        _batch(
+            "INSERT INTO app_radar_candidates "
+            "(trade_date, stage, ts_code, rk, name, industry, close, pct_chg, total_score, grade, "
+            " hit_count, in_watch, payload, updated_at) VALUES %s "
+            "ON CONFLICT (trade_date, stage, ts_code) DO UPDATE SET "
+            " rk=EXCLUDED.rk, name=EXCLUDED.name, industry=EXCLUDED.industry, close=EXCLUDED.close, "
+            " pct_chg=EXCLUDED.pct_chg, total_score=EXCLUDED.total_score, grade=EXCLUDED.grade, "
+            " hit_count=EXCLUDED.hit_count, in_watch=EXCLUDED.in_watch, payload=EXCLUDED.payload, "
+            " updated_at=now()",
+            vals,
+        )
+        execute(
+            "INSERT INTO app_radar_scans "
+            "(trade_date, stage, data_time, scanned_cnt, prefiltered_cnt, qualified_cnt, watch_cnt, "
+            " market_state, market_score, env, grade_counts, elapsed_ms) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) "
+            "ON CONFLICT (trade_date, stage) DO UPDATE SET "
+            " data_time=EXCLUDED.data_time, scanned_cnt=EXCLUDED.scanned_cnt, "
+            " prefiltered_cnt=EXCLUDED.prefiltered_cnt, qualified_cnt=EXCLUDED.qualified_cnt, "
+            " watch_cnt=EXCLUDED.watch_cnt, market_state=EXCLUDED.market_state, "
+            " market_score=EXCLUDED.market_score, env=EXCLUDED.env, "
+            " grade_counts=EXCLUDED.grade_counts, elapsed_ms=EXCLUDED.elapsed_ms",
+            (
+                day, stage, data_time, scanned_cnt, prefiltered_cnt, qualified_cnt, len(watch),
+                env.get("state"), env.get("score"), Json(env), Json(grade_counts), elapsed_ms,
+            ),
+        )
+
+    return {
+        "trade_date": day.isoformat(),
+        "stage": stage,
+        "data_time": data_time.isoformat(timespec="seconds"),
+        "elapsed_ms": elapsed_ms,
+        "market": env,
+        "stats": {
+            "scanned_cnt": scanned_cnt,
+            "prefiltered_cnt": prefiltered_cnt,
+            "qualified_cnt": qualified_cnt,
+            "watch_cnt": len(watch),
+            "grade_counts": grade_counts,
+        },
+        "watch": [_summary_item(c, c["ts_code"] in watch_codes) for c in watch],
+        "candidates": candidates,
+    }
+
+
+def _grade_counts(candidates: list[dict]) -> dict:
+    counts = {"S": 0, "A": 0, "B": 0, "C": 0, "D": 0}
+    for c in candidates:
+        g = c.get("grade")
+        if g in counts:
+            counts[g] += 1
+    return counts
+
+
+def _summary_item(c: dict, in_watch: bool = True, fwd: dict | None = None) -> dict:
+    plan = c.get("plan") or {}
+    item = {
+        "rank": c.get("rank"),
+        "ts_code": c.get("ts_code"),
+        "name": c.get("name"),
+        "industry": c.get("industry"),
+        "close": c.get("close"),
+        "pct_chg": c.get("pct_chg"),
+        "turnover_rate": c.get("turnover_rate"),
+        "amount": c.get("amount"),
+        "vr": c.get("vr"),
+        "score": c.get("score"),
+        "grade": c.get("grade"),
+        "grade_label": c.get("grade_label"),
+        "hit_count": c.get("hit_count"),
+        "tags": c.get("tags") or [],
+        "risk_level": c.get("risk_level"),
+        "risk_notes": [n["text"] for n in (c.get("risk_notes") or [])],
+        "in_watch": in_watch,
+        "model": plan.get("model"),
+        "model_label": plan.get("model_label"),
+        "watch_price": plan.get("watch_price"),
+        "obs_low": plan.get("obs_low"),
+        "obs_high": plan.get("obs_high"),
+        "invalidation": plan.get("invalidation"),
+        "target_price": plan.get("target_price"),
+        "risk_pct": plan.get("risk_pct"),
+        "upside_pct": plan.get("upside_pct"),
+        "rr": plan.get("rr"),
+    }
+    if fwd:
+        item.update(fwd)
+    return item
+
+
+# ---------------------------------------------------------------------------
+# 次日 / 3 日跟踪验证（把已落库候选的真实表现写回）
+# ---------------------------------------------------------------------------
+def update_forward(days: int = 15, cost: float = 0.0025) -> dict:
+    """为最近 days 天落库的候选补算 T+1 开盘入场后的 1/2/3 日表现。
+
+    规则与回测同口径：
+      * T+1 开盘价入场；T+1 停牌 / 无行情 → 不可入场；
+      * T+1 开盘即涨停 → 买不进（entry_status=开盘涨停）；
+      * 持有到 T+1/T+2/T+3 收盘；若当日跌停则顺延到下一交易日开盘卖出；
+      * 双边交易成本 cost（默认 0.25%）。
+    """
+    latest = latest_trade_date()
+    if not latest:
+        return {"updated": 0}
+    since = latest - timedelta(days=days * 2 + 10)
+    pending = [
+        dict(r)
+        for r in query(
+            "SELECT trade_date, stage, ts_code, close, payload->>'name' AS name "
+            "FROM app_radar_candidates "
+            "WHERE trade_date >= %s AND stage = 'final' "
+            "  AND (entry_status IS NULL OR (entry_status = 'ok' AND d3_ret IS NULL)) "
+            "ORDER BY trade_date, ts_code",
+            (since,),
+        )
+    ]
+    if not pending:
+        return {"updated": 0, "pending": 0}
+
+    codes = sorted({r["ts_code"] for r in pending})
+    min_date = min(_d(r["trade_date"]) for r in pending)
+    cal_rows = query(
+        "SELECT trade_date FROM trade_calendar WHERE trade_date >= %s ORDER BY trade_date",
+        (min_date,),
+    )
+    cal = [_d(r["trade_date"]) for r in cal_rows if r["trade_date"]]
+    next_td: dict[date, date] = {cal[i]: cal[i + 1] for i in range(len(cal) - 1)}
+
+    meta_rows = query(
+        "SELECT ts_code, is_st, list_date FROM stock_basic_info WHERE ts_code = ANY(%s)", (codes,)
+    )
+    meta = {r["ts_code"]: r for r in meta_rows}
+
+    bar_rows = query(
+        "SELECT ts_code, trade_date, open::float8 AS open, high::float8 AS high, "
+        "       low::float8 AS low, close::float8 AS close "
+        "FROM daily_quotes WHERE ts_code = ANY(%s) AND trade_date > %s AND trade_date <= %s "
+        "  AND close > 0 ORDER BY ts_code, trade_date",
+        (codes, min_date, latest),
+    )
+    bars_by_code: dict[str, list[dict]] = {}
+    for b in bar_rows:
+        b = dict(b)
+        b["trade_date"] = _d(b["trade_date"])
+        bars_by_code.setdefault(b["ts_code"], []).append(b)
+
+    updates: list[tuple] = []
+    for p in pending:
+        t_date = _d(p["trade_date"])
+        nxt = next_td.get(t_date)
+        if not nxt or nxt > latest:
+            continue  # 下一交易日尚未到来，保持待验证
+        code = p["ts_code"]
+        bars = [b for b in bars_by_code.get(code, []) if b["trade_date"] > t_date]
+        if not bars:
+            fwd = {"entry_status": "停牌", "entry_date": None, "entry_price": None,
+                   "entry_limit_up": None, "d1_ret": None, "d2_ret": None, "d3_ret": None,
+                   "max_up_3d": None, "max_dd_3d": None, "exit_deferred": False}
+        elif bars[0]["trade_date"] != nxt:
+            # 下一交易日无行情 = 停牌
+            fwd = {"entry_status": "停牌", "entry_date": None, "entry_price": None,
+                   "entry_limit_up": None, "d1_ret": None, "d2_ret": None, "d3_ret": None,
+                   "max_up_3d": None, "max_dd_3d": None, "exit_deferred": False}
+        else:
+            fwd = _forward_from_bars(code, _d(p["trade_date"]), bars, _f(p["close"]), meta.get(code, {}), cost)
+        updates.append(
+            (
+                fwd["entry_status"], fwd["entry_date"], fwd["entry_price"], fwd["entry_limit_up"],
+                fwd["d1_ret"], fwd["d2_ret"], fwd["d3_ret"], fwd["max_up_3d"], fwd["max_dd_3d"],
+                bool(fwd["exit_deferred"]), t_date, "final", code,
+            )
+        )
+
+    if updates:
+        _batch(
+            "UPDATE app_radar_candidates AS c SET "
+            " entry_status = v.entry_status::text, entry_date = v.entry_date::date, "
+            " entry_price = v.entry_price::double precision, entry_limit_up = v.entry_limit_up::int, "
+            " d1_ret = v.d1_ret::double precision, d2_ret = v.d2_ret::double precision, "
+            " d3_ret = v.d3_ret::double precision, max_up_3d = v.max_up_3d::double precision, "
+            " max_dd_3d = v.max_dd_3d::double precision, exit_deferred = v.exit_deferred::boolean, "
+            " updated_at = now() "
+            "FROM (VALUES %s) AS v(entry_status, entry_date, entry_price, entry_limit_up, "
+            " d1_ret, d2_ret, d3_ret, max_up_3d, max_dd_3d, exit_deferred, trade_date, stage, ts_code) "
+            "WHERE c.trade_date = v.trade_date::date AND c.stage = v.stage::text AND c.ts_code = v.ts_code::text",
+            updates,
+            page_size=50,
+        )
+    return {"updated": len(updates), "pending": len(pending) - len(updates)}
+
+
+def _forward_from_bars(code: str, t_date: date, bars: list[dict], t_close: float, meta: dict, cost: float) -> dict:
+    """由 T+1..T+4 的日线计算真实可成交口径的前瞻收益。"""
+    n1 = bars[0]
+    is_st = bool(meta.get("is_st"))
+    rule1 = market_rules.limit_rule(code, n1["trade_date"], is_st=is_st, list_days=999)
+    up1, _ = rule1.limit_prices(t_close)
+    empty = {"entry_status": "ok", "entry_date": n1["trade_date"], "entry_price": None,
+             "entry_limit_up": None, "d1_ret": None, "d2_ret": None, "d3_ret": None,
+             "max_up_3d": None, "max_dd_3d": None, "exit_deferred": False}
+    if up1 is not None and n1["open"] >= up1 - 0.005:
+        # 开盘涨停买不进：记录 T+1 是否涨停封板，收益记空
+        n1_is_lu = n1["close"] >= up1 - 0.005
+        return {**empty, "entry_status": "开盘涨停", "entry_limit_up": 1 if n1_is_lu else 0}
+
+    entry_price = n1["open"] * (1.0 + cost / 2.0)
+    sell = 1.0 - cost / 2.0
+
+    def _limit_down(bar: dict, prev_close: float) -> bool:
+        rule = market_rules.limit_rule(code, bar["trade_date"], is_st=is_st, list_days=999)
+        _, dn = rule.limit_prices(prev_close)
+        return dn is not None and bar["close"] <= dn + 0.005
+
+    def _exit_ret(idx: int, prev_close: float) -> tuple[float | None, bool]:
+        if idx >= len(bars):
+            return None, False
+        bar = bars[idx]
+        if _limit_down(bar, prev_close):
+            if idx + 1 < len(bars):
+                return bars[idx + 1]["open"] * sell / entry_price - 1.0, True
+        return bar["close"] * sell / entry_price - 1.0, False
+
+    prev1 = t_close
+    d1, _ = _exit_ret(0, prev1)
+    d2, _ = _exit_ret(1, bars[0]["close"]) if len(bars) > 1 else (None, False)
+    d3, deferred = _exit_ret(2, bars[1]["close"]) if len(bars) > 2 else (None, False)
+
+    highs = [b["high"] for b in bars[:3]]
+    lows = [b["low"] for b in bars[:3]]
+    max_up = max(highs) / entry_price - 1.0 if highs else None
+    max_dd = min(lows) / entry_price - 1.0 if lows else None
+    n1_is_lu = up1 is not None and n1["close"] >= up1 - 0.005
+    return {
+        "entry_status": "ok",
+        "entry_date": n1["trade_date"],
+        "entry_price": round(entry_price, 4),
+        "entry_limit_up": 1 if n1_is_lu else 0,
+        "d1_ret": _pct(d1),
+        "d2_ret": _pct(d2),
+        "d3_ret": _pct(d3),
+        "max_up_3d": _pct(max_up),
+        "max_dd_3d": _pct(max_dd),
+        "exit_deferred": bool(deferred),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 读接口：首页 / 候选列表 / 个股分析卡 / 历史 / 策略池
+# ---------------------------------------------------------------------------
+def _ensure_day(day: date | None, stage: str = "final") -> date | None:
+    """确定要展示的交易日：优先已有快照的最新日期，否则用最新行情日并现场扫描落库。"""
+    if day:
+        d = _d(day)
+        exists = scalar(
+            "SELECT 1 FROM app_radar_scans WHERE trade_date = %s AND stage = %s", (d, stage)
+        )
+        if exists:
+            return d
+        has_quotes = scalar(
+            "SELECT 1 FROM daily_quotes WHERE trade_date = %s LIMIT 1", (d,)
+        )
+        if has_quotes:
+            run_scan(d, stage, persist=True)
+            return d
+        return None
+    row = query_one(
+        "SELECT trade_date FROM app_radar_scans WHERE stage = %s ORDER BY trade_date DESC LIMIT 1",
+        (stage,),
+    )
+    if row and row["trade_date"]:
+        return _d(row["trade_date"])
+    latest = latest_trade_date()
+    if latest:
+        run_scan(latest, stage, persist=True)
+        return latest
+    return None
+
+
+def radar_home(day: date | str | None = None, stage: str = "final") -> dict:
+    """首页作战面板：市场环境 + 统计 + 当日观察池榜单。"""
+    d = _ensure_day(_d(day), stage)
+    if not d:
+        return {"trade_date": None, "empty": True, "market": market_env(None), "stats": {},
+                "watch": [], "dates": []}
+    scan = query_one(
+        "SELECT trade_date, stage, data_time, scanned_cnt, prefiltered_cnt, qualified_cnt, watch_cnt, "
+        "       market_state, market_score, grade_counts, elapsed_ms FROM app_radar_scans "
+        "WHERE trade_date = %s AND stage = %s",
+        (d, stage),
+    ) or {}
+    env = market_env(d)
+    rows = [
+        dict(r)
+        for r in query(
+            "SELECT payload, in_watch, rk, total_score, grade, entry_status, entry_date, entry_price, "
+            "       d1_ret, d2_ret, d3_ret, max_up_3d, max_dd_3d, exit_deferred, entry_limit_up "
+            "FROM app_radar_candidates WHERE trade_date = %s AND stage = %s AND in_watch = TRUE "
+            "ORDER BY rk",
+            (d, stage),
+        )
+    ]
+    watch = []
+    for r in rows:
+        p = r["payload"] or {}
+        fwd = {
+            "entry_status": r.get("entry_status"),
+            "entry_date": _d(r.get("entry_date")).isoformat() if r.get("entry_date") else None,
+            "entry_price": _f(r.get("entry_price"), None),
+            "d1_ret": r.get("d1_ret"), "d2_ret": r.get("d2_ret"), "d3_ret": r.get("d3_ret"),
+            "max_up_3d": r.get("max_up_3d"), "max_dd_3d": r.get("max_dd_3d"),
+            "exit_deferred": bool(r.get("exit_deferred")),
+            "entry_limit_up": r.get("entry_limit_up"),
+        }
+        watch.append(_summary_item(p, True, fwd))
+
+    grade_counts = {"S": 0, "A": 0, "B": 0, "C": 0, "D": 0}
+    stored_grades = scan.get("grade_counts") or {}
+    if stored_grades:
+        for g in grade_counts:
+            grade_counts[g] = int(stored_grades.get(g) or 0)
+    else:
+        grade_rows = query(
+            "SELECT grade, COUNT(*) AS n FROM app_radar_candidates WHERE trade_date = %s AND stage = %s GROUP BY grade",
+            (d, stage),
+        )
+        for g in grade_rows:
+            if g["grade"] in grade_counts:
+                grade_counts[g["grade"]] = int(g["n"])
+
+    # 当日各策略命中数（已落库候选）
+    flag_rows = query(
+        "SELECT f AS code, COUNT(*) AS n FROM app_radar_candidates c, "
+        "  jsonb_array_elements_text(c.payload->'flags') f "
+        "WHERE c.trade_date = %s AND c.stage = %s GROUP BY f ORDER BY n DESC",
+        (d, stage),
+    )
+    strategy_hits = [{"code": r["code"], "name": STRATEGY_NAMES.get(r["code"], r["code"]), "hits": int(r["n"])}
+                     for r in flag_rows]
+
+    model_counts = {"A": 0, "B": 0, "C": 0}
+    for w in watch:
+        if w.get("model") in model_counts:
+            model_counts[w["model"]] += 1
+
+    dates = [
+        _d(r["trade_date"]).isoformat()
+        for r in query(
+            "SELECT trade_date FROM app_radar_scans WHERE stage = %s ORDER BY trade_date DESC LIMIT 30",
+            (stage,),
+        )
+    ]
+
+    stats = {
+        "scanned_cnt": int(scan.get("scanned_cnt") or 0),
+        "prefiltered_cnt": int(scan.get("prefiltered_cnt") or 0),
+        "qualified_cnt": int(scan.get("qualified_cnt") or 0),
+        "watch_cnt": len(watch),
+        "grade_counts": grade_counts,
+        "model_counts": model_counts,
+        "strategy_hits": strategy_hits,
+        "elapsed_ms": int(scan.get("elapsed_ms") or 0),
+    }
+    return {
+        "trade_date": d.isoformat(),
+        "stage": stage,
+        "data_time": scan.get("data_time").isoformat(timespec="seconds") if scan.get("data_time") else None,
+        "empty": False,
+        "market": env,
+        "stats": stats,
+        "watch": watch,
+        "dates": dates,
+        "meta": {
+            "weights": rs.WEIGHTS,
+            "dim_labels": rs.DIM_LABELS,
+            "grade_labels": GRADE_LABELS,
+            "score_bands": SCORE_BANDS,
+            "model_labels": MODEL_LABELS,
+            "rule_version": market_rules.RULE_VERSION,
+            "st_reform_date": market_rules.ST_REFORM_DATE.isoformat(),
+            "active_strategies": len(_ACTIVE_META),
+            "inactive_strategies": len(_INACTIVE_META),
+            "stages": STAGES,
+        },
+    }
+
+
+STAGES = [
+    {"code": "pre", "time": "14:30-14:50", "label": "盘中初筛", "note": "盘中快照初筛，数据为当时可见行情"},
+    {"code": "confirm", "time": "14:50-15:00", "label": "盘前确认", "note": "尾盘确认，记录集合竞价前状态"},
+    {"code": "final", "time": "15:00 后", "label": "收盘定稿", "note": "收盘完整数据最终排名"},
+]
+
+
+def radar_candidates(
+    day: date | str | None = None,
+    stage: str = "final",
+    grade: str | None = None,
+    min_score: float = 0.0,
+    model: str | None = None,
+    limit: int = 50,
+) -> dict:
+    """候选榜单（含观察池外的候选），支持按评级/模型过滤。"""
+    d = _ensure_day(_d(day), stage)
+    if not d:
+        return {"trade_date": None, "items": [], "total": 0}
+    rows = [
+        dict(r)
+        for r in query(
+            "SELECT payload, in_watch, rk, total_score, grade, entry_status, entry_date, entry_price, "
+            "       d1_ret, d2_ret, d3_ret, max_up_3d, max_dd_3d, exit_deferred, entry_limit_up "
+            "FROM app_radar_candidates WHERE trade_date = %s AND stage = %s ORDER BY rk",
+            (d, stage),
+        )
+    ]
+    items = []
+    for r in rows:
+        p = r["payload"] or {}
+        if grade and p.get("grade") != grade:
+            continue
+        if min_score and _f(p.get("score")) < min_score:
+            continue
+        if model and (p.get("plan") or {}).get("model") != model:
+            continue
+        items.append(_summary_item(p, bool(r.get("in_watch")), {
+            "entry_status": r.get("entry_status"),
+            "d1_ret": r.get("d1_ret"), "d2_ret": r.get("d2_ret"), "d3_ret": r.get("d3_ret"),
+        }))
+    total = len(items)
+    return {"trade_date": d.isoformat(), "stage": stage, "total": total, "items": items[:limit]}
+
+
+def radar_candidate(ts_code: str, day: date | str | None = None) -> dict | None:
+    """个股分析卡：六维拆解 + 命中策略与依据 + 观察价/失效位 + 风险提示 + 历史跟踪。"""
+    row = None
+    if day:
+        row = query_one(
+            "SELECT * FROM app_radar_candidates WHERE ts_code = %s AND trade_date = %s AND stage = 'final'",
+            (ts_code, _d(day)),
+        )
+    if not row:
+        row = query_one(
+            "SELECT * FROM app_radar_candidates WHERE ts_code = %s AND stage = 'final' "
+            "ORDER BY trade_date DESC LIMIT 1",
+            (ts_code,),
+        )
+    if not row:
+        return None
+    r = dict(row)
+    payload = r["payload"] or {}
+    hist_rows = query(
+        "SELECT trade_date, rk, total_score, grade, in_watch, entry_status, entry_date, entry_price, "
+        "       d1_ret, d2_ret, d3_ret, max_up_3d, max_dd_3d "
+        "FROM app_radar_candidates WHERE ts_code = %s AND stage = 'final' "
+        "ORDER BY trade_date DESC LIMIT 15",
+        (ts_code,),
+    )
+    history = [
+        {
+            "trade_date": _d(h["trade_date"]).isoformat(),
+            "rank": h["rk"], "score": h["total_score"], "grade": h["grade"],
+            "in_watch": bool(h["in_watch"]), "entry_status": h["entry_status"],
+            "entry_date": _d(h["entry_date"]).isoformat() if h["entry_date"] else None,
+            "entry_price": _f(h["entry_price"], None),
+            "d1_ret": h["d1_ret"], "d2_ret": h["d2_ret"], "d3_ret": h["d3_ret"],
+            "max_up_3d": h["max_up_3d"], "max_dd_3d": h["max_dd_3d"],
+        }
+        for h in hist_rows
+    ]
+    return {
+        "trade_date": _d(r["trade_date"]).isoformat(),
+        "ts_code": r["ts_code"],
+        "candidate": payload,
+        "forward": {
+            "entry_status": r.get("entry_status"),
+            "entry_date": _d(r.get("entry_date")).isoformat() if r.get("entry_date") else None,
+            "entry_price": _f(r.get("entry_price"), None),
+            "entry_limit_up": r.get("entry_limit_up"),
+            "d1_ret": r.get("d1_ret"), "d2_ret": r.get("d2_ret"), "d3_ret": r.get("d3_ret"),
+            "max_up_3d": r.get("max_up_3d"), "max_dd_3d": r.get("max_dd_3d"),
+            "exit_deferred": bool(r.get("exit_deferred")),
+        },
+        "history": history,
+    }
+
+
+def radar_history(days: int = 30, stage: str = "final") -> dict:
+    """每日扫描记录与观察池事后表现（次日/3 日收益与胜率）。"""
+    rows = query(
+        "SELECT s.trade_date, s.data_time, s.market_state, s.market_score, s.scanned_cnt, "
+        "       s.prefiltered_cnt, s.qualified_cnt, s.watch_cnt, "
+        "       COUNT(c.*) FILTER (WHERE c.in_watch) AS watch_n, "
+        "       COUNT(c.*) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS tradable_n, "
+        "       AVG(c.d1_ret) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS avg_d1, "
+        "       AVG(c.d2_ret) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS avg_d2, "
+        "       AVG(c.d3_ret) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS avg_d3, "
+        "       AVG(CASE WHEN c.d1_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE c.in_watch AND c.entry_status = 'ok' AND c.d1_ret IS NOT NULL) AS win1, "
+        "       AVG(CASE WHEN c.d3_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE c.in_watch AND c.entry_status = 'ok' AND c.d3_ret IS NOT NULL) AS win3, "
+        "       AVG(c.max_up_3d) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS avg_max_up, "
+        "       AVG(c.max_dd_3d) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS avg_max_dd "
+        "FROM app_radar_scans s "
+        "LEFT JOIN app_radar_candidates c ON c.trade_date = s.trade_date AND c.stage = s.stage "
+        "WHERE s.stage = %s "
+        "GROUP BY s.trade_date, s.data_time, s.market_state, s.market_score, s.scanned_cnt, "
+        "         s.prefiltered_cnt, s.qualified_cnt, s.watch_cnt "
+        "ORDER BY s.trade_date DESC LIMIT %s",
+        (stage, days),
+    )
+    items = []
+    for r in rows:
+        items.append({
+            "trade_date": _d(r["trade_date"]).isoformat(),
+            "data_time": r["data_time"].isoformat(timespec="seconds") if r["data_time"] else None,
+            "market_state": r["market_state"],
+            "market_score": r["market_score"],
+            "scanned_cnt": r["scanned_cnt"],
+            "prefiltered_cnt": r["prefiltered_cnt"],
+            "qualified_cnt": r["qualified_cnt"],
+            "watch_cnt": r["watch_cnt"],
+            "watch_n": int(r["watch_n"] or 0),
+            "tradable_n": int(r["tradable_n"] or 0),
+            "avg_d1": _f(r["avg_d1"], None), "avg_d2": _f(r["avg_d2"], None), "avg_d3": _f(r["avg_d3"], None),
+            "win1": _f(r["win1"], None), "win3": _f(r["win3"], None),
+            "avg_max_up": _f(r["avg_max_up"], None), "avg_max_dd": _f(r["avg_max_dd"], None),
+        })
+    return {"items": items, "total": len(items)}
+
+
+def radar_strategies() -> dict:
+    """策略池：32 个旧策略在雷达里的角色（21 个有效信号 + 11 个不参与）及最近一次扫描命中数。"""
+    latest = scalar("SELECT MAX(trade_date) FROM app_radar_candidates WHERE stage = 'final'")
+    hits: dict[str, dict] = {}
+    if latest:
+        rows = query(
+            "SELECT f AS code, COUNT(*) AS n, "
+            "       COUNT(*) FILTER (WHERE c.in_watch) AS watch_n, "
+            "       AVG(c.total_score) AS avg_score "
+            "FROM app_radar_candidates c, jsonb_array_elements_text(c.payload->'flags') f "
+            "WHERE c.trade_date = %s AND c.stage = 'final' GROUP BY f",
+            (latest,),
+        )
+        for r in rows:
+            hits[r["code"]] = {
+                "hits": int(r["n"]),
+                "watch_hits": int(r["watch_n"] or 0),
+                "avg_score": round(_f(r["avg_score"]), 1),
+            }
+    items = []
+    for s in STRATEGY_REGISTRY:
+        item = dict(s)
+        item.update(hits.get(s["code"], {"hits": 0, "watch_hits": 0, "avg_score": None}))
+        item["family_label"] = _FAMILY_LABELS.get(s["family"], s["family"])
+        items.append(item)
+    return {
+        "trade_date": _d(latest).isoformat() if latest else None,
+        "items": items,
+        "total": len(items),
+        "active": sum(1 for s in items if s["active"]),
+        "inactive": sum(1 for s in items if not s["active"]),
+    }
+
+
+_FAMILY_LABELS = {
+    "momentum": "动量突破",
+    "trend": "趋势跟踪",
+    "volume": "量价关系",
+    "sector": "板块题材",
+    "pattern": "形态识别",
+    "reversal": "超跌反转",
+    "capital": "资金面",
+    "activity": "交易活跃度",
+    "multi_factor": "多因子综合",
+    "quality": "质量因子",
+    "value": "估值因子",
+    "ai": "智能筛选",
+}
+
+
+# ---------------------------------------------------------------------------
+# 预热入口：刷新最新交易日扫描并回填次日表现
+# ---------------------------------------------------------------------------
+@ttl_cache(300)
+def refresh_latest() -> dict:
+    """重算最新交易日快照、回填跟踪表现（供 warmup 调用）。"""
+    day = latest_trade_date()
+    if not day:
+        return {"ok": False, "reason": "no_data"}
+    res = run_scan(day, "final", persist=True)
+    fwd = update_forward()
+    return {
+        "ok": True,
+        "trade_date": day.isoformat(),
+        "watch_cnt": res["stats"]["watch_cnt"],
+        "market_state": res["market"]["state"],
+        "forward_updated": fwd.get("updated", 0),
+    }
+
+
+def warm_latest(min_interval_sec: int = 1800) -> dict:
+    """预热入口：最新交易日快照缺失或超过 min_interval_sec 未更新时才重扫。
+
+    全市场扫描 SQL 约 20s，不能每轮预热都跑；日线数据收盘后不再变化，
+    因此默认 30 分钟一次即可覆盖「盘后首次生成 / 数据更新」两种场景。
+    """
+    day = latest_trade_date()
+    if not day:
+        return {"ok": False, "reason": "no_data"}
+    row = query_one(
+        "SELECT data_time FROM app_radar_scans WHERE trade_date = %s AND stage = 'final'", (day,)
+    )
+    need = row is None
+    if not need and row.get("data_time"):
+        dt = row["data_time"]
+        now = datetime.now(dt.tzinfo) if dt.tzinfo else datetime.now()
+        need = (now - dt).total_seconds() > min_interval_sec
+    if not need:
+        return {"ok": True, "trade_date": day.isoformat(), "scanned": False}
+    res = run_scan(day, "final", persist=True)
+    fwd = update_forward()
+    return {
+        "ok": True,
+        "trade_date": day.isoformat(),
+        "scanned": True,
+        "watch_cnt": res["stats"]["watch_cnt"],
+        "market_state": res["market"]["state"],
+        "forward_updated": fwd.get("updated", 0),
+    }

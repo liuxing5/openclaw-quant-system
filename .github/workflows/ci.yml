@@ -33,3 +33,4 @@ jobs:
           python tests/test_funnel_round3.py
           python tests/test_funnel_deep.py
           python tests/test_funnel_layers.py
+          python tests/test_radar.py

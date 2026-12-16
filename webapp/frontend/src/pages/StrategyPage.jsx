@@ -752,7 +752,7 @@ export default function StrategyPage() {
                   toggling={toggleCode === s.code}
                   onRun={handleRun}
                   onToggle={handleToggle}
-                  onOpen={(st) => navigate(id === st.code ? '/strategy' : `/strategy/${st.code}`)}
+                  onOpen={(st) => navigate(id === st.code ? '/strategy/pool' : `/strategy/${st.code}`)}
                 />
               )
             })}

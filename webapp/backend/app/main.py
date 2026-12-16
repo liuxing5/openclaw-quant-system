@@ -29,6 +29,7 @@ from .routers import (
     finance,
     market,
     portfolio,
+    radar,
     realtime,
     recommend,
     review,
@@ -83,6 +84,7 @@ api.include_router(realtime.router)
 api.include_router(portfolio.router)
 api.include_router(simulation.router)
 api.include_router(strategy.router)
+api.include_router(radar.router)
 api.include_router(review.router)
 api.include_router(anomaly.router)
 api.include_router(feedback.router)

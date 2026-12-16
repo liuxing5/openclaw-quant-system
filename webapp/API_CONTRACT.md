@@ -120,6 +120,37 @@
 `limit_up_breakout`（涨停突破）、`trend_pullback`（趋势回踩）、`volume_surge`（放量异动）、
 `high_turnover`（高换手活跃）、`board_leader`（板块龙头联动）、`northbound_inflow`（北向增持）。
 
+### C1.5 短线爆发雷达（1~3 日强势股雷达，`routers/radar.py`）
+
+三层筛选 + 六维评分 + 观察价/风险 + 历史回测，旧策略池仍保留在 `/strategy/pool`（接口不变）。
+前端 `/strategy` 为雷达作战面板。数据表：`app_radar_scans` / `app_radar_candidates` /
+`app_radar_market_daily` / `app_radar_backtests` / `app_radar_float_shares`（启动时幂等建表）。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/radar/home?date&stage` | 作战面板：`{trade_date,stage,data_time,empty,market,stats,watch[],dates[],meta}` |
+| GET | `/radar/candidates?date&stage&grade&min_score&model&limit` | 候选榜单（含观察池外候选）`{trade_date,total,items[]}` |
+| GET | `/radar/candidate/{ts_code}?date` | 个股分析卡：`{trade_date,ts_code,candidate,forward,history[]}` |
+| GET | `/radar/history?days&stage` | 每日扫描记录 + 观察池事后表现（次日/3 日收益、胜率、最大浮盈/回撤） |
+| GET | `/radar/strategies` | 策略池：32 个旧策略 → 21 有效信号 + 11 不参与（含原因）+ 最近扫描命中数 |
+| POST | `/radar/scan` | 手动扫描 `{date?, stage?}`（stage: `pre`/`confirm`/`final`），并回填次日表现 |
+| GET | `/radar/backtests?limit` | 回测历史列表 |
+| POST | `/radar/backtests/run` | 运行回测 `{start?, end?, cost?, force?}` → `{id,summary,tests:{A[],B[],C[]}}`（约 1 分钟，结果落库复用） |
+| GET | `/radar/backtests/{id}` | 回测详情 |
+
+**四层结构**（`services/radar.py` + `services/radar_sql.py` + `services/radar_backtest.py`）：
+
+1. **市场情绪过滤** `market_env(day)`：等权指数 vs MA10、上涨占比、涨停/跌停家数 vs 5 日均值、成交额 vs 5 日均值 → 情绪分 0~100 → `偏强/震荡/偏弱/退潮` + 风险等级 + 仓位建议。
+2. **短线机会发现**：`STRATEGY_REGISTRY` 把 32 个旧策略重组为 21 个 SQL 布尔信号（`radar_sql.STRATEGY_FLAGS`）+ 11 个不参与（数据缺失 / 与 1~3 日短线定位不符 / 重复计分），每个命中给出可读依据 `strategies[].evidence`。
+3. **100 分综合评分**：板块强度 20 + 个股相对强度 20 + 量价配合 20 + 短线动量 15 + 趋势结构 15 + 价格位置 10 − 风险扣分（冲高回落 −5、跳空 ≥5% −3、5 日 ≥30% 或 20 日 ≥3 涨停 −5、板块偏弱 −4、接近涨停 −2、乖离 >20% −3、换手 >25% −2、一字板 −2）；硬过滤 ST/退市/次新（<60 交易日）/停牌/成交额 <1 亿/股价 <2 元/异常涨跌幅；评级 S≥85、A≥75、B≥65、C≥55、D<55。
+4. **观察价与风险** `candidate.plan`：`model` A 突破型 / B 趋势回踩型 / C 放量启动型；字段 `close, atr14, breakout_level, obs_low, obs_high, watch_price, invalidation, target_price, risk_pct, upside_pct, rr, reasons[], note`；`risk_notes[]` 为 `{code, level: high|medium|low, text}`。
+
+**涨跌停口径** `services/market_rules.py`（`RULE_VERSION=2026.07.06`）：主板 10%、创业板/科创板 20%、北交所 30%；沪深主板 ST 2026-07-06 前 5% / 之后 10%；创业板/科创板新股前 5 日不设涨跌幅、北交所首日不设、主板首日 +44%/−36%；涨跌停价 `round(pre_close×(1±pct), 2)`，容差 0.005。SQL 侧 `radar_sql._LIM_PCT` 同口径。
+
+**回测口径**（`radar_backtest.py`）：T 日收盘选股 → T+1 开盘价入场；T+1 停牌/无行情剔除；T+1 开盘涨停买不进（`entry_status=开盘涨停`）；持有到 T+1/T+2/T+3 收盘，当日跌停则顺延下一交易日开盘卖出（`exit_deferred`）；双边成本默认 0.25%；指标含 `avg_d1/d2/d3, win1/2/3, avg_max_up, avg_max_dd, avg_win, avg_loss, payoff, max_consec_loss, n_entry`。三组测试：A 单策略 21 组、B 策略组合 7 组、C 分数分层 10 组（`score>=80/85/90`、`grade S/A/B/C`、`rank<=5/10/15`），并输出单调性结论 `summary.monotonicity`。
+
+**每日节奏**：`scripts/radar_cli.py scan|backfill|forward|backtest`；`stage` 三时点 `pre`(14:30-14:50) / `confirm`(14:50-15:00) / `final`(15:00 后)，每次扫描记录 `data_time`，按 `(trade_date, stage, ts_code)` 分键保存，不会用收盘数据倒填盘中判断。服务启动预热线程调用 `radar.warm_latest()`（30 分钟节流）。
+
 ### C2 复盘 / 情绪历史 / 异动（BE-review）
 
 | 方法 | 路径 | 说明 |

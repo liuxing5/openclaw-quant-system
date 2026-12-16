@@ -15,7 +15,8 @@ export const NAV = [
     group: '研究',
     items: [
       { label: '个股分析', to: '/stock-analysis' },
-      { label: '选股策略', to: '/strategy' },
+      { label: '短线雷达', to: '/strategy' },
+      { label: '策略池', to: '/strategy/pool' },
       { label: 'AI策略技能', to: '/ai/skills' },
       { label: '游资龙虎榜', to: '/dragon-tiger' },
     ],

@@ -10,6 +10,7 @@ const AuthPage = lazy(() => import('./pages/AuthPage.jsx'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
 const WatchlistPage = lazy(() => import('./pages/WatchlistPage.jsx'))
 const StrategyPage = lazy(() => import('./pages/StrategyPage.jsx'))
+const RadarPage = lazy(() => import('./pages/RadarPage.jsx'))
 const StockAnalysisPage = lazy(() => import('./pages/StockAnalysisPage.jsx'))
 const AiSkillsPage = lazy(() => import('./pages/AiSkillsPage.jsx'))
 const MorePage = lazy(() => import('./pages/MorePage.jsx'))
@@ -113,7 +114,8 @@ export default function App() {
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/watchlist" element={<WatchlistPage />} />
-          <Route path="/strategy" element={<StrategyPage />} />
+          <Route path="/strategy" element={<RadarPage />} />
+          <Route path="/strategy/pool" element={<StrategyPage />} />
           <Route path="/strategy/:id" element={<StrategyPage />} />
           <Route path="/stock-analysis" element={<StockAnalysisPage />} />
           <Route path="/stock-analysis/:symbol" element={<StockAnalysisPage />} />

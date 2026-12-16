@@ -208,6 +208,98 @@ _DDL = [
         updated_at timestamptz NOT NULL DEFAULT now()
     )
     """,
+    # ---------- 短线爆发雷达 ----------
+    """
+    CREATE TABLE IF NOT EXISTS app_radar_float_shares (
+        ts_code      varchar(16) PRIMARY KEY,
+        float_shares double precision,
+        updated_at   timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS app_radar_market_daily (
+        trade_date   date PRIMARY KEY,
+        m_ret        double precision,
+        breadth      double precision,
+        lu_count     int,
+        ld_count     int,
+        total_amount double precision,
+        total_stocks int,
+        eq_index     double precision,
+        updated_at   timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS app_radar_scans (
+        trade_date      date NOT NULL,
+        stage           varchar(16) NOT NULL DEFAULT 'final',
+        data_time       timestamptz,
+        scanned_cnt     int NOT NULL DEFAULT 0,
+        prefiltered_cnt int NOT NULL DEFAULT 0,
+        qualified_cnt   int NOT NULL DEFAULT 0,
+        watch_cnt       int NOT NULL DEFAULT 0,
+        market_state    varchar(16),
+        market_score    double precision,
+        env             jsonb NOT NULL DEFAULT '{}'::jsonb,
+        grade_counts    jsonb NOT NULL DEFAULT '{}'::jsonb,
+        elapsed_ms      int NOT NULL DEFAULT 0,
+        created_at      timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (trade_date, stage)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS app_radar_candidates (
+        trade_date     date NOT NULL,
+        stage          varchar(16) NOT NULL DEFAULT 'final',
+        ts_code        varchar(16) NOT NULL,
+        rk             int,
+        name           varchar(64),
+        industry       varchar(64),
+        close          double precision,
+        pct_chg        double precision,
+        total_score    double precision,
+        grade          varchar(2),
+        hit_count      int,
+        in_watch       boolean NOT NULL DEFAULT false,
+        payload        jsonb NOT NULL,
+        entry_status   varchar(16),
+        entry_date     date,
+        entry_price    double precision,
+        entry_limit_up int,
+        d1_ret         double precision,
+        d2_ret         double precision,
+        d3_ret         double precision,
+        max_up_3d      double precision,
+        max_dd_3d      double precision,
+        exit_deferred  boolean DEFAULT false,
+        updated_at     timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (trade_date, stage, ts_code)
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_radar_cand_code ON app_radar_candidates (ts_code, trade_date DESC)
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_radar_cand_watch ON app_radar_candidates (trade_date, stage, in_watch)
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS app_radar_backtests (
+        id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+        run_key     varchar(64) NOT NULL,
+        kind        varchar(24) NOT NULL DEFAULT 'full',
+        label       varchar(160),
+        params      jsonb NOT NULL DEFAULT '{}'::jsonb,
+        d_start     date,
+        d_end       date,
+        d_data_end  date,
+        metrics     jsonb NOT NULL DEFAULT '{}'::jsonb,
+        elapsed_ms  int NOT NULL DEFAULT 0,
+        created_at  timestamptz NOT NULL DEFAULT now()
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_radar_bt_created ON app_radar_backtests (created_at DESC)
+    """,
 ]
 
 
