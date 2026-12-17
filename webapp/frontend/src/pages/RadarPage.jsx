@@ -328,7 +328,7 @@ function CandidateDetail({ data, loading, error, onRetry }) {
       </Card>
 
       <Card>
-        <SectionHeader title="第三层 · 六维评分拆解" subtitle="板块强度 20 + 相对强度 20 + 量价配合 20 + 短线动量 15 + 趋势结构 15 + 价格位置 10" />
+        <SectionHeader title="六维评分拆解" subtitle="板块强度 20 + 相对强度 20 + 量价配合 20 + 短线动量 15 + 趋势结构 15 + 价格位置 10" />
         <div className="mt-3">
           <DimBars dims={c.dims} />
         </div>
@@ -340,7 +340,7 @@ function CandidateDetail({ data, loading, error, onRetry }) {
       </Card>
 
       <Card>
-        <SectionHeader title="第二层 · 命中策略与依据" subtitle={`共命中 ${c.hit_count} 个有效信号（策略池 21 个有效 + 11 个不参与）`} />
+        <SectionHeader title="入选原因 · 命中策略与依据" subtitle={`共命中 ${c.hit_count} 个有效信号（策略池 21 个有效 + 11 个不参与）`} />
         <div className="mt-3 space-y-2">
           {(c.strategies || []).length ? (
             c.strategies.map((s) => (
@@ -359,7 +359,7 @@ function CandidateDetail({ data, loading, error, onRetry }) {
       </Card>
 
       <Card>
-        <SectionHeader title="第四层 · 观察价与风险" subtitle="三种价格模型自动匹配：A 突破型 / B 趋势回踩型 / C 放量启动型" />
+        <SectionHeader title="观察条件 · 观察价与风险" subtitle="三种价格模型自动匹配：A 突破型 / B 趋势回踩型 / C 放量启动型" />
         <div className="mt-3">
           <PlanCard plan={c.plan} />
         </div>
@@ -754,7 +754,7 @@ function PoolTab() {
     <div className="space-y-4">
       <Card>
         <SectionHeader
-          title="第二层 · 策略池（32 个旧策略重组）"
+          title="策略池（32 个旧策略重组）"
           subtitle={`${data?.active ?? 0} 个策略作为有效信号参与发现与解释；${data?.inactive ?? 0} 个不参与并说明原因。评分由六维综合分统一决定，不再直接加总旧策略分。`}
           badge={data?.trade_date ? <Badge tone="slate">命中统计：{data.trade_date}</Badge> : null}
         />
