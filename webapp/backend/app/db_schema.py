@@ -230,6 +230,28 @@ _DDL = [
     )
     """,
     """
+    CREATE TABLE IF NOT EXISTS app_radar_intraday_quotes (
+        trade_date        date NOT NULL,
+        stage             varchar(16) NOT NULL,
+        ts_code           varchar(16) NOT NULL,
+        open              double precision,
+        high              double precision,
+        low               double precision,
+        close             double precision,
+        pre_close         double precision,
+        volume            double precision,
+        amount            double precision,
+        pct_chg           double precision,
+        turnover_rate     double precision,
+        total_market_cap  double precision,
+        pe_ratio          double precision,
+        pb_ratio          double precision,
+        snap_time         timestamptz,
+        created_at        timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (trade_date, stage, ts_code)
+    )
+    """,
+    """
     CREATE TABLE IF NOT EXISTS app_radar_scans (
         trade_date      date NOT NULL,
         stage           varchar(16) NOT NULL DEFAULT 'final',

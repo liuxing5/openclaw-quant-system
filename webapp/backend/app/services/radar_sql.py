@@ -256,20 +256,49 @@ lb_ind AS (
   ) x
 ),
 {_META_CTE},
-base AS (
+quotes AS (
+  -- 收盘后定稿（%(snap_stage)s 为 NULL）：只用 daily_quotes；
+  -- 盘中阶段（pre / confirm）：当日行改用盘中快照，绝不使用收盘后的日线数据。
   SELECT q.ts_code, q.trade_date,
          q.open::float8 AS open, q.high::float8 AS high, q.low::float8 AS low, q.close::float8 AS close,
          q.pre_close::float8 AS raw_pc, q.volume::float8 AS volume, q.amount::float8 AS amount,
          q.pct_chg::float8 AS raw_pct, q.turnover_rate::float8 AS raw_tr,
          q.total_market_cap::float8 AS total_market_cap, q.pe_ratio::float8 AS pe_ratio,
-         q.pb_ratio::float8 AS pb_ratio,
-         m.name, m.is_st, COALESCE(m.industry, '未分类') AS industry, m.float_shares,
-         GREATEST(c.seq - COALESCE(m.list_seq, c.seq - 9999) + 1, 1) AS list_days
+         q.pb_ratio::float8 AS pb_ratio
   FROM daily_quotes q
-  JOIN meta m ON m.ts_code = q.ts_code
-  JOIN cal c ON c.trade_date = q.trade_date
   WHERE q.trade_date >= (SELECT lb_start FROM lb) AND q.trade_date <= (SELECT d FROM params)
     AND q.close IS NOT NULL AND q.close > 0
+    AND NOT (
+      q.trade_date = (SELECT d FROM params)
+      AND %(snap_stage)s::text IS NOT NULL
+      AND EXISTS (
+        SELECT 1 FROM app_radar_intraday_quotes s
+        WHERE s.trade_date = (SELECT d FROM params) AND s.stage = %(snap_stage)s::text
+      )
+    )
+  UNION ALL
+  SELECT s.ts_code, s.trade_date,
+         s.open::float8, s.high::float8, s.low::float8, s.close::float8,
+         s.pre_close::float8, s.volume::float8, s.amount::float8,
+         s.pct_chg::float8, s.turnover_rate::float8,
+         s.total_market_cap::float8, s.pe_ratio::float8, s.pb_ratio::float8
+  FROM app_radar_intraday_quotes s
+  WHERE %(snap_stage)s::text IS NOT NULL
+    AND s.trade_date = (SELECT d FROM params)
+    AND s.stage = %(snap_stage)s::text
+    AND s.close > 0
+),
+base AS (
+  SELECT q.ts_code, q.trade_date,
+         q.open, q.high, q.low, q.close,
+         q.raw_pc, q.volume, q.amount,
+         q.raw_pct, q.raw_tr,
+         q.total_market_cap, q.pe_ratio, q.pb_ratio,
+         m.name, m.is_st, COALESCE(m.industry, '未分类') AS industry, m.float_shares,
+         GREATEST(c.seq - COALESCE(m.list_seq, c.seq - 9999) + 1, 1) AS list_days
+  FROM quotes q
+  JOIN meta m ON m.ts_code = q.ts_code
+  JOIN cal c ON c.trade_date = q.trade_date
 ),
 b2 AS (
   SELECT b.*,
@@ -610,19 +639,21 @@ panel1 AS (
 ),
 panel AS (
   SELECT p.*,
+    -- 跌停卖不出：顺延到下一交易日开盘；若下一日行情尚未出现则收益记 NULL（待确认），
+    -- 绝不能用跌停日收盘价冒充可成交退出价。
     CASE WHEN p.entry_ok = 1 THEN
-      (CASE WHEN p.n1_ld = 1 AND p.n2_open IS NOT NULL THEN p.n2_open ELSE p.n1_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d1_ret,
+      (CASE WHEN p.n1_ld = 1 THEN p.n2_open ELSE p.n1_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d1_ret,
     CASE WHEN p.entry_ok = 1 THEN
-      (CASE WHEN p.n2_ld = 1 AND p.n3_open IS NOT NULL THEN p.n3_open ELSE p.n2_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d2_ret,
+      (CASE WHEN p.n2_ld = 1 THEN p.n3_open ELSE p.n2_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d2_ret,
     CASE WHEN p.entry_ok = 1 THEN
-      (CASE WHEN p.n3_ld = 1 AND p.n4_open IS NOT NULL THEN p.n4_open ELSE p.n3_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d3_ret,
-    CASE WHEN p.entry_ok = 1 AND p.n3_ld = 1 AND p.n4_open IS NOT NULL THEN 1 ELSE 0 END AS exit_deferred,
+      (CASE WHEN p.n3_ld = 1 THEN p.n4_open ELSE p.n3_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d3_ret,
+    CASE WHEN p.entry_ok = 1 AND p.n3_ld = 1 THEN 1 ELSE 0 END AS exit_deferred,
     CASE WHEN p.entry_ok = 1 THEN
       GREATEST(p.n1_high, p.n2_high, p.n3_high) / NULLIF(p.entry_price, 0) - 1 END AS max_up_3d,
     CASE WHEN p.entry_ok = 1 THEN
       LEAST(p.n1_low, p.n2_low, p.n3_low) / NULLIF(p.entry_price, 0) - 1 END AS max_dd_3d,
-    CASE WHEN p.entry_ok = 1 THEN
-      CASE WHEN p.n3_ld = 1 AND p.n4_open IS NOT NULL THEN p.n4_open ELSE p.n3_close END END AS exit_d3_price
+    CASE WHEN p.entry_ok = 1 AND p.n3_ld = 1 THEN p.n4_open
+         WHEN p.entry_ok = 1 THEN p.n3_close END AS exit_d3_price
   FROM panel1 p
 )
 SELECT {PANEL_COLUMNS} FROM panel

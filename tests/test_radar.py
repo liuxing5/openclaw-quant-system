@@ -94,7 +94,17 @@ def test_scoring_and_registry():
     panel = rs.panel_cte()
     check("panel_cte 含 T+1 开盘入场与涨停不可买", "开盘涨停" in panel and "entry_price" in panel)
     check("panel_cte 含跌停顺延", "exit_deferred" in panel and "n1_ld" in panel)
+    check("panel_cte 跌停且次日无行情时收益为 NULL（不退回跌停日收盘价）",
+          "CASE WHEN p.n3_ld = 1 THEN p.n4_open ELSE p.n3_close END" in panel
+          and "CASE WHEN p.n1_ld = 1 THEN p.n2_open ELSE p.n1_close END" in panel
+          and "p.n3_ld = 1 AND p.n4_open IS NOT NULL THEN p.n4_open ELSE p.n3_close" not in panel)
     check("panel_cte 前视收益字段", all(k in rs.PANEL_COLUMNS for k in ("d1_ret", "d2_ret", "d3_ret", "max_up_3d", "max_dd_3d")))
+    check("scan_cte 支持盘中快照覆盖当日行情",
+          "app_radar_intraday_quotes" in cte and "%(snap_stage)s" in cte and "UNION ALL" in cte)
+    from app.services import radar_backtest as bt
+    check("回测指标区分已完成与待确认样本",
+          "n_pending" in bt._METRIC_SELECT and "d3_ret IS NOT NULL" in bt._METRIC_SELECT
+          and "n_d1" in bt._METRIC_SELECT and "n_d3" in bt._METRIC_SELECT)
 
 
 def _row(**kw):
@@ -238,6 +248,20 @@ def test_forward_returns():
     check("T+3 跌停顺延 T+4 开盘", fwd_ld["exit_deferred"] is True
           and abs(fwd_ld["d3_ret"] - (9.4 * 0.99875 / entry - 1)) < 1e-4, fwd_ld)
 
+    # T+3 跌停但 T+4 行情尚未出现 → 退出未成交，d3_ret 必须为空，不能退回跌停日收盘价
+    fwd_pending = radar._forward_from_bars("600000.SH", dt.date(2026, 12, 10), bars_ld[:3], 10.0, {"is_st": False}, 0.0025)
+    check("T+3 跌停且 T+4 缺失：d3 记空不冒充成交", fwd_pending["d3_ret"] is None, fwd_pending["d3_ret"])
+    check("T+3 跌停且 T+4 缺失：标记顺延待确认", fwd_pending["exit_deferred"] is True)
+    check("T+3 跌停且 T+4 缺失：前两日收益仍可计算",
+          fwd_pending["d1_ret"] is not None and fwd_pending["d2_ret"] is not None)
+
+    # T+1 跌停且 T+2 行情尚未出现 → d1_ret 记空
+    bars_t1_ld = [
+        {"trade_date": d1, "open": 10.0, "high": 10.0, "low": 9.0, "close": 9.0},
+    ]
+    fwd_t1 = radar._forward_from_bars("600000.SH", dt.date(2026, 12, 10), bars_t1_ld, 10.0, {"is_st": False}, 0.0025)
+    check("T+1 跌停且 T+2 缺失：d1 记空", fwd_t1["entry_status"] == "ok" and fwd_t1["d1_ret"] is None, fwd_t1)
+
     # 创业板 20%：T+1 开盘 +15% 不是涨停，可以买
     bars_cy = [{"trade_date": d1, "open": 11.5, "high": 11.8, "low": 11.2, "close": 11.6}]
     fwd_cy = radar._forward_from_bars("300001.SZ", dt.date(2026, 12, 10), bars_cy, 10.0, {"is_st": False}, 0.0025)
@@ -266,6 +290,45 @@ def test_backtest_monotonicity():
     check("样本不足返回 None", m3["grade_monotonic"] is None and "样本不足" in m3["conclusion"])
 
 
+def test_intraday_snapshot_parser():
+    print("\n[8] 盘中快照解析（腾讯行情）")
+    from app.services import radar
+
+    check("代码转换 SH/SZ/BJ", radar._tencent_symbol("600000.SH") == "sh600000"
+          and radar._tencent_symbol("000001.SZ") == "sz000001"
+          and radar._tencent_symbol("920001.BJ") == "bj920001")
+    fields = [""] * 50
+    fields[0] = "1"
+    fields[1] = "浦发银行"
+    fields[2] = "600000"
+    fields[3] = "10.40"
+    fields[4] = "10.32"
+    fields[5] = "10.31"
+    fields[6] = "441482"
+    fields[30] = "20261216143000"
+    fields[33] = "10.43"
+    fields[34] = "10.24"
+    fields[37] = "45728"
+    fields[38] = "0.13"
+    fields[39] = "6.69"
+    fields[45] = "3463.81"
+    fields[46] = "0.46"
+    line = 'v_sh600000="' + "~".join(fields) + '";'
+    q = radar.parse_tencent_quote(line)
+    check("解析腾讯单行快照", q is not None and q["ts_code"] == "600000.SH" and abs(q["close"] - 10.40) < 1e-9, q)
+    check("快照字段单位换算", q and abs(q["volume"] - 44148200) < 1 and abs(q["amount"] - 457280000) < 1
+          and abs(q["total_market_cap"] - 3463.81e8) < 1 and abs(q["turnover_rate"] - 0.13) < 1e-9)
+    check("快照涨跌幅由现价/昨收计算", q and abs(q["pct_chg"] - (10.40 / 10.32 - 1) * 100) < 1e-3)
+    check("快照时间戳解析", q and q["snap_time"].strftime("%Y-%m-%d %H:%M:%S") == "2026-12-16 14:30:00")
+    check("无效行返回 None", radar.parse_tencent_quote("garbage") is None
+          and radar.parse_tencent_quote('v_sh600000="1~x~600000~0~10~10~1";') is None)
+    bad = list(fields)
+    bad[3] = "0"
+    check("价格为 0（停牌/无行情）返回 None",
+          radar.parse_tencent_quote('v_sh600000="' + "~".join(bad) + '";') is None)
+    check("扫描阶段常量包含 pre/confirm/final", [s["code"] for s in radar.STAGES] == ["pre", "confirm", "final"])
+
+
 if __name__ == "__main__":
     test_market_rules()
     test_scoring_and_registry()
@@ -274,5 +337,6 @@ if __name__ == "__main__":
     test_candidate_build_and_watch()
     test_forward_returns()
     test_backtest_monotonicity()
+    test_intraday_snapshot_parser()
     print(f"\n===== PASS {PASS}  FAIL {FAIL} =====")
     raise SystemExit(0 if FAIL == 0 else 1)

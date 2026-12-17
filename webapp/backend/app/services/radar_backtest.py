@@ -6,6 +6,8 @@
 * 第 T 日收盘后选出候选，**T+1 开盘价**入场；
 * T+1 停牌 / 无行情 → 买不进；T+1 开盘即涨停 → 买不进；
 * 持有到 T+1 / T+2 / T+3 收盘；若当日收盘跌停卖不出 → 顺延到下一交易日开盘卖出；
+  若下一交易日行情尚未出现（停牌 / 数据未到），该持有期收益记 NULL 并单独计入 n_pending，
+  不计入已完成收益、胜率与均值分母；
 * 双边交易成本 ``cost``（默认 0.25%，买卖各半）；
 * 所有因子只使用 <= T 的行情（point-in-time），股票池来自全量 daily_quotes（含已退市代码），
   不使用「当前仍在上市」的过滤，避免幸存者偏差。
@@ -70,19 +72,23 @@ _METRIC_SELECT = """
 SELECT '{kind}' AS kind, '{key}' AS key, '{label}' AS label,
   COUNT(*) AS n_all,
   COUNT(*) FILTER (WHERE entry_ok = 1) AS n_entry,
+  COUNT(*) FILTER (WHERE entry_ok = 1 AND d1_ret IS NOT NULL) AS n_d1,
+  COUNT(*) FILTER (WHERE entry_ok = 1 AND d2_ret IS NOT NULL) AS n_d2,
+  COUNT(*) FILTER (WHERE entry_ok = 1 AND d3_ret IS NOT NULL) AS n_d3,
+  COUNT(*) FILTER (WHERE entry_ok = 1 AND d3_ret IS NULL) AS n_pending,
   COUNT(*) FILTER (WHERE entry_status = '开盘涨停') AS n_limit_up_open,
   COUNT(*) FILTER (WHERE entry_status = '停牌') AS n_suspend,
   COUNT(*) FILTER (WHERE entry_status = '无行情') AS n_no_data,
-  AVG(d1_ret) FILTER (WHERE entry_ok = 1) AS avg_d1,
-  AVG(d2_ret) FILTER (WHERE entry_ok = 1) AS avg_d2,
-  AVG(d3_ret) FILTER (WHERE entry_ok = 1) AS avg_d3,
-  AVG(CASE WHEN d1_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE entry_ok = 1) AS win1,
-  AVG(CASE WHEN d2_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE entry_ok = 1) AS win2,
-  AVG(CASE WHEN d3_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE entry_ok = 1) AS win3,
+  AVG(d1_ret) FILTER (WHERE entry_ok = 1 AND d1_ret IS NOT NULL) AS avg_d1,
+  AVG(d2_ret) FILTER (WHERE entry_ok = 1 AND d2_ret IS NOT NULL) AS avg_d2,
+  AVG(d3_ret) FILTER (WHERE entry_ok = 1 AND d3_ret IS NOT NULL) AS avg_d3,
+  AVG(CASE WHEN d1_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE entry_ok = 1 AND d1_ret IS NOT NULL) AS win1,
+  AVG(CASE WHEN d2_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE entry_ok = 1 AND d2_ret IS NOT NULL) AS win2,
+  AVG(CASE WHEN d3_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE entry_ok = 1 AND d3_ret IS NOT NULL) AS win3,
   AVG(max_up_3d) FILTER (WHERE entry_ok = 1) AS avg_max_up,
   AVG(max_dd_3d) FILTER (WHERE entry_ok = 1) AS avg_max_dd,
-  AVG(CASE WHEN d3_ret > 0 THEN d3_ret END) FILTER (WHERE entry_ok = 1) AS avg_win,
-  AVG(CASE WHEN d3_ret <= 0 THEN d3_ret END) FILTER (WHERE entry_ok = 1) AS avg_loss,
+  AVG(CASE WHEN d3_ret > 0 THEN d3_ret END) FILTER (WHERE entry_ok = 1 AND d3_ret IS NOT NULL) AS avg_win,
+  AVG(CASE WHEN d3_ret <= 0 THEN d3_ret END) FILTER (WHERE entry_ok = 1 AND d3_ret IS NOT NULL) AS avg_loss,
   COALESCE((SELECT MAX(c) FROM (
       SELECT COUNT(*) AS c, loss FROM (
         SELECT (d3_ret <= 0) AS loss,
@@ -120,6 +126,10 @@ def _metrics_row(r: dict) -> dict:
         "label": r["label"],
         "n_all": int(r.get("n_all") or 0),
         "n_entry": int(r.get("n_entry") or 0),
+        "n_d1": int(r.get("n_d1") or 0),
+        "n_d2": int(r.get("n_d2") or 0),
+        "n_d3": int(r.get("n_d3") or 0),
+        "n_pending": int(r.get("n_pending") or 0),
         "n_limit_up_open": int(r.get("n_limit_up_open") or 0),
         "n_suspend": int(r.get("n_suspend") or 0),
         "n_no_data": int(r.get("n_no_data") or 0),

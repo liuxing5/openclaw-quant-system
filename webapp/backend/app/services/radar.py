@@ -14,7 +14,9 @@ from __future__ import annotations
 
 import math
 import time
-from datetime import date, datetime, timedelta
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
 
 from psycopg2.extras import Json, execute_values
 
@@ -293,6 +295,230 @@ def _ensure_market_days(day: date, need: int = 25) -> list[dict]:
     return [existing[d] for d in cal if d in existing]
 
 
+# ---------------------------------------------------------------------------
+# 盘中快照（14:30 初筛 / 14:50 确认）：腾讯实时行情 → app_radar_intraday_quotes
+# ---------------------------------------------------------------------------
+_BJ_TZ = timezone(timedelta(hours=8))
+_INTRADAY_MIN_COVERAGE = 3000
+
+_SNAP_MARKET_SQL = """
+SELECT AVG(pct) AS m_ret,
+       AVG(CASE WHEN pct > 0 THEN 1.0 ELSE 0.0 END) AS breadth,
+       SUM(CASE WHEN pct >= CASE
+             WHEN ts_code ~ '^(300|301|688|689)' THEN 19.5
+             WHEN ts_code ~ '^(4|8|920)' THEN 29.5
+             ELSE 9.5 END THEN 1 ELSE 0 END) AS lu_count,
+       SUM(CASE WHEN pct <= -CASE
+             WHEN ts_code ~ '^(300|301|688|689)' THEN 19.5
+             WHEN ts_code ~ '^(4|8|920)' THEN 29.5
+             ELSE 9.5 END THEN 1 ELSE 0 END) AS ld_count,
+       SUM(amount) AS total_amount,
+       COUNT(*) AS total_stocks
+FROM (
+  SELECT ts_code, amount,
+         CASE WHEN pre_close > 0 THEN (close / pre_close - 1) * 100.0 END AS pct
+  FROM app_radar_intraday_quotes
+  WHERE trade_date = %s AND stage = %s AND close > 0
+) s
+WHERE pct IS NOT NULL
+"""
+
+
+def beijing_now() -> datetime:
+    return datetime.now(_BJ_TZ)
+
+
+def beijing_today() -> date:
+    return beijing_now().date()
+
+
+def _parse_snap_time(raw: str) -> datetime | None:
+    try:
+        return datetime.strptime((raw or "").strip(), "%Y%m%d%H%M%S").replace(tzinfo=_BJ_TZ)
+    except ValueError:
+        return None
+
+
+def _tencent_symbol(ts_code: str) -> str:
+    code, _, mkt = (ts_code or "").partition(".")
+    prefix = {"SH": "sh", "SZ": "sz", "BJ": "bj"}.get(mkt.upper())
+    return f"{prefix}{code}" if prefix and len(code) == 6 else ""
+
+
+def parse_tencent_quote(line: str) -> dict | None:
+    """解析腾讯行情接口单行 ``v_sh600000="..."``；无效行返回 None（纯函数，便于测试）。"""
+    if "~" not in line:
+        return None
+    p = line.split("~")
+    if len(p) < 47:
+        return None
+    try:
+        symbol = p[0].split("=")[0].strip()[-8:]  # 如 sh600000
+        mkt = symbol[:2].upper()
+        if mkt not in ("SH", "SZ", "BJ"):
+            return None
+        code = (p[2] or "").strip() or symbol[2:]
+        price = float(p[3])
+        pre = float(p[4])
+        if price <= 0 or pre <= 0 or len(code) != 6:
+            return None
+        snap_time = _parse_snap_time(p[30])
+        open_ = float(p[5]) if p[5] not in ("", "--") else 0.0
+        if open_ <= 0:
+            open_ = price
+        high = float(p[33]) if p[33] not in ("", "--") else price
+        low = float(p[34]) if p[34] not in ("", "--") else price
+        volume = float(p[6] or 0) * 100.0            # 手 → 股
+        amount = float(p[37] or 0) * 1e4             # 万元 → 元
+        turnover = float(p[38]) if p[38] not in ("", "--") else None
+        pe = float(p[39]) if p[39] not in ("", "--") else None
+        total_mv = float(p[45]) * 1e8 if p[45] not in ("", "--") else None
+        pb = float(p[46]) if len(p) > 46 and p[46] not in ("", "--") else None
+        return {
+            "ts_code": f"{code}.{mkt}",
+            "open": open_,
+            "high": max(high, price),
+            "low": min(low, price),
+            "close": price,
+            "pre_close": pre,
+            "volume": volume,
+            "amount": amount,
+            "pct_chg": round((price / pre - 1.0) * 100.0, 4),
+            "turnover_rate": turnover,
+            "total_market_cap": total_mv if total_mv and total_mv > 0 else None,
+            "pe_ratio": pe if pe not in (None, 0) else None,
+            "pb_ratio": pb if pb not in (None, 0) else None,
+            "snap_time": snap_time,
+        }
+    except (ValueError, IndexError):
+        return None
+
+
+def fetch_intraday_quotes(codes: list[str], batch: int = 60, workers: int = 6) -> list[dict]:
+    """批量抓取腾讯实时快照（全市场约 5200 只，6 线程约 5~10 秒）。"""
+    symbols = [s for s in (_tencent_symbol(c) for c in codes) if s]
+    chunks = [symbols[i:i + batch] for i in range(0, len(symbols), batch)]
+
+    def _one(chunk: list[str]) -> list[dict]:
+        url = "http://qt.gtimg.cn/q=" + ",".join(chunk)
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "Mozilla/5.0", "Referer": "http://qt.gtimg.cn/"}
+        )
+        try:
+            txt = urllib.request.urlopen(req, timeout=10).read().decode("gbk", "replace")
+        except Exception:  # noqa: BLE001 - 单批失败跳过，最终按覆盖率校验
+            return []
+        out: list[dict] = []
+        for line in txt.split(";"):
+            q = parse_tencent_quote(line)
+            if q:
+                out.append(q)
+        return out
+
+    rows: list[dict] = []
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
+        for part in ex.map(_one, chunks):
+            rows.extend(part)
+    return rows
+
+
+def has_intraday(day: date, stage: str) -> bool:
+    return bool(
+        scalar(
+            "SELECT 1 FROM app_radar_intraday_quotes WHERE trade_date = %s AND stage = %s LIMIT 1",
+            (day, stage),
+        )
+    )
+
+
+def ingest_intraday_snapshot(day: date, stage: str, refresh: bool = False) -> dict:
+    """抓取全市场盘中快照并落库（按 trade_date + stage 分键，保证历史阶段可复现）。
+
+    * 只允许为「北京时间当日」抓取，且快照时间戳必须等于目标交易日（防止盘前/节假日拿到上一交易日收盘价）；
+    * 已有该阶段快照时默认复用，不会用更晚的数据覆盖（refresh=True 才重新抓取）；
+    * 覆盖率不足 3000 只直接报错（fail closed），不生成残缺榜单。
+    """
+    if stage not in ("pre", "confirm", "final"):
+        raise ValueError("stage 仅支持 pre / confirm / final")
+    now_bj = beijing_now()
+    if day != now_bj.date():
+        raise ValueError(f"盘中快照仅支持当日抓取（北京时间 {now_bj.date()}），不能为历史日期 {day} 补造盘中数据")
+    if stage in ("pre", "confirm") and (now_bj.hour < 9 or now_bj.hour >= 15):
+        raise ValueError("盘中阶段快照仅可在交易时段（09:15-15:00）抓取")
+    if has_intraday(day, stage) and not refresh:
+        cnt = int(scalar(
+            "SELECT COUNT(*) FROM app_radar_intraday_quotes WHERE trade_date = %s AND stage = %s",
+            (day, stage),
+        ) or 0)
+        return {"trade_date": day.isoformat(), "stage": stage, "count": cnt, "cached": True}
+    codes = [r["ts_code"] for r in query("SELECT ts_code FROM stock_basic_info")]
+    rows = fetch_intraday_quotes(codes)
+    rows = [r for r in rows if r.get("snap_time") and r["snap_time"].date() == day]
+    if len(rows) < _INTRADAY_MIN_COVERAGE:
+        raise ValueError(f"盘中快照覆盖不足（{len(rows)} 只 < {_INTRADAY_MIN_COVERAGE}），拒绝生成盘中榜单")
+    # 昨收统一取上一交易日收盘价（与日线扫描 SQL 的 LEAD(close) 口径一致），
+    # 避免除权除息或接口字段差异导致盘中涨跌幅与日线口径不一致。
+    prev_day = scalar(
+        "SELECT MAX(trade_date) FROM trade_calendar WHERE trade_date < %s", (day,)
+    )
+    prev_close: dict[str, float] = {}
+    if prev_day:
+        prev_close = {
+            r["ts_code"]: _f(r["close"])
+            for r in query(
+                "SELECT ts_code, close::float8 AS close FROM daily_quotes "
+                "WHERE trade_date = %s AND close > 0",
+                (prev_day,),
+            )
+        }
+    for r in rows:
+        pc = prev_close.get(r["ts_code"]) or r["pre_close"]
+        r["pre_close"] = pc
+        r["pct_chg"] = round((r["close"] / pc - 1.0) * 100.0, 4) if pc and pc > 0 else None
+    snap_times = [r["snap_time"] for r in rows]
+    snap_time = max(snap_times)
+    execute("DELETE FROM app_radar_intraday_quotes WHERE trade_date = %s AND stage = %s", (day, stage))
+    vals = [
+        (
+            day, stage, r["ts_code"], r["open"], r["high"], r["low"], r["close"], r["pre_close"],
+            r["volume"], r["amount"], r["pct_chg"], r["turnover_rate"], r["total_market_cap"],
+            r["pe_ratio"], r["pb_ratio"], snap_time,
+        )
+        for r in rows
+    ]
+    _batch(
+        "INSERT INTO app_radar_intraday_quotes "
+        "(trade_date, stage, ts_code, open, high, low, close, pre_close, volume, amount, pct_chg, "
+        " turnover_rate, total_market_cap, pe_ratio, pb_ratio, snap_time) VALUES %s "
+        "ON CONFLICT (trade_date, stage, ts_code) DO UPDATE SET "
+        " open=EXCLUDED.open, high=EXCLUDED.high, low=EXCLUDED.low, close=EXCLUDED.close, "
+        " pre_close=EXCLUDED.pre_close, volume=EXCLUDED.volume, amount=EXCLUDED.amount, "
+        " pct_chg=EXCLUDED.pct_chg, turnover_rate=EXCLUDED.turnover_rate, "
+        " total_market_cap=EXCLUDED.total_market_cap, pe_ratio=EXCLUDED.pe_ratio, "
+        " pb_ratio=EXCLUDED.pb_ratio, snap_time=EXCLUDED.snap_time",
+        vals,
+        page_size=500,
+    )
+    execute("DELETE FROM app_radar_intraday_quotes WHERE trade_date < %s", (day - timedelta(days=30),))
+    return {
+        "trade_date": day.isoformat(), "stage": stage, "count": len(rows), "cached": False,
+        "snap_time": snap_time.isoformat(timespec="seconds"),
+    }
+
+
+def _has_daily(day: date) -> bool:
+    return bool(scalar("SELECT 1 FROM daily_quotes WHERE trade_date = %s LIMIT 1", (day,)))
+
+
+def _market_stage(day: date, stage: str) -> str | None:
+    """返回计算市场环境时应使用的盘中快照阶段；None 表示使用日线。"""
+    if stage in ("pre", "confirm"):
+        return stage if has_intraday(day, stage) else None
+    if stage == "final" and not _has_daily(day) and has_intraday(day, "final"):
+        return "final"
+    return None
+
+
 _STATE_ADVICE = {
     "偏强": ("可积极参与强势股回踩与突破确认，单票不超过 2 成，总仓上限 7 成", "低"),
     "震荡": ("结构性行情，半仓以内，优先趋势回踩型低吸，不追高", "中"),
@@ -302,14 +528,42 @@ _STATE_ADVICE = {
 
 
 @ttl_cache(60)
-def market_env(day: date | str | None = None) -> dict:
-    """第一层：市场情绪过滤。返回市场状态、情绪分、风险等级与仓位建议。"""
+def market_env(day: date | str | None = None, stage: str = "final") -> dict:
+    """第一层：市场情绪过滤。返回市场状态、情绪分、风险等级与仓位建议。
+
+    stage 为 pre / confirm（或收盘瞬间尚无日线时的 final）时，当日市场统计取自
+    app_radar_intraday_quotes 的盘中快照，历史日仍用日线，保证时点一致。
+    """
     day = _d(day) or latest_trade_date()
     if not day:
         return {"trade_date": None, "state": "未知", "score": 0.0, "risk_level": "中",
                 "position_advice": "暂无行情数据", "metrics": {}, "drivers": [], "warnings": [],
                 "params": {}}
-    rows = _ensure_market_days(day, 25)
+    snap_stage = _market_stage(day, stage)
+    if snap_stage:
+        st = query_one(_SNAP_MARKET_SQL, (day, snap_stage)) or {}
+        prev_rows = query(
+            "SELECT trade_date FROM trade_calendar WHERE trade_date < %s ORDER BY trade_date DESC LIMIT 24",
+            (day,),
+        )
+        prev_days = sorted(_d(r["trade_date"]) for r in prev_rows if r["trade_date"])
+        base_rows = _ensure_market_days(prev_days[-1], len(prev_days)) if prev_days else []
+        base_rows = [r for r in base_rows if _d(r["trade_date"]) < day]
+        prev_eq = _f(base_rows[-1].get("eq_index"), 1000.0) if base_rows else 1000.0
+        snap_ret = _f(st.get("m_ret"), 0.0)
+        day_row = {
+            "trade_date": day,
+            "m_ret": snap_ret,
+            "breadth": _f(st.get("breadth"), 0.0),
+            "lu_count": int(st.get("lu_count") or 0),
+            "ld_count": int(st.get("ld_count") or 0),
+            "total_amount": _f(st.get("total_amount"), 0.0),
+            "total_stocks": int(st.get("total_stocks") or 0),
+            "eq_index": prev_eq * (1.0 + _clamp(snap_ret, -20.0, 20.0) / 100.0),
+        }
+        rows = base_rows + [day_row]
+    else:
+        rows = _ensure_market_days(day, 25)
     if not rows:
         return {"trade_date": day.isoformat(), "state": "未知", "score": 0.0, "risk_level": "中",
                 "position_advice": "暂无行情数据", "metrics": {}, "drivers": [], "warnings": [],
@@ -765,15 +1019,15 @@ def _select_watch(candidates: list[dict], max_n: int = 15, min_n: int = 5) -> li
 # ---------------------------------------------------------------------------
 # 扫描执行与落库
 # ---------------------------------------------------------------------------
-def _scan_raw(day: date, limit: int = 30) -> dict:
-    key = f"radar:scan:{day.isoformat()}:{limit}"
+def _scan_raw(day: date, limit: int = 30, snap_stage: str | None = None) -> dict:
+    key = f"radar:scan:{day.isoformat()}:{limit}:{snap_stage or 'daily'}"
     hit = cache_get(key)
     if hit is not None:
         return hit
     t0 = time.time()
-    env = market_env(day)
+    env = market_env(day, snap_stage or "final")
     params = dict(env.get("params") or {})
-    params.update({"d": day, "limit": limit})
+    params.update({"d": day, "limit": limit, "snap_stage": snap_stage})
     sql = (
         "WITH " + rs.scan_cte() + " SELECT " + rs.SCAN_COLUMNS_ALL
         + " FROM ranked WHERE rk <= %(limit)s ORDER BY rk"
@@ -789,17 +1043,41 @@ def run_scan(
     stage: str = "final",
     limit: int = 30,
     persist: bool = True,
+    refresh_snapshot: bool = False,
 ) -> dict:
     """执行一次全市场扫描（第三层评分 + 第四层观察价），并落库当日快照。
 
     stage: pre(14:30 盘中初筛) / confirm(14:50 盘前确认) / final(15:00 后收盘定稿)。
-    每次扫描都会记录数据时间 data_time，历史阶段不会被收盘数据覆盖（按 stage 分键）。
+    * pre / confirm：使用腾讯实时快照落库到 app_radar_intraday_quotes，当日行情只取当时可见数据；
+      若该阶段快照已存在则复用（不会用收盘数据回填历史阶段），refresh_snapshot=True 才重新抓取。
+    * final：优先使用 daily_quotes 完整日线；若 15:00 收盘瞬间日线尚未入库且为当日，
+      则临时使用 15:00 收盘快照定稿，待 15:35 日线入库后再覆盖为正式定稿。
     """
-    day = _d(day) or latest_trade_date()
-    if not day:
-        raise ValueError("暂无行情数据")
+    if stage not in ("pre", "confirm", "final"):
+        raise ValueError("stage 仅支持 pre / confirm / final")
+    if stage in ("pre", "confirm"):
+        d = _d(day)
+        if d is None:
+            d = beijing_today()
+            if not scalar("SELECT 1 FROM trade_calendar WHERE trade_date = %s", (d,)):
+                raise ValueError("今日非交易日，无法执行盘中扫描")
+        snap_stage: str | None = stage
+        if not has_intraday(d, stage) or refresh_snapshot:
+            ingest_intraday_snapshot(d, stage, refresh=refresh_snapshot)
+    else:
+        d = _d(day) or latest_trade_date()
+        if not d:
+            raise ValueError("暂无行情数据")
+        if _has_daily(d):
+            snap_stage = None
+        else:
+            if d != beijing_today():
+                raise ValueError(f"{d} 暂无日线行情，无法定稿")
+            snap_stage = "final"
+            if not has_intraday(d, "final") or refresh_snapshot:
+                ingest_intraday_snapshot(d, "final", refresh=refresh_snapshot)
     t0 = time.time()
-    raw = _scan_raw(day, limit)
+    raw = _scan_raw(d, limit, snap_stage)
     env = raw["env"]
     rows = raw["rows"]
     candidates = [_build_candidate(r, env) for r in rows]
@@ -829,7 +1107,7 @@ def run_scan(
         now = datetime.now()
         vals = [
             (
-                day, stage, c["ts_code"], c["rank"], c["name"], c["industry"], c["close"],
+                d, stage, c["ts_code"], c["rank"], c["name"], c["industry"], c["close"],
                 c["pct_chg"], c["score"], c["grade"], c["hit_count"], c["ts_code"] in watch_codes,
                 Json(c), now,
             )
@@ -858,14 +1136,15 @@ def run_scan(
             " market_score=EXCLUDED.market_score, env=EXCLUDED.env, "
             " grade_counts=EXCLUDED.grade_counts, elapsed_ms=EXCLUDED.elapsed_ms",
             (
-                day, stage, data_time, scanned_cnt, prefiltered_cnt, qualified_cnt, len(watch),
+                d, stage, data_time, scanned_cnt, prefiltered_cnt, qualified_cnt, len(watch),
                 env.get("state"), env.get("score"), Json(env), Json(grade_counts), elapsed_ms,
             ),
         )
 
     return {
-        "trade_date": day.isoformat(),
+        "trade_date": d.isoformat(),
         "stage": stage,
+        "data_source": snap_stage or "daily",
         "data_time": data_time.isoformat(timespec="seconds"),
         "elapsed_ms": elapsed_ms,
         "market": env,
@@ -1057,6 +1336,9 @@ def _forward_from_bars(code: str, t_date: date, bars: list[dict], t_close: float
         if _limit_down(bar, prev_close):
             if idx + 1 < len(bars):
                 return bars[idx + 1]["open"] * sell / entry_price - 1.0, True
+            # 跌停卖不出，且下一交易日行情尚未出现：退出未成交，收益记空（待确认），
+            # 不能退回用跌停日收盘价冒充已成交的退出价。
+            return None, True
         return bar["close"] * sell / entry_price - 1.0, False
 
     prev1 = t_close
@@ -1087,7 +1369,23 @@ def _forward_from_bars(code: str, t_date: date, bars: list[dict], t_close: float
 # 读接口：首页 / 候选列表 / 个股分析卡 / 历史 / 策略池
 # ---------------------------------------------------------------------------
 def _ensure_day(day: date | None, stage: str = "final") -> date | None:
-    """确定要展示的交易日：优先已有快照的最新日期，否则用最新行情日并现场扫描落库。"""
+    """确定要展示的交易日。
+
+    * final：优先已有快照的最新日期，否则用最新行情日并现场扫描落库；
+    * pre / confirm：只读取已落库的盘中快照（不现场补扫，避免用收盘数据伪造盘中记录）。
+    """
+    if stage in ("pre", "confirm"):
+        if day:
+            d = _d(day)
+            exists = scalar(
+                "SELECT 1 FROM app_radar_scans WHERE trade_date = %s AND stage = %s", (d, stage)
+            )
+            return d if exists else None
+        row = query_one(
+            "SELECT trade_date FROM app_radar_scans WHERE stage = %s ORDER BY trade_date DESC LIMIT 1",
+            (stage,),
+        )
+        return _d(row["trade_date"]) if row and row["trade_date"] else None
     if day:
         d = _d(day)
         exists = scalar(
@@ -1095,10 +1393,7 @@ def _ensure_day(day: date | None, stage: str = "final") -> date | None:
         )
         if exists:
             return d
-        has_quotes = scalar(
-            "SELECT 1 FROM daily_quotes WHERE trade_date = %s LIMIT 1", (d,)
-        )
-        if has_quotes:
+        if _has_daily(d):
             run_scan(d, stage, persist=True)
             return d
         return None
@@ -1119,15 +1414,18 @@ def radar_home(day: date | str | None = None, stage: str = "final") -> dict:
     """首页作战面板：市场环境 + 统计 + 当日观察池榜单。"""
     d = _ensure_day(_d(day), stage)
     if not d:
-        return {"trade_date": None, "empty": True, "market": market_env(None), "stats": {},
-                "watch": [], "dates": []}
+        return {"trade_date": None, "stage": stage, "empty": True, "market": market_env(None),
+                "stats": {}, "watch": [], "dates": []}
     scan = query_one(
         "SELECT trade_date, stage, data_time, scanned_cnt, prefiltered_cnt, qualified_cnt, watch_cnt, "
-        "       market_state, market_score, grade_counts, elapsed_ms FROM app_radar_scans "
+        "       market_state, market_score, grade_counts, env, elapsed_ms FROM app_radar_scans "
         "WHERE trade_date = %s AND stage = %s",
         (d, stage),
     ) or {}
-    env = market_env(d)
+    # 优先使用扫描当时落库的市场环境，保证历史阶段（14:30/14:50）不会被收盘数据改写
+    env = scan.get("env") or market_env(d, stage)
+    if not env.get("params"):
+        env = market_env(d, stage)
     rows = [
         dict(r)
         for r in query(
@@ -1224,9 +1522,9 @@ def radar_home(day: date | str | None = None, stage: str = "final") -> dict:
 
 
 STAGES = [
-    {"code": "pre", "time": "14:30-14:50", "label": "盘中初筛", "note": "盘中快照初筛，数据为当时可见行情"},
-    {"code": "confirm", "time": "14:50-15:00", "label": "盘前确认", "note": "尾盘确认，记录集合竞价前状态"},
-    {"code": "final", "time": "15:00 后", "label": "收盘定稿", "note": "收盘完整数据最终排名"},
+    {"code": "pre", "time": "14:30-14:50", "label": "盘中初筛", "note": "14:30 自动任务抓取实时快照初筛，只使用当时可见行情"},
+    {"code": "confirm", "time": "14:50-15:00", "label": "盘前确认", "note": "14:50 自动任务二次快照确认，记录尾盘状态"},
+    {"code": "final", "time": "15:00 后", "label": "收盘定稿", "note": "15:00 快照临时定稿，15:35 日线入库后正式定稿并回填验证"},
 ]
 
 
@@ -1268,15 +1566,28 @@ def radar_candidates(
     return {"trade_date": d.isoformat(), "stage": stage, "total": total, "items": items[:limit]}
 
 
-def radar_candidate(ts_code: str, day: date | str | None = None) -> dict | None:
-    """个股分析卡：六维拆解 + 命中策略与依据 + 观察价/失效位 + 风险提示 + 历史跟踪。"""
+def radar_candidate(ts_code: str, day: date | str | None = None, stage: str = "final") -> dict | None:
+    """个股分析卡：六维拆解 + 命中策略与依据 + 观察价/失效位 + 风险提示 + 历史跟踪。
+
+    stage 为 pre / confirm 时返回该阶段快照的 payload（盘中时点一致），
+    forward 表现仍取同交易日 final 定稿后的真实跟踪结果。
+    """
+    if stage not in ("pre", "confirm", "final"):
+        stage = "final"
     row = None
     if day:
         row = query_one(
-            "SELECT * FROM app_radar_candidates WHERE ts_code = %s AND trade_date = %s AND stage = 'final'",
-            (ts_code, _d(day)),
+            "SELECT * FROM app_radar_candidates WHERE ts_code = %s AND trade_date = %s AND stage = %s",
+            (ts_code, _d(day), stage),
         )
     if not row:
+        row = query_one(
+            "SELECT * FROM app_radar_candidates WHERE ts_code = %s AND stage = %s "
+            "ORDER BY trade_date DESC LIMIT 1",
+            (ts_code, stage),
+        )
+    if not row and stage != "final":
+        # 兼容：该阶段快照中不存在时回退到收盘定稿记录
         row = query_one(
             "SELECT * FROM app_radar_candidates WHERE ts_code = %s AND stage = 'final' "
             "ORDER BY trade_date DESC LIMIT 1",
@@ -1286,6 +1597,14 @@ def radar_candidate(ts_code: str, day: date | str | None = None) -> dict | None:
         return None
     r = dict(row)
     payload = r["payload"] or {}
+    fwd_row = r
+    if r.get("stage") != "final" and r.get("entry_status") is None:
+        fwd_row = query_one(
+            "SELECT entry_status, entry_date, entry_price, entry_limit_up, d1_ret, d2_ret, d3_ret, "
+            "       max_up_3d, max_dd_3d, exit_deferred "
+            "FROM app_radar_candidates WHERE ts_code = %s AND trade_date = %s AND stage = 'final'",
+            (r["ts_code"], r["trade_date"]),
+        ) or r
     hist_rows = query(
         "SELECT trade_date, rk, total_score, grade, in_watch, entry_status, entry_date, entry_price, "
         "       d1_ret, d2_ret, d3_ret, max_up_3d, max_dd_3d "
@@ -1310,13 +1629,13 @@ def radar_candidate(ts_code: str, day: date | str | None = None) -> dict | None:
         "ts_code": r["ts_code"],
         "candidate": payload,
         "forward": {
-            "entry_status": r.get("entry_status"),
-            "entry_date": _d(r.get("entry_date")).isoformat() if r.get("entry_date") else None,
-            "entry_price": _f(r.get("entry_price"), None),
-            "entry_limit_up": r.get("entry_limit_up"),
-            "d1_ret": r.get("d1_ret"), "d2_ret": r.get("d2_ret"), "d3_ret": r.get("d3_ret"),
-            "max_up_3d": r.get("max_up_3d"), "max_dd_3d": r.get("max_dd_3d"),
-            "exit_deferred": bool(r.get("exit_deferred")),
+            "entry_status": fwd_row.get("entry_status"),
+            "entry_date": _d(fwd_row.get("entry_date")).isoformat() if fwd_row.get("entry_date") else None,
+            "entry_price": _f(fwd_row.get("entry_price"), None),
+            "entry_limit_up": fwd_row.get("entry_limit_up"),
+            "d1_ret": fwd_row.get("d1_ret"), "d2_ret": fwd_row.get("d2_ret"), "d3_ret": fwd_row.get("d3_ret"),
+            "max_up_3d": fwd_row.get("max_up_3d"), "max_dd_3d": fwd_row.get("max_dd_3d"),
+            "exit_deferred": bool(fwd_row.get("exit_deferred")),
         },
         "history": history,
     }

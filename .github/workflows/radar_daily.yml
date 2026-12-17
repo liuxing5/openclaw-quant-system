@@ -5,7 +5,13 @@ permissions:
 
 on:
   schedule:
-    # 北京时间 15:35（UTC 07:35）收盘定稿扫描 + 回填前几日候选的 T+1~T+3 表现
+    # 北京时间 14:30（UTC 06:30）盘中初筛：抓实时快照 → pre 阶段榜单
+    - cron: '30 6 * * 1-5'
+    # 北京时间 14:50（UTC 06:50）尾盘确认：抓实时快照 → confirm 阶段榜单
+    - cron: '50 6 * * 1-5'
+    # 北京时间 15:00（UTC 07:00）收盘定稿：日线未入库时用 15:00 收盘快照临时定稿
+    - cron: '0 7 * * 1-5'
+    # 北京时间 15:35（UTC 07:35）日线入库后正式定稿 + 回填前几日候选 T+1~T+3 表现
     - cron: '35 7 * * 1-5'
     # 北京时间 09:35（UTC 01:35）盘前回填昨日候选的次日表现
     - cron: '35 1 * * 1-5'
@@ -15,10 +21,24 @@ on:
         description: 'scan / forward / backfill / backtest'
         required: false
         default: 'scan'
+      stage:
+        description: 'scan 阶段：pre / confirm / final'
+        required: false
+        default: 'final'
+        type: choice
+        options:
+          - final
+          - confirm
+          - pre
       days:
         description: 'backfill 天数 / backtest 区间天数'
         required: false
         default: '10'
+
+# 避免多个定时任务重叠（GitHub cron 允许 0~15 分钟延迟）
+concurrency:
+  group: radar_daily
+  cancel-in-progress: false
 
 jobs:
   radar:
@@ -62,24 +82,41 @@ jobs:
       - name: Run radar CLI
         env:
           MODE: ${{ github.event.inputs.mode || 'scan' }}
+          STAGE: ${{ github.event.inputs.stage || 'final' }}
           DAYS: ${{ github.event.inputs.days || '10' }}
           EVENT: ${{ github.event_name }}
+          # GitHub cron 常延迟数分钟触发，不能用「当前时间」反推阶段，
+          # 否则 14:30 的初筛延迟到 14:46 就会被误判成 confirm。
+          # 用触发本次 run 的 cron 表达式精确匹配阶段。
+          CRON: ${{ github.event.schedule }}
         run: |
           set -e
           python -m py_compile scripts/radar_cli.py
           if [ "$EVENT" = "schedule" ]; then
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" = "07" ]; then
-              echo "== 收盘定稿扫描 + 回填前瞻表现 =="
-              python scripts/radar_cli.py scan
-              python scripts/radar_cli.py forward --days 15
-            else
-              echo "== 盘前回填前瞻表现 =="
-              python scripts/radar_cli.py forward --days 15
-            fi
+            case "$CRON" in
+              '30 6 * * 1-5')
+                echo "== 北京时间 14:30 盘中初筛（pre）=="
+                python scripts/radar_cli.py scan --stage pre ;;
+              '50 6 * * 1-5')
+                echo "== 北京时间 14:50 尾盘确认（confirm）=="
+                python scripts/radar_cli.py scan --stage confirm ;;
+              '0 7 * * 1-5')
+                echo "== 北京时间 15:00 收盘定稿（final，快照临时）=="
+                python scripts/radar_cli.py scan --stage final ;;
+              '35 7 * * 1-5')
+                echo "== 北京时间 15:35 日线定稿 + 回填前瞻表现 =="
+                python scripts/radar_cli.py scan --stage final
+                python scripts/radar_cli.py forward --days 15 ;;
+              '35 1 * * 1-5')
+                echo "== 北京时间 09:35 盘前回填前瞻表现 =="
+                python scripts/radar_cli.py forward --days 15 ;;
+              *)
+                echo "未知 cron 表达式：$CRON，跳过"
+                exit 1 ;;
+            esac
           else
             case "$MODE" in
-              scan) python scripts/radar_cli.py scan ;;
+              scan) python scripts/radar_cli.py scan --stage "$STAGE" ;;
               forward) python scripts/radar_cli.py forward --days 15 ;;
               backfill) python scripts/radar_cli.py backfill --days "$DAYS" ;;
               backtest) python scripts/radar_cli.py backtest ;;

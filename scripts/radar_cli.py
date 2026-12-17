@@ -29,11 +29,18 @@ def _print(obj) -> None:
 def cmd_scan(args) -> int:
     from app.services import radar
 
-    res = radar.run_scan(args.date, args.stage, persist=True)
+    try:
+        res = radar.run_scan(args.date, args.stage, persist=True, refresh_snapshot=bool(getattr(args, "refresh", False)))
+    except ValueError as exc:
+        if "非交易日" in str(exc):
+            _print({"skipped": str(exc), "stage": args.stage})
+            return 0
+        raise
     fwd = radar.update_forward()
     _print({
         "trade_date": res["trade_date"],
         "stage": res["stage"],
+        "data_source": res.get("data_source"),
         "data_time": res["data_time"],
         "elapsed_ms": res["elapsed_ms"],
         "market": {
@@ -112,9 +119,10 @@ def main() -> int:
     p = argparse.ArgumentParser(description="短线爆发雷达 CLI")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    s = sub.add_parser("scan", help="扫描指定交易日（默认最新）并落库")
+    s = sub.add_parser("scan", help="扫描指定交易日（默认最新；pre/confirm 默认北京时间当日）并落库")
     s.add_argument("--date", default=None)
     s.add_argument("--stage", default="final", choices=["pre", "confirm", "final"])
+    s.add_argument("--refresh", action="store_true", help="盘中阶段强制重新抓取实时快照（默认复用已落库快照）")
     s.set_defaults(fn=cmd_scan)
 
     b = sub.add_parser("backfill", help="回填最近 N 个交易日快照")

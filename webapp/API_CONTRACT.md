@@ -124,16 +124,16 @@
 
 三层筛选 + 六维评分 + 观察价/风险 + 历史回测，旧策略池仍保留在 `/strategy/pool`（接口不变）。
 前端 `/strategy` 为雷达作战面板。数据表：`app_radar_scans` / `app_radar_candidates` /
-`app_radar_market_daily` / `app_radar_backtests` / `app_radar_float_shares`（启动时幂等建表）。
+`app_radar_market_daily` / `app_radar_intraday_quotes` / `app_radar_backtests` / `app_radar_float_shares`（启动时幂等建表）。
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/radar/home?date&stage` | 作战面板：`{trade_date,stage,data_time,empty,market,stats,watch[],dates[],meta}` |
 | GET | `/radar/candidates?date&stage&grade&min_score&model&limit` | 候选榜单（含观察池外候选）`{trade_date,total,items[]}` |
-| GET | `/radar/candidate/{ts_code}?date` | 个股分析卡：`{trade_date,ts_code,candidate,forward,history[]}` |
+| GET | `/radar/candidate/{ts_code}?date&stage` | 个股分析卡：`{trade_date,ts_code,candidate,forward,history[]}`（`stage=pre/confirm` 返回盘中快照 payload，`forward` 仍取同交易日 final 跟踪结果） |
 | GET | `/radar/history?days&stage` | 每日扫描记录 + 观察池事后表现（次日/3 日收益、胜率、最大浮盈/回撤） |
 | GET | `/radar/strategies` | 策略池：32 个旧策略 → 21 有效信号 + 11 不参与（含原因）+ 最近扫描命中数 |
-| POST | `/radar/scan` | 手动扫描 `{date?, stage?}`（stage: `pre`/`confirm`/`final`），并回填次日表现 |
+| POST | `/radar/scan` | 手动扫描 `{date?, stage?, refresh?}`（stage: `pre`/`confirm`/`final`；`refresh` 强制重抓盘中快照），并回填次日表现；非交易日返回 `skipped` |
 | GET | `/radar/backtests?limit` | 回测历史列表 |
 | POST | `/radar/backtests/run` | 运行回测 `{start?, end?, cost?, force?}` → `{id,summary,tests:{A[],B[],C[]}}`（约 1 分钟，结果落库复用） |
 | GET | `/radar/backtests/{id}` | 回测详情 |
@@ -147,9 +147,9 @@
 
 **涨跌停口径** `services/market_rules.py`（`RULE_VERSION=2026.07.06`）：主板 10%、创业板/科创板 20%、北交所 30%；沪深主板 ST 2026-07-06 前 5% / 之后 10%；创业板/科创板新股前 5 日不设涨跌幅、北交所首日不设、主板首日 +44%/−36%；涨跌停价 `round(pre_close×(1±pct), 2)`，容差 0.005。SQL 侧 `radar_sql._LIM_PCT` 同口径。
 
-**回测口径**（`radar_backtest.py`）：T 日收盘选股 → T+1 开盘价入场；T+1 停牌/无行情剔除；T+1 开盘涨停买不进（`entry_status=开盘涨停`）；持有到 T+1/T+2/T+3 收盘，当日跌停则顺延下一交易日开盘卖出（`exit_deferred`）；双边成本默认 0.25%；指标含 `avg_d1/d2/d3, win1/2/3, avg_max_up, avg_max_dd, avg_win, avg_loss, payoff, max_consec_loss, n_entry`。三组测试：A 单策略 21 组、B 策略组合 7 组、C 分数分层 10 组（`score>=80/85/90`、`grade S/A/B/C`、`rank<=5/10/15`），并输出单调性结论 `summary.monotonicity`。
+**回测口径**（`radar_backtest.py`）：T 日收盘选股 → T+1 开盘价入场；T+1 停牌/无行情剔除；T+1 开盘涨停买不进（`entry_status=开盘涨停`）；持有到 T+1/T+2/T+3 收盘，当日跌停则顺延下一交易日开盘卖出（`exit_deferred`）；**若顺延日行情尚未出现（停牌/数据未到），该持有期收益为 NULL，计入 `n_pending`，不计入已完成收益、均值与胜率分母**；双边成本默认 0.25%；指标含 `avg_d1/d2/d3, win1/2/3, avg_max_up, avg_max_dd, avg_win, avg_loss, payoff, max_consec_loss, n_entry, n_d1/n_d2/n_d3, n_pending`。三组测试：A 单策略 21 组、B 策略组合 7 组、C 分数分层 10 组（`score>=80/85/90`、`grade S/A/B/C`、`rank<=5/10/15`），并输出单调性结论 `summary.monotonicity`。
 
-**每日节奏**：`scripts/radar_cli.py scan|backfill|forward|backtest`；`stage` 三时点 `pre`(14:30-14:50) / `confirm`(14:50-15:00) / `final`(15:00 后)，每次扫描记录 `data_time`，按 `(trade_date, stage, ts_code)` 分键保存，不会用收盘数据倒填盘中判断。服务启动预热线程调用 `radar.warm_latest()`（30 分钟节流）。
+**每日节奏**：`scripts/radar_cli.py scan|backfill|forward|backtest`；`stage` 三时点 `pre`(14:30 盘中初筛) / `confirm`(14:50 尾盘确认) / `final`(15:00 收盘定稿，15:35 日线入库后正式定稿)，每次扫描记录 `data_time`，按 `(trade_date, stage, ts_code)` 分键保存。`pre`/`confirm` 通过腾讯实时行情抓取全市场快照存入 `app_radar_intraday_quotes`（仅当日交易时段可抓取、覆盖率 <3000 只拒绝出榜、已有快照默认复用不覆盖），扫描 SQL 当日行只取盘中快照，`market_env(day, stage)` 同步使用快照统计，不会用收盘数据倒填盘中判断。`.github/workflows/radar_daily.yml` 定时：北京时间 14:30 `pre`、14:50 `confirm`、15:00 `final`（快照临时定稿）、15:35 `final` + forward、09:35 forward。服务启动预热线程调用 `radar.warm_latest()`（30 分钟节流）。
 
 ### C2 复盘 / 情绪历史 / 异动（BE-review）
 

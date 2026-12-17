@@ -42,8 +42,12 @@ def candidates(
 
 
 @router.get("/candidate/{ts_code}")
-def candidate(ts_code: str, date: str | None = Query(None)):
-    data = svc.radar_candidate(ts_code, date)
+def candidate(
+    ts_code: str,
+    date: str | None = Query(None),
+    stage: str = Query("final", description="pre / confirm / final"),
+):
+    data = svc.radar_candidate(ts_code, date, stage)
     if not data:
         raise HTTPException(status_code=404, detail="该股不在雷达候选池中")
     return data
@@ -67,7 +71,7 @@ def scan(payload: dict | None = None):
     if stage not in ("pre", "confirm", "final"):
         raise HTTPException(status_code=400, detail="stage 仅支持 pre / confirm / final")
     try:
-        res = svc.run_scan(date, stage, persist=True)
+        res = svc.run_scan(date, stage, persist=True, refresh_snapshot=bool(payload.get("refresh", False)))
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from None
     # 扫描后顺带回填最近候选的次日表现
@@ -75,6 +79,7 @@ def scan(payload: dict | None = None):
     return {
         "trade_date": res["trade_date"],
         "stage": res["stage"],
+        "data_source": res.get("data_source"),
         "data_time": res["data_time"],
         "elapsed_ms": res["elapsed_ms"],
         "market": res["market"],

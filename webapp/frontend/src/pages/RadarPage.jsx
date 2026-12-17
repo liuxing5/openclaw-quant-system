@@ -393,7 +393,13 @@ function ForwardCard({ forward }) {
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <Badge tone={status === 'ok' ? 'emerald' : status ? 'amber' : 'slate'}>{statusText}</Badge>
         {forward.entry_date ? <span className="text-[11px] text-slate-400">入场日 {forward.entry_date}</span> : null}
-        {forward.exit_deferred ? <Badge tone="amber">T+3 跌停顺延至 T+4 开盘卖出</Badge> : null}
+        {forward.exit_deferred ? (
+          <Badge tone="amber">
+            {forward.d3_ret === null || forward.d3_ret === undefined
+              ? 'T+3 跌停卖不出，待 T+4 开盘确认退出（未计入已完成收益）'
+              : 'T+3 跌停顺延至 T+4 开盘卖出'}
+          </Badge>
+        ) : null}
       </div>
       <div className="mt-2 grid grid-cols-5 gap-1.5">
         {rows.map((r) => (
@@ -1081,8 +1087,8 @@ export default function RadarPage() {
   }, [data])
 
   const detail = useApi(
-    () => (selected ? api.get(`/radar/candidate/${selected}`, { date: data?.trade_date || undefined }) : Promise.resolve(null)),
-    [selected, data?.trade_date],
+    () => (selected ? api.get(`/radar/candidate/${selected}`, { date: data?.trade_date || undefined, stage }) : Promise.resolve(null)),
+    [selected, data?.trade_date, stage],
     { enabled: Boolean(selected) && tab === 'list' },
   )
 
@@ -1096,7 +1102,7 @@ export default function RadarPage() {
   const rescan = async () => {
     setScanning(true)
     try {
-      await api.post('/radar/scan', { date: data?.trade_date || undefined, stage })
+      await api.post('/radar/scan', { date: data?.trade_date || undefined, stage, refresh: stage !== 'final' })
       toast('扫描完成，已更新当日快照', 'success')
       home.reload()
       if (selected) detail.reload()
@@ -1132,8 +1138,12 @@ export default function RadarPage() {
         error={home.error}
         onRetry={home.reload}
         empty={!home.loading && data?.empty}
-        emptyText="暂无行情数据"
-        emptyHint="确认 daily_quotes 已更新后再试"
+        emptyText={stage === 'final' ? '暂无行情数据' : `暂无${STAGE_OPTIONS.find((x) => x.value === stage)?.label || '盘中'}快照`}
+        emptyHint={
+          stage === 'final'
+            ? '确认 daily_quotes 已更新后再试'
+            : '盘中阶段由自动任务在交易日 14:30（初筛）/ 14:50（确认）生成，仅当日盘中可补扫'
+        }
         loadingLabel="正在计算市场情绪与当日榜单（首次约 20 秒）…"
       >
         {data ? (
