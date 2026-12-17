@@ -41,164 +41,12 @@ const RISK_TONE = { 高: 'rose', 中: 'amber', 低: 'emerald' }
 const MODEL_TONE = { A: 'blue', B: 'emerald', C: 'amber' }
 const LEVEL_TONE = { high: 'rose', medium: 'amber', low: 'slate' }
 
-const TABS = [
-  { value: 'list', label: '今日榜单' },
-  { value: 'history', label: '历史跟踪' },
-  { value: 'backtest', label: '历史回测' },
-  { value: 'pool', label: '策略池' },
-  { value: 'guide', label: '评分说明' },
-]
-
 const scoreTone = (v) => {
   const n = Number(v)
   if (n >= 85) return 'text-rose-600 dark:text-rose-400'
   if (n >= 75) return 'text-amber-600 dark:text-amber-400'
   if (n >= 65) return 'text-brand-600 dark:text-brand-400'
   return 'text-slate-500 dark:text-slate-400'
-}
-
-/* ------------------------------------------------------------------ 市场环境 */
-
-function MarketCard({ market }) {
-  if (!market) return null
-  const m = market.metrics || {}
-  const sub = market.sub_scores || {}
-  const state = market.state || '未知'
-  const tone = STATE_TONE[state] || 'slate'
-  const score = Number(market.score || 0)
-  const subRows = [
-    { label: '赚钱效应', value: sub.breadth, max: 28 },
-    { label: '指数趋势', value: sub.trend, max: 28 },
-    { label: '涨停效应', value: sub.limit_up, max: 25 },
-    { label: '量能配合', value: sub.amount, max: 19 },
-    { label: '跌停惩罚', value: sub.penalty, max: 0 },
-  ]
-  return (
-    <Card>
-      <SectionHeader
-        title="第一层 · 市场情绪过滤"
-        subtitle="先看大盘环境，再决定今天要不要做、能做多重的仓位"
-        badge={<Badge tone={tone}>{state} · {fmtNum(score, 0)} 分</Badge>}
-      />
-      <div className="mt-4 grid gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <div className="flex items-center gap-3">
-            <div
-              className={`flex size-16 shrink-0 flex-col items-center justify-center rounded-2xl border text-center ${
-                tone === 'rose'
-                  ? 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300'
-                  : tone === 'amber'
-                    ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300'
-                    : tone === 'emerald'
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
-                      : 'border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-300'
-              }`}
-            >
-              <span className="text-base font-bold leading-none">{state}</span>
-              <span className="mt-1 text-[11px] tabular-nums">{fmtNum(score, 0)} 分</span>
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Badge tone={RISK_TONE[market.risk_level] || 'slate'}>风险 {market.risk_level || '—'}</Badge>
-                <span className="text-[11px] text-slate-400">{market.trade_date}</span>
-              </div>
-              <p className="mt-1.5 text-xs leading-5 text-slate-600 dark:text-slate-300">{market.position_advice}</p>
-            </div>
-          </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-            <div
-              className={`h-full rounded-full ${
-                tone === 'rose' ? 'bg-rose-500' : tone === 'amber' ? 'bg-amber-500' : tone === 'emerald' ? 'bg-emerald-500' : 'bg-brand-500'
-              }`}
-              style={{ width: `${Math.max(2, Math.min(100, score))}%` }}
-            />
-          </div>
-          <div className="mt-3 space-y-1.5">
-            {subRows.map((r) => (
-              <div key={r.label} className="flex items-center gap-2 text-[11px]">
-                <span className="w-16 shrink-0 text-slate-500 dark:text-slate-400">{r.label}</span>
-                {r.max > 0 ? (
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                    <div
-                      className={`h-full rounded-full ${Number(r.value) < 0 ? 'bg-emerald-500' : 'bg-brand-500'}`}
-                      style={{ width: `${Math.max(0, Math.min(100, (Number(r.value || 0) / r.max) * 100))}%` }}
-                    />
-                  </div>
-                ) : (
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                    <div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, Math.abs(Number(r.value || 0)) * 10)}%` }} />
-                  </div>
-                )}
-                <span className="w-10 shrink-0 text-right tabular-nums text-slate-600 dark:text-slate-300">
-                  {fmtNum(r.value, 1)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="lg:col-span-4">
-          <div className="grid grid-cols-2 gap-2">
-            <StatTile
-              label="等权指数 / 10日线"
-              value={fmtNum(m.eq_index, 1)}
-              sub={`MA10 ${fmtNum(m.eq_ma10, 1)} · ${m.eq_vs_ma10 === null || m.eq_vs_ma10 === undefined ? '—' : fmtPct(m.eq_vs_ma10 * 100, 2)}`}
-              tone={m.eq_vs_ma10 >= 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}
-            />
-            <StatTile
-              label="上涨家数占比"
-              value={ratioPct(m.breadth, 1)}
-              sub={`${m.up_count ?? '—'} 涨 / ${m.down_count ?? '—'} 跌`}
-              tone={Number(m.breadth) >= 0.5 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}
-            />
-            <StatTile
-              label="涨停 / 跌停"
-              value={`${m.lu_count ?? '—'} / ${m.ld_count ?? '—'}`}
-              sub={`涨停 5日均值 ${fmtNum(m.lu_ma5, 0)} 家`}
-            />
-            <StatTile
-              label="两市成交额"
-              value={fmtAmount(m.total_amount)}
-              sub={`5日均值 ${fmtAmount(m.amt_ma5)}${m.amount_ratio ? ` · ${ratioPct(m.amount_ratio, 0)}` : ''}`}
-            />
-            <StatTile
-              label="指数 5 日 / 10 日"
-              value={`${fmtPct((m.m_ret5 || 0) * 100, 2)} / ${fmtPct((m.m_ret10 || 0) * 100, 2)}`}
-              sub="等权指数区间涨跌"
-              tone={Number(m.m_ret5) >= 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}
-            />
-            <StatTile
-              label="平均涨跌幅"
-              value={fmtPct(m.m_ret, 2)}
-              sub={`样本 ${fmtNum(m.total_stocks, 0)} 只`}
-              tone={pctTone(m.m_ret)}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2 lg:col-span-4">
-          <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/40">
-            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">读数</p>
-            <ul className="mt-1.5 space-y-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
-              {(market.drivers || []).map((t, i) => (
-                <li key={i}>· {t}</li>
-              ))}
-            </ul>
-          </div>
-          {(market.warnings || []).length > 0 ? (
-            <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3 dark:border-amber-500/30 dark:bg-amber-500/10">
-              <p className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">风险提示</p>
-              <ul className="mt-1.5 space-y-1 text-xs leading-5 text-amber-800 dark:text-amber-200">
-                {market.warnings.map((t, i) => (
-                  <li key={i}>· {t}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-      </div>
-    </Card>
-  )
 }
 
 /* ------------------------------------------------------------------ 榜单行 */
@@ -1060,15 +908,198 @@ function GuideTab({ meta }) {
   )
 }
 
+/* ------------------------------------------------------------------ V2.0 五层布局 */
+
+const INTRADAY_STAGES = [
+  { value: 'pre', time: '14:30', label: '初筛' },
+  { value: 'confirm', time: '14:50', label: '确认' },
+  { value: 'final', time: '15:00', label: '定稿' },
+]
+
+// 第四层：回测关注的 1~3 日持有期指标与稳健性检查
+const BACKTEST_METRICS = ['T+1', 'T+2', 'T+3', '结算覆盖率', '收益分布', '回测单调性']
+
+// 第五层：研究工具入口
+const RESEARCH_TOOLS = [
+  { key: 'history', label: '历史跟踪', desc: '观察池逐日真实表现' },
+  { key: 'pool', label: '策略池', desc: '32 个旧策略重组结果' },
+  { key: 'guide', label: '评分说明', desc: '六维权重与评级口径' },
+  { key: 'backtest', label: '完整回测', desc: '单策略 / 组合 / 分层验证' },
+]
+
+function LayerCard({ step, title, note, badge, children, className = '' }) {
+  return (
+    <section className={`rounded-xl border border-slate-200 p-4 dark:border-slate-700/70 ${className}`}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <span className="text-slate-400">{step}</span> {title}
+          </h2>
+          {note ? <p className="mt-1 text-[11px] text-slate-400">{note}</p> : null}
+        </div>
+        {badge}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+// 第一层：市场环境（截图为浅底块，四个并列指标，状态大字号 + 风险徽章）
+function FirstLayerCard({ market }) {
+  const [expanded, setExpanded] = useState(false)
+  if (!market) return null
+  const m = market.metrics || {}
+  const state = market.state || '—'
+  const risk = market.risk_level === '高' ? '偏高' : (market.risk_level || '—')
+  const cards = [
+    {
+      label: '上涨家数',
+      value: `${m.up_count ?? '—'}`,
+      sub: `占比 ${ratioPct(m.breadth, 1)} · 下跌 ${m.down_count ?? '—'}`,
+      color: Number(m.breadth) >= 0.5 ? 'text-rose-600 dark:text-rose-400' : '',
+    },
+    {
+      label: '涨停 / 跌停',
+      value: `${m.lu_count ?? '—'} / ${m.ld_count ?? '—'}`,
+      sub: `涨停 5 日均 ${fmtNum(m.lu_ma5, 0)} 家`,
+    },
+    {
+      label: '两市成交额',
+      value: fmtAmount(m.total_amount),
+      sub: `5 日均 ${fmtAmount(m.amt_ma5)}${m.amount_ratio ? ` · ${ratioPct(m.amount_ratio, 0)}` : ''}`,
+    },
+    {
+      label: '平均涨跌幅',
+      value: fmtPct(m.m_ret, 2),
+      sub: `样本 ${fmtNum(m.total_stocks, 0)} 只`,
+      color: pctTone(m.m_ret),
+    },
+  ]
+  const subRows = [
+    { label: '等权指数', value: m.eq_index, max: 0 },
+    { label: '上涨占比', value: m.breadth, max: 1 },
+    { label: '涨停家数', value: m.lu_count, max: 100 },
+  ]
+  return (
+    <LayerCard
+      step="第一层"
+      title="市场环境"
+      note="大盘趋势 · 涨跌家数 · 涨停情况 · 成交额 → 决定今日是否允许做多"
+      badge={
+        <div className="flex items-center gap-1.5">
+          <Badge tone={RISK_TONE[market.risk_level] || 'slate'}>风险{risk}</Badge>
+          {market.trade_date ? <span className="text-[11px] text-slate-400">{market.trade_date}</span> : null}
+        </div>
+      }
+      className="bg-slate-50/70 dark:bg-slate-800/40"
+    >
+      <div className="mt-3 flex flex-wrap items-baseline gap-2">
+        <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">{state}</span>
+        <span className="text-lg font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+          · {fmtNum(market.score ?? 0, 0)} 分
+        </span>
+      </div>
+      {market.position_advice ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{market.position_advice}</p> : null}
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        {cards.map((c) => (
+          <div key={c.label}>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">{c.label}</p>
+            <p className={`mt-1 text-lg font-semibold tabular-nums ${c.color || 'text-slate-900 dark:text-slate-100'}`}>{c.value}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400">{c.sub}</p>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => setExpanded((v) => !v)}
+        className="mt-3 text-[11px] font-medium text-brand-600 hover:underline dark:text-brand-400"
+      >
+        {expanded ? '收起市场因子详情 ↑' : '展开市场因子详情 ↓'}
+      </button>
+      {expanded ? (
+        <div className="mt-3 grid gap-4 border-t border-slate-200 pt-3 dark:border-slate-700 lg:grid-cols-3">
+          <div className="space-y-1.5">
+            {subRows.map((r) => (
+              <div key={r.label} className="flex items-center gap-2 text-[11px]">
+                <span className="w-16 shrink-0 text-slate-500">{r.label}</span>
+                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                  <div
+                    className="h-full rounded-full bg-brand-500"
+                    style={{ width: `${Math.max(0, Math.min(100, (Number(r.value || 0) / r.max) * 100))}%` }}
+                  />
+                </div>
+                <span className="w-10 text-right tabular-nums text-slate-600 dark:text-slate-300">{fmtNum(r.value, 1)}</span>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">读数</p>
+            <ul className="mt-1 space-y-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">
+              {(market.drivers || []).map((t, i) => <li key={i}>· {t}</li>)}
+            </ul>
+          </div>
+          <div>
+            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">风险提示</p>
+            <ul className="mt-1 space-y-0.5 text-xs leading-5 text-amber-700 dark:text-amber-300">
+              {(market.warnings || []).length
+                ? market.warnings.map((t, i) => <li key={i}>· {t}</li>)
+                : <li className="text-slate-400">· 无显著风险信号</li>}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+    </LayerCard>
+  )
+}
+
+// 第二层：盘中演变（三个时点阶段，点击切换 stage；stats 为当前阶段数量）
+function IntradayLayerCard({ stage, onStageChange, stats, dataTime, dataSource }) {
+  return (
+    <LayerCard
+      step="第二层"
+      title="盘中演变"
+      note="阶段候选数量、排名变化、入选和淘汰原因；三次快照分别留痕，不用收盘数据倒填盘中判断"
+      badge={dataTime ? <span className="text-[11px] text-slate-400">快照 {fmtDateTime(dataTime)}</span> : null}
+    >
+      <div className="mt-3 flex flex-wrap gap-2">
+        {INTRADAY_STAGES.map((s) => {
+          const active = stage === s.value
+          return (
+            <button
+              key={s.value}
+              type="button"
+              onClick={() => onStageChange(s.value)}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                active
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300'
+                  : 'border-slate-200 bg-slate-50 text-slate-500 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300'
+              }`}
+            >
+              {s.time} {s.label}
+            </button>
+          )
+        })}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+        <span>扫描 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(stats.scanned_cnt, 0)}</b></span>
+        <span>预筛通过 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(stats.prefiltered_cnt, 0)}</b></span>
+        <span>评分通过 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(stats.qualified_cnt, 0)}</b></span>
+        <span>重点观察 <b className="tabular-nums text-rose-600 dark:text-rose-400">{fmtNum(stats.watch_cnt, 0)}</b></span>
+        {dataSource ? <span>数据源 {dataSource === 'daily' ? '日线定稿' : '盘中快照'}</span> : null}
+      </div>
+    </LayerCard>
+  )
+}
+
 /* ------------------------------------------------------------------ 页面 */
 
 export default function RadarPage() {
-  const [tab, setTab] = useState('list')
   const [date, setDate] = useState('')
   const [stage, setStage] = useState('final')
   const [selected, setSelected] = useState(null)
   const [scanning, setScanning] = useState(false)
   const [histDays, setHistDays] = useState(30)
+  const [activeModule, setActiveModule] = useState('') // 第五层研究工具当前展开项
 
   const home = useApi(() => api.get('/radar/home', { date: date || undefined, stage }), [date, stage])
   const data = home.data
@@ -1089,8 +1120,16 @@ export default function RadarPage() {
   const detail = useApi(
     () => (selected ? api.get(`/radar/candidate/${selected}`, { date: data?.trade_date || undefined, stage }) : Promise.resolve(null)),
     [selected, data?.trade_date, stage],
-    { enabled: Boolean(selected) && tab === 'list' },
+    { enabled: Boolean(selected) },
   )
+
+  const openModule = (key) => {
+    setActiveModule((cur) => (cur === key ? '' : key))
+    // 展开后滚动到研究工具区，避免用户还要手动下翻
+    window.setTimeout(() => {
+      document.getElementById('radar-research')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
+  }
 
   const dateOptions = useMemo(() => {
     const ds = data?.dates || []
@@ -1114,17 +1153,16 @@ export default function RadarPage() {
   }
 
   const stats = data?.stats || {}
-  const grades = stats.grade_counts || {}
-  const models = stats.model_counts || {}
   const meta = data?.meta || {}
   const watch = data?.watch || []
 
   return (
     <PageShell
-      title="短线强势股雷达 · 1~3 日作战面板"
-      subtitle="全市场扫描 → 市场情绪过滤 → 短线机会发现 → 100 分综合评分 → 观察价与风险。每天收盘后输出 5~15 只观察股，持续记录验证；不自动交易，不构成投资建议。"
+      title="短线强势股雷达"
+      subtitle="1~3日观察 · 市场环境 · 盘中演变 · 历史验证"
       actions={
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <Badge tone="emerald">V2.0布局规划</Badge>
           <Select value={stage} onChange={(v) => { setStage(v); setDate('') }} options={STAGE_OPTIONS} />
           <Select value={date} onChange={setDate} options={dateOptions} />
           <Button variant="secondary" size="sm" loading={scanning} onClick={rescan}>
@@ -1147,56 +1185,42 @@ export default function RadarPage() {
         loadingLabel="正在计算市场情绪与当日榜单（首次约 20 秒）…"
       >
         {data ? (
-          <>
-            <MarketCard market={data.market} />
+          <div className="space-y-4">
+            {/* 第一层：市场环境 */}
+            <FirstLayerCard market={data.market} />
 
-            <div className="grid grid-cols-2 gap-2 lg:grid-cols-6">
-              <StatTile label="全市场扫描" value={fmtNum(stats.scanned_cnt, 0)} sub="通过硬过滤的股票数" />
-              <StatTile label="形态预筛通过" value={fmtNum(stats.prefiltered_cnt, 0)} sub="至少命中 1 个有效信号" />
-              <StatTile label="评分通过（≥55）" value={fmtNum(stats.qualified_cnt, 0)} sub="进入 C 级及以上" tone="text-brand-600 dark:text-brand-400" />
-              <StatTile label="今日重点观察" value={fmtNum(stats.watch_cnt, 0)} sub="5~15 只，宁缺毋滥" tone="text-rose-600 dark:text-rose-400" />
-              <StatTile
-                label="评级分布"
-                value={`S${grades.S || 0} · A${grades.A || 0} · B${grades.B || 0}`}
-                sub={`C ${grades.C || 0} · D ${grades.D || 0}`}
-              />
-              <StatTile
-                label="模型分布"
-                value={`A${models.A || 0} · B${models.B || 0} · C${models.C || 0}`}
-                sub={`数据时间 ${data.data_time ? fmtDateTime(data.data_time) : '—'}`}
-              />
-            </div>
+            {/* 第二层：盘中演变 */}
+            <IntradayLayerCard
+              stage={stage}
+              onStageChange={(v) => { setStage(v); setDate('') }}
+              stats={stats}
+              dataTime={data.data_time}
+              dataSource={data.data_source}
+            />
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Tabs tabs={TABS} value={tab} onChange={setTab} />
-              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
-                {data.data_time ? <span>快照时间 {fmtDateTime(data.data_time)}</span> : null}
-                {stats.elapsed_ms ? <span>扫描耗时 {(Number(stats.elapsed_ms) / 1000).toFixed(1)}s</span> : null}
-                <span>交易日 {data.trade_date}</span>
-              </div>
-            </div>
-
-            {tab === 'list' ? (
-              <div className="grid gap-4 xl:grid-cols-12">
+            {/* 第三层：最终观察池（左排名表 / 右分析卡） */}
+            <LayerCard
+              step="第三层"
+              title="最终观察池"
+              note="左侧：排名表（股票 / 价格 / 评分 / 模型 / 风险 / 验证状态）　右侧：个股分析卡（六维评分 / 入选原因 / 风险和观察条件）"
+              badge={<Badge tone="rose">观察 {watch.length} 只</Badge>}
+            >
+              <div className="mt-4 grid gap-4 xl:grid-cols-12">
                 <div className="xl:col-span-7">
-                  <Card>
-                    <SectionHeader
-                      title="今日观察池（按综合评分排序）"
-                      subtitle="点击标的查看六维拆解、命中策略依据、观察区间与失效位"
-                      badge={<Badge tone="rose">观察 {watch.length} 只</Badge>}
-                    />
-                    <div className="mt-3">
-                      <WatchTable items={watch} selected={selected} onSelect={setSelected} />
-                    </div>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-400 dark:border-slate-800">
-                      <span>观察区间 / 失效位为结构参考，不保证成交；接近涨停或一字板请勿追高。</span>
-                      <Link to="/strategy/pool" className="text-brand-600 hover:text-brand-700 dark:text-brand-400">
-                        策略池（旧）→
-                      </Link>
-                    </div>
-                  </Card>
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">排名表</span>
+                    <span className="text-[10px] text-slate-400">按综合评分排序 · 点击任意行查看分析卡</span>
+                  </div>
+                  <WatchTable items={watch} selected={selected} onSelect={setSelected} />
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-400 dark:border-slate-800">
+                    <span>观察区间 / 失效位为结构参考，不保证成交；接近涨停或一字板请勿追高。</span>
+                    <Link to="/strategy/pool" className="text-brand-600 hover:text-brand-700 dark:text-brand-400">
+                      策略池（旧）→
+                    </Link>
+                  </div>
                 </div>
                 <div className="xl:col-span-5">
+                  <div className="mb-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">分析卡</div>
                   <CandidateDetail
                     data={detail.data}
                     loading={detail.loading}
@@ -1205,13 +1229,68 @@ export default function RadarPage() {
                   />
                 </div>
               </div>
-            ) : null}
+            </LayerCard>
 
-            {tab === 'history' ? <HistoryTab days={histDays} onDaysChange={setHistDays} /> : null}
-            {tab === 'backtest' ? <BacktestTab /> : null}
-            {tab === 'pool' ? <PoolTab /> : null}
-            {tab === 'guide' ? <GuideTab meta={meta} /> : null}
-          </>
+            {/* 第四层：历史跟踪与回测 */}
+            <LayerCard
+              step="第四层"
+              title="历史跟踪与回测"
+              note="1~3 日持有期真实表现、结算覆盖率、收益分布与评分单调性验证"
+              badge={stats.elapsed_ms ? <span className="text-[11px] text-slate-400">扫描耗时 {(Number(stats.elapsed_ms) / 1000).toFixed(1)}s</span> : null}
+            >
+              <div className="mt-3 flex flex-wrap gap-2">
+                {BACKTEST_METRICS.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => openModule('backtest')}
+                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600 transition-colors hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </LayerCard>
+
+            {/* 第五层：研究工具 */}
+            <div id="radar-research">
+              <LayerCard
+                step="第五层"
+                title="研究工具"
+                note="历史跟踪 / 策略池 / 评分说明 / 完整回测，点击展开"
+              >
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {RESEARCH_TOOLS.map((tool) => {
+                    const active = activeModule === tool.key
+                    return (
+                      <button
+                        key={tool.key}
+                        type="button"
+                        title={tool.desc}
+                        onClick={() => openModule(tool.key)}
+                        className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                          active
+                            ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/10 dark:text-brand-300'
+                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300'
+                        }`}
+                      >
+                        {tool.label}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {activeModule ? (
+                  <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+                    {activeModule === 'history' ? <HistoryTab days={histDays} onDaysChange={setHistDays} /> : null}
+                    {activeModule === 'backtest' ? <BacktestTab /> : null}
+                    {activeModule === 'pool' ? <PoolTab /> : null}
+                    {activeModule === 'guide' ? <GuideTab meta={meta} /> : null}
+                  </div>
+                ) : null}
+              </LayerCard>
+            </div>
+          </div>
         ) : null}
       </AsyncBlock>
     </PageShell>
