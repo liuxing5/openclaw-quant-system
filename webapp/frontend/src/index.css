@@ -2,6 +2,26 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---- 品牌色 ----
+ * Tailwind v4 只有在 @theme 中声明的颜色才会生成对应的工具类。
+ * 之前仅在 :root 定义了 --brand 变量，导致 bg-brand-500 / text-brand-500
+ * 等类全部无效（元素没有背景色/文字色），全站 200+ 处受影响。
+ * 基准色 hsl(221 83% 53%)，与设计稿主色一致。
+ */
+@theme {
+  --color-brand-50: oklch(0.9697 0.0124 265.95);
+  --color-brand-100: oklch(0.9292 0.0293 265.84);
+  --color-brand-200: oklch(0.8684 0.0556 265.6);
+  --color-brand-300: oklch(0.7776 0.0971 265.04);
+  --color-brand-400: oklch(0.679 0.1453 264.12);
+  --color-brand-500: oklch(0.6043 0.1838 263.27);
+  --color-brand-600: oklch(0.5449 0.2154 262.74);
+  --color-brand-700: oklch(0.484 0.2091 262.71);
+  --color-brand-800: oklch(0.4216 0.1787 262.7);
+  --color-brand-900: oklch(0.3651 0.1509 262.71);
+  --color-brand-950: oklch(0.2979 0.1173 262.74);
+}
+
 :root {
   --brand: 221 83% 53%;
   --up: 350 89% 60%;

@@ -291,8 +291,6 @@ function CandidateDetail({ data, loading, error, onRetry }) {
     )
   }
   const c = data.candidate
-  const fwd = data.forward || {}
-  const history = data.history || []
   return (
     <div className="space-y-4">
       <Card>
@@ -338,93 +336,110 @@ function CandidateDetail({ data, loading, error, onRetry }) {
           </p>
         ) : null}
       </Card>
+    </div>
+  )
+}
 
-      <Card>
-        <SectionHeader title="入选原因 · 命中策略与依据" subtitle={`共命中 ${c.hit_count} 个有效信号（策略池 21 个有效 + 11 个不参与）`} />
-        <div className="mt-3 space-y-2">
-          {(c.strategies || []).length ? (
-            c.strategies.map((s) => (
-              <div key={s.code} className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/40">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">{s.name}</span>
-                  <span className="text-[10px] text-slate-400">{s.code}</span>
+/* 选中标的的三块详情：入选原因 / 观察条件 / 1~3 日表现验证（位于最终观察池下方） */
+function CandidateDetails({ data }) {
+  if (!data || !data.candidate) return null
+  const c = data.candidate
+  const fwd = data.forward || {}
+  const history = data.history || []
+  return (
+    <div className="grid gap-4 xl:grid-cols-12">
+      <div className="xl:col-span-6">
+        <Card>
+          <SectionHeader title="入选原因 · 命中策略与依据" subtitle={`共命中 ${c.hit_count} 个有效信号（策略池 21 个有效 + 11 个不参与）`} />
+          <div className="mt-3 space-y-2">
+            {(c.strategies || []).length ? (
+              c.strategies.map((s) => (
+                <div key={s.code} className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/40">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">{s.name}</span>
+                    <span className="text-[10px] text-slate-400">{s.code}</span>
+                  </div>
+                  <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">{s.evidence}</p>
                 </div>
-                <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-300">{s.evidence}</p>
-              </div>
-            ))
-          ) : (
-            <p className="text-xs text-slate-400">未命中策略池信号，仅按综合评分入选</p>
-          )}
-        </div>
-      </Card>
-
-      <Card>
-        <SectionHeader title="观察条件 · 观察价与风险" subtitle="三种价格模型自动匹配：A 突破型 / B 趋势回踩型 / C 放量启动型" />
-        <div className="mt-3">
-          <PlanCard plan={c.plan} />
-        </div>
-        <div className="mt-4">
-          <p className="mb-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">风险提示</p>
-          {(c.risk_notes || []).length ? (
-            <div className="space-y-1.5">
-              {c.risk_notes.map((n, i) => (
-                <div key={i} className="flex items-start gap-2 text-xs leading-5">
-                  <Badge tone={LEVEL_TONE[n.level] || 'slate'}>{n.level === 'high' ? '高' : n.level === 'medium' ? '中' : '低'}</Badge>
-                  <span className="text-slate-600 dark:text-slate-300">{n.text}</span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-emerald-600 dark:text-emerald-400">暂无额外风险提示</p>
-          )}
-        </div>
-      </Card>
-
-      <Card>
-        <SectionHeader title="1~3 日表现验证" subtitle="入选后的真实可成交表现，用于持续检验评分是否有效" />
-        <div className="mt-3">
-          <ForwardCard forward={fwd} />
-        </div>
-        {history.length > 1 ? (
-          <div className="mt-4">
-            <p className="mb-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">历史入选记录</p>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[460px] text-xs">
-                <thead>
-                  <tr className="border-b border-slate-200 text-left text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                    <th className="py-1.5 pr-2 font-medium">日期</th>
-                    <th className="py-1.5 pr-2 font-medium">评分</th>
-                    <th className="py-1.5 pr-2 text-right font-medium">T+1</th>
-                    <th className="py-1.5 pr-2 text-right font-medium">T+2</th>
-                    <th className="py-1.5 pr-2 text-right font-medium">T+3</th>
-                    <th className="py-1.5 text-right font-medium">3日最大回撤</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {history.map((h) => (
-                    <tr key={h.trade_date} className="border-b border-slate-100 dark:border-slate-800/80">
-                      <td className="py-1.5 pr-2 tabular-nums text-slate-600 dark:text-slate-300">{h.trade_date}</td>
-                      <td className="py-1.5 pr-2"><Badge tone={GRADE_TONE[h.grade] || 'slate'}>{h.grade} · {fmtNum(h.score, 1)}</Badge></td>
-                      <td className={`py-1.5 pr-2 text-right tabular-nums ${h.d1_ret === null || h.d1_ret === undefined ? 'text-slate-400' : pctTone(h.d1_ret * 100)}`}>
-                        {h.d1_ret === null || h.d1_ret === undefined ? '—' : fmtPct(h.d1_ret * 100, 2)}
-                      </td>
-                      <td className={`py-1.5 pr-2 text-right tabular-nums ${h.d2_ret === null || h.d2_ret === undefined ? 'text-slate-400' : pctTone(h.d2_ret * 100)}`}>
-                        {h.d2_ret === null || h.d2_ret === undefined ? '—' : fmtPct(h.d2_ret * 100, 2)}
-                      </td>
-                      <td className={`py-1.5 pr-2 text-right tabular-nums ${h.d3_ret === null || h.d3_ret === undefined ? 'text-slate-400' : pctTone(h.d3_ret * 100)}`}>
-                        {h.d3_ret === null || h.d3_ret === undefined ? '—' : fmtPct(h.d3_ret * 100, 2)}
-                      </td>
-                      <td className={`py-1.5 text-right tabular-nums ${h.max_dd_3d === null || h.max_dd_3d === undefined ? 'text-slate-400' : pctTone(h.max_dd_3d * 100)}`}>
-                        {h.max_dd_3d === null || h.max_dd_3d === undefined ? '—' : fmtPct(h.max_dd_3d * 100, 2)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+              ))
+            ) : (
+              <p className="text-xs text-slate-400">未命中策略池信号，仅按综合评分入选</p>
+            )}
           </div>
-        ) : null}
-      </Card>
+        </Card>
+      </div>
+
+      <div className="xl:col-span-6">
+        <Card>
+          <SectionHeader title="观察条件 · 观察价与风险" subtitle="三种价格模型自动匹配：A 突破型 / B 趋势回踩型 / C 放量启动型" />
+          <div className="mt-3">
+            <PlanCard plan={c.plan} />
+          </div>
+          <div className="mt-4">
+            <p className="mb-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">风险提示</p>
+            {(c.risk_notes || []).length ? (
+              <div className="space-y-1.5">
+                {c.risk_notes.map((n, i) => (
+                  <div key={i} className="flex items-start gap-2 text-xs leading-5">
+                    <Badge tone={LEVEL_TONE[n.level] || 'slate'}>{n.level === 'high' ? '高' : n.level === 'medium' ? '中' : '低'}</Badge>
+                    <span className="text-slate-600 dark:text-slate-300">{n.text}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-emerald-600 dark:text-emerald-400">暂无额外风险提示</p>
+            )}
+          </div>
+        </Card>
+      </div>
+
+      <div className="xl:col-span-12">
+        <Card>
+          <SectionHeader title="1~3 日表现验证" subtitle="入选后的真实可成交表现，用于持续检验评分是否有效" />
+          <div className="mt-3">
+            <ForwardCard forward={fwd} />
+          </div>
+          {history.length > 1 ? (
+            <div className="mt-4">
+              <p className="mb-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">历史入选记录</p>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[460px] text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-left text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                      <th className="py-1.5 pr-2 font-medium">日期</th>
+                      <th className="py-1.5 pr-2 font-medium">评分</th>
+                      <th className="py-1.5 pr-2 text-right font-medium">T+1</th>
+                      <th className="py-1.5 pr-2 text-right font-medium">T+2</th>
+                      <th className="py-1.5 pr-2 text-right font-medium">T+3</th>
+                      <th className="py-1.5 text-right font-medium">3日最大回撤</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.map((h) => (
+                      <tr key={h.trade_date} className="border-b border-slate-100 dark:border-slate-800/80">
+                        <td className="py-1.5 pr-2 tabular-nums text-slate-600 dark:text-slate-300">{h.trade_date}</td>
+                        <td className="py-1.5 pr-2"><Badge tone={GRADE_TONE[h.grade] || 'slate'}>{h.grade} · {fmtNum(h.score, 1)}</Badge></td>
+                        <td className={`py-1.5 pr-2 text-right tabular-nums ${h.d1_ret === null || h.d1_ret === undefined ? 'text-slate-400' : pctTone(h.d1_ret * 100)}`}>
+                          {h.d1_ret === null || h.d1_ret === undefined ? '—' : fmtPct(h.d1_ret * 100, 2)}
+                        </td>
+                        <td className={`py-1.5 pr-2 text-right tabular-nums ${h.d2_ret === null || h.d2_ret === undefined ? 'text-slate-400' : pctTone(h.d2_ret * 100)}`}>
+                          {h.d2_ret === null || h.d2_ret === undefined ? '—' : fmtPct(h.d2_ret * 100, 2)}
+                        </td>
+                        <td className={`py-1.5 pr-2 text-right tabular-nums ${h.d3_ret === null || h.d3_ret === undefined ? 'text-slate-400' : pctTone(h.d3_ret * 100)}`}>
+                          {h.d3_ret === null || h.d3_ret === undefined ? '—' : fmtPct(h.d3_ret * 100, 2)}
+                        </td>
+                        <td className={`py-1.5 text-right tabular-nums ${h.max_dd_3d === null || h.max_dd_3d === undefined ? 'text-slate-400' : pctTone(h.max_dd_3d * 100)}`}>
+                          {h.max_dd_3d === null || h.max_dd_3d === undefined ? '—' : fmtPct(h.max_dd_3d * 100, 2)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ) : null}
+        </Card>
+      </div>
     </div>
   )
 }
@@ -1202,7 +1217,7 @@ export default function RadarPage() {
             <LayerCard
               step="第三层"
               title="最终观察池"
-              note="左侧：排名表（股票 / 价格 / 评分 / 模型 / 风险 / 验证状态）　右侧：个股分析卡（六维评分 / 入选原因 / 风险和观察条件）"
+              note="左侧：排名表（股票 / 价格 / 评分 / 模型 / 风险 / 验证状态）　右侧：个股分析卡（个股概览 + 六维评分拆解）"
               badge={<Badge tone="rose">观察 {watch.length} 只</Badge>}
             >
               <div className="mt-4 grid gap-4 xl:grid-cols-12">
@@ -1230,6 +1245,9 @@ export default function RadarPage() {
                 </div>
               </div>
             </LayerCard>
+
+            {/* 选中标的详情：入选原因 / 观察条件 / 1~3 日表现验证（位于最终观察池下方） */}
+            {detail.data?.candidate ? <CandidateDetails data={detail.data} /> : null}
 
             {/* 第四层：历史跟踪与回测 */}
             <LayerCard
