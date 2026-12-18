@@ -61,11 +61,21 @@ function ScoreBadge({ grade, score }) {
 
 function WatchTable({ items, selected, onSelect }) {
   if (!items || !items.length) {
-    return <EmptyState text="当日暂无满足条件的观察标的" hint="宁缺毋滥：市场情绪偏弱时观察池可能为空" />
+    return (
+      <Card>
+        <EmptyState text="当日暂无满足条件的观察标的" hint="宁缺毋滥：市场情绪偏弱时观察池可能为空" />
+      </Card>
+    )
   }
   return (
-    <div className="-mx-1 overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-xs">
+    <Card className="flex h-full flex-col">
+      <SectionHeader
+        title="今日观察池（按综合评分排序）"
+        subtitle="点击任意行查看右侧分析卡"
+        badge={<Badge tone="rose">观察 {items.length} 只</Badge>}
+      />
+      <div className="-mx-1 mt-3 flex-1 overflow-x-auto">
+        <table className="w-full min-w-[640px] border-collapse text-xs">
         <thead>
           <tr className="border-b border-slate-200 text-left text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
             <th className="px-2 py-2 font-medium">#</th>
@@ -151,7 +161,14 @@ function WatchTable({ items, selected, onSelect }) {
           })}
         </tbody>
       </table>
-    </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-400 dark:border-slate-800">
+        <span>观察区间 / 失效位为结构参考，不保证成交；接近涨停或一字板请勿追高。</span>
+        <Link to="/strategy/pool" className="text-brand-600 hover:text-brand-700 dark:text-brand-400">
+          策略池（旧）→
+        </Link>
+      </div>
+    </Card>
   )
 }
 
@@ -292,7 +309,7 @@ function CandidateDetail({ data, loading, error, onRetry }) {
   }
   const c = data.candidate
   return (
-    <div className="space-y-4">
+    <div className="flex h-full flex-col gap-4">
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -1213,29 +1230,18 @@ export default function RadarPage() {
               dataSource={data.data_source}
             />
 
-            {/* 第三层：最终观察池（左排名表 / 右分析卡） */}
+            {/* 第三层：最终观察池（左排名表 / 右分析卡 + 选中标的详情） */}
             <LayerCard
               step="第三层"
               title="最终观察池"
               note="左侧：排名表（股票 / 价格 / 评分 / 模型 / 风险 / 验证状态）　右侧：个股分析卡（个股概览 + 六维评分拆解）"
               badge={<Badge tone="rose">观察 {watch.length} 只</Badge>}
             >
-              <div className="mt-4 grid gap-4 xl:grid-cols-12">
+              <div className="mt-4 grid items-start gap-4 xl:grid-cols-12">
                 <div className="xl:col-span-7">
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">排名表</span>
-                    <span className="text-[10px] text-slate-400">按综合评分排序 · 点击任意行查看分析卡</span>
-                  </div>
                   <WatchTable items={watch} selected={selected} onSelect={setSelected} />
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-400 dark:border-slate-800">
-                    <span>观察区间 / 失效位为结构参考，不保证成交；接近涨停或一字板请勿追高。</span>
-                    <Link to="/strategy/pool" className="text-brand-600 hover:text-brand-700 dark:text-brand-400">
-                      策略池（旧）→
-                    </Link>
-                  </div>
                 </div>
                 <div className="xl:col-span-5">
-                  <div className="mb-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">分析卡</div>
                   <CandidateDetail
                     data={detail.data}
                     loading={detail.loading}
@@ -1244,10 +1250,17 @@ export default function RadarPage() {
                   />
                 </div>
               </div>
-            </LayerCard>
 
-            {/* 选中标的详情：入选原因 / 观察条件 / 1~3 日表现验证（位于最终观察池下方） */}
-            {detail.data?.candidate ? <CandidateDetails data={detail.data} /> : null}
+              {/* 选中标的详情：入选原因 / 观察条件 / 1~3 日表现验证 */}
+              {detail.data?.candidate ? (
+                <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+                  <p className="mb-3 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                    选中标的详情 · {detail.data.candidate.name}（{detail.data.candidate.ts_code}）
+                  </p>
+                  <CandidateDetails data={detail.data} />
+                </div>
+              ) : null}
+            </LayerCard>
 
             {/* 第四层：历史跟踪与回测 */}
             <LayerCard

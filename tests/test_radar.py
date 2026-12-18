@@ -209,7 +209,8 @@ def test_candidate_build_and_watch():
     codes = [x["ts_code"] for x in w]
     check("观察池优先 S/A/B 并按 5 只下限补 C", codes == ["A", "B", "C", "D", "E"], codes)
     many = [{"ts_code": f"X{i}", "grade": "A"} for i in range(20)]
-    check("观察池上限 15 只", len(radar._select_watch(many)) == 15)
+    check("观察池上限 10 只", len(radar._select_watch(many)) == 10)
+    check("观察池固定名额常量 = 10", radar.WATCH_POOL_SIZE == 10)
 
 
 def test_forward_returns():

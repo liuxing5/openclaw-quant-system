@@ -82,6 +82,9 @@ STRATEGY_NAMES = {s["code"]: s["name"] for s in STRATEGY_REGISTRY}
 # 观察价模型
 MODEL_LABELS = {"A": "突破型", "B": "趋势回踩型", "C": "放量启动型"}
 
+# 每日最终观察池固定名额（与前端「最终观察池」展示一致）
+WATCH_POOL_SIZE = 10
+
 GRADE_LABELS = {
     "S": "重点观察",
     "A": "优先观察",
@@ -1003,7 +1006,7 @@ def _build_candidate(r: dict, env: dict) -> dict:
     return _clean(payload)
 
 
-def _select_watch(candidates: list[dict], max_n: int = 15, min_n: int = 5) -> list[dict]:
+def _select_watch(candidates: list[dict], max_n: int = WATCH_POOL_SIZE, min_n: int = 5) -> list[dict]:
     watch = [c for c in candidates if c["grade"] in ("S", "A", "B")][:max_n]
     if len(watch) < min_n:
         chosen = {c["ts_code"] for c in watch}
@@ -1081,10 +1084,8 @@ def run_scan(
     env = raw["env"]
     rows = raw["rows"]
     candidates = [_build_candidate(r, env) for r in rows]
-    # 宁缺毋滥：市场越弱，观察池上限越小（退潮期最多 5 只）
-    state = env.get("state")
-    max_watch = 15 if state in ("偏强", "震荡") else (10 if state == "偏弱" else 5)
-    watch = _select_watch(candidates, max_n=max_watch)
+    # 观察池固定名额：每日统一 10 只，按综合评分排序取前 10
+    watch = _select_watch(candidates, max_n=WATCH_POOL_SIZE)
     watch_codes = {c["ts_code"] for c in watch}
 
     scanned_cnt = int(rows[0].get("scanned_cnt") or 0) if rows else 0
@@ -1432,8 +1433,8 @@ def radar_home(day: date | str | None = None, stage: str = "final") -> dict:
             "SELECT payload, in_watch, rk, total_score, grade, entry_status, entry_date, entry_price, "
             "       d1_ret, d2_ret, d3_ret, max_up_3d, max_dd_3d, exit_deferred, entry_limit_up "
             "FROM app_radar_candidates WHERE trade_date = %s AND stage = %s AND in_watch = TRUE "
-            "ORDER BY rk",
-            (d, stage),
+            "ORDER BY rk LIMIT %s",
+            (d, stage, WATCH_POOL_SIZE),
         )
     ]
     watch = []
