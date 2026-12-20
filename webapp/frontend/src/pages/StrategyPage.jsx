@@ -7,7 +7,7 @@
  * 为什么做字段兼容：C1 各接口由并行后端单元实现，列表既可能回 `{items}` 也可能回裸数组，
  * 字段名在契约基础上可能存在别名，所以统一走 `asItems/pick` 归一化，避免任何一种实现下白屏。
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   AsyncBlock,
@@ -112,41 +112,54 @@ function StrategyCard({ item, index, running, toggling, onRun, onToggle, onOpen,
   const chips = paramChips(s.params)
   return (
     <Card className={`flex flex-col ${active ? 'ring-2 ring-brand-500/60' : ''}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{s.name}</h3>
-            <span className="font-mono text-[11px] text-slate-400">{s.code}</span>
-            <Badge tone={FAMILY_TONES[index % FAMILY_TONES.length]}>{s.family || '策略'}</Badge>
-            {s.bestHitRate !== null ? (
-              <Badge tone="amber">
-                30日命中率 {fmtNum(s.bestHitRate, 1)}%
-              </Badge>
-            ) : null}
-          </div>
-          {s.description ? (
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{s.description}</p>
-          ) : null}
+      {/* 顶部操作条：运行 / 查看结果 / 启停 固定在卡片顶端，不用翻到卡片底部找按钮 */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{s.name}</h3>
+          <span className="shrink-0 font-mono text-[11px] text-slate-400">{s.code}</span>
         </div>
-        {/* 启停开关：走 PATCH /strategies/{code}，失败会 toast 并回滚重载 */}
-        <button
-          type="button"
-          role="switch"
-          aria-checked={s.enabled}
-          aria-label={s.enabled ? '停用策略' : '启用策略'}
-          disabled={toggling}
-          onClick={() => onToggle(s)}
-          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${
-            s.enabled ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-600'
-          }`}
-        >
-          <span
-            className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${
-              s.enabled ? 'translate-x-4' : 'translate-x-0.5'
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button size="sm" loading={running} onClick={() => onRun(s)}>
+            {running ? '运行中…' : '立即运行'}
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => onOpen(s)}>
+            {active ? '结果在下方 ↓' : '查看结果'}
+          </Button>
+          {/* 启停开关：走 PATCH /strategies/{code}，失败会 toast 并回滚重载 */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={s.enabled}
+            aria-label={s.enabled ? '停用策略' : '启用策略'}
+            title={s.enabled ? '已启用 · 点击停用' : '已停用 · 点击启用'}
+            disabled={toggling}
+            onClick={() => onToggle(s)}
+            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors disabled:opacity-60 ${
+              s.enabled ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-600'
             }`}
-          />
-        </button>
+          >
+            <span
+              className={`inline-block size-4 rounded-full bg-white shadow transition-transform ${
+                s.enabled ? 'translate-x-4' : 'translate-x-0.5'
+              }`}
+            />
+          </button>
+        </div>
       </div>
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <Badge tone={FAMILY_TONES[index % FAMILY_TONES.length]}>{s.family || '策略'}</Badge>
+        {s.bestHitRate !== null ? (
+          <Badge tone="amber">
+            30日命中率 {fmtNum(s.bestHitRate, 1)}%
+          </Badge>
+        ) : null}
+        {!s.enabled ? <Badge tone="slate">已停用</Badge> : null}
+      </div>
+
+      {s.description ? (
+        <p className="mt-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{s.description}</p>
+      ) : null}
 
       {chips.length ? (
         <div className="mt-2 flex flex-wrap gap-1">
@@ -173,16 +186,6 @@ function StrategyCard({ item, index, running, toggling, onRun, onToggle, onOpen,
             <p className="truncate text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">{m.value}</p>
           </div>
         ))}
-      </div>
-
-      <div className="mt-auto flex items-center gap-2 pt-3">
-        <Button size="sm" loading={running} onClick={() => onRun(s)}>
-          {running ? '运行中…' : '立即运行'}
-        </Button>
-        <Button size="sm" variant="secondary" onClick={() => onOpen(s)}>
-          {active ? '收起明细' : '查看结果'}
-        </Button>
-        {!s.enabled ? <Badge tone="slate">已停用</Badge> : null}
       </div>
     </Card>
   )
@@ -584,6 +587,8 @@ export default function StrategyPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [showCreate, setShowCreate] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [pendingScroll, setPendingScroll] = useState(0)
+  const resultRef = useRef(null)
   const [form, setForm] = useState({
     name: '',
     code: '',
@@ -593,8 +598,32 @@ export default function StrategyPage() {
     prompt: '',
   })
 
+  // /strategy/pool 是「策略池列表」入口，id 会取到字面量 pool，不代表选中了某个策略
+  const selectedCode = id && id !== 'pool' ? id : null
   const items = useMemo(() => asItems(listQ.data), [listQ.data])
   const stats = useMemo(() => normalizeStats(statsQ.data), [statsQ.data])
+
+  const selectedItem = useMemo(
+    () => items.find((x) => strategyOf(x).code === selectedCode) || null,
+    [items, selectedCode],
+  )
+  const selectedStrategy = selectedItem ? strategyOf(selectedItem) : null
+  const selectedLast = selectedItem && selectedItem.lastRun ? runOf(selectedItem.lastRun) : null
+
+  const scrollToResult = useCallback(() => {
+    window.setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 120)
+  }, [])
+
+  // 运行完成或切换策略后，自动把结果区滚到视野内，避免「跑完了却找不到结果」
+  useEffect(() => {
+    if (!pendingScroll || !selectedCode) return
+    const t = window.setTimeout(() => {
+      resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 220)
+    return () => window.clearTimeout(t)
+  }, [pendingScroll, selectedCode])
 
   const refreshAll = useCallback(() => {
     listQ.reload()
@@ -602,7 +631,7 @@ export default function StrategyPage() {
     setReloadKey((k) => k + 1)
   }, [listQ, statsQ])
 
-  /** 立即运行：loading → toast（扫描/通过/耗时）→ 重载列表与选中明细 */
+  /** 立即运行：loading → toast（扫描/通过/耗时）→ 跳到该策略结果区并定位 */
   const handleRun = async (s) => {
     setRunCode(s.code)
     try {
@@ -611,8 +640,14 @@ export default function StrategyPage() {
         `「${s.name}」运行完成`,
         `扫描 ${fmtNum(n(res.total_scanned), 0)} 只 · 通过 ${fmtNum(n(res.total_passed), 0)} 只 · 耗时 ${sec(res.elapsed_ms)}`,
       )
-      if (!id) navigate(`/strategy/${s.code}`)
       refreshAll()
+      if (selectedCode === s.code) {
+        setPendingScroll((v) => v + 1)
+        scrollToResult()
+      } else {
+        navigate(`/strategy/${s.code}`)
+        setPendingScroll((v) => v + 1)
+      }
     } catch (e) {
       // 后端单元尚未上线时 404/500 也要给出可读反馈，不能静默
       toast.error('运行失败', e && e.message ? e.message : '请稍后重试')
@@ -701,8 +736,12 @@ export default function StrategyPage() {
 
   return (
     <PageShell
-      title="选股策略"
-      subtitle="纯 SQL 全市场扫描 · 命中明细与扫描快照可回溯"
+      title={selectedCode ? `策略 · ${selectedStrategy?.name || selectedCode}` : '策略池'}
+      subtitle={
+        selectedCode
+          ? '运行结果 · 命中明细 / 近期运行历史 / 扫描快照可回溯'
+          : '纯 SQL 全市场扫描 · 命中明细与扫描快照可回溯'
+      }
       actions={
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={() => setShowCreate(true)}>
@@ -730,6 +769,37 @@ export default function StrategyPage() {
           </div>
         </AsyncBlock>
 
+        {/* 常驻提示条：选中某个策略后一直挂在顶部，运行结果不会「找不到」 */}
+        {selectedCode ? (
+          <div className="sticky top-14 z-10 rounded-xl border border-brand-200 bg-brand-50/95 px-3 py-2 shadow-sm backdrop-blur dark:border-brand-500/40 dark:bg-slate-900/95">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0 text-xs text-slate-600 dark:text-slate-200">
+                当前策略
+                <b className="ml-1 text-slate-900 dark:text-slate-50">
+                  {selectedStrategy?.name || selectedCode}
+                </b>
+                <span className="ml-1.5 font-mono text-[11px] text-slate-400">{selectedCode}</span>
+                {selectedLast ? (
+                  <span className="ml-2 text-[11px] text-slate-500 dark:text-slate-300">
+                    最近运行 {fmtDateTime(selectedLast.at)} · 扫描 {fmtNum(selectedLast.scanned, 0)} · 命中{' '}
+                    <b className="tabular-nums text-rose-600 dark:text-rose-400">{fmtNum(selectedLast.passed, 0)}</b>
+                  </span>
+                ) : (
+                  <span className="ml-2 text-[11px] text-slate-500">尚无运行记录</span>
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Button size="sm" onClick={scrollToResult}>
+                  查看结果 ↓
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => navigate('/strategy/pool')}>
+                  返回策略池
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
+
         <AsyncBlock
           loading={listQ.loading && !listQ.data}
           error={listQ.error}
@@ -747,19 +817,44 @@ export default function StrategyPage() {
                   key={s.code || i}
                   index={i}
                   item={raw}
-                  active={id === s.code}
+                  active={selectedCode === s.code}
                   running={runCode === s.code}
                   toggling={toggleCode === s.code}
                   onRun={handleRun}
                   onToggle={handleToggle}
-                  onOpen={(st) => navigate(id === st.code ? '/strategy/pool' : `/strategy/${st.code}`)}
+                  onOpen={(st) => {
+                    if (selectedCode === st.code) {
+                      scrollToResult()
+                    } else {
+                      navigate(`/strategy/${st.code}`)
+                      setPendingScroll((v) => v + 1)
+                    }
+                  }}
                 />
               )
             })}
           </div>
         </AsyncBlock>
 
-        {id ? <StrategyDetail code={id} reloadKey={reloadKey} /> : null}
+        {/* 结果区：命中明细 / 运行历史 / 扫描快照，带锚点便于一键定位 */}
+        {selectedCode ? (
+          <div id="strategy-result" ref={resultRef} className="scroll-mt-20 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  运行结果 · {selectedStrategy?.name || selectedCode}
+                </h2>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  命中明细 / 近期运行历史 / 扫描快照 —— 点上方策略卡「立即运行」可立即刷新本页结果
+                </p>
+              </div>
+              <Button size="sm" variant="secondary" onClick={() => navigate('/strategy/pool')}>
+                返回策略池
+              </Button>
+            </div>
+            <StrategyDetail code={selectedCode} reloadKey={reloadKey} />
+          </div>
+        ) : null}
 
         {showCreate ? (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">

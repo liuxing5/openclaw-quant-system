@@ -51,3 +51,19 @@ export const NAV = [
 
 export const FOOTER_NOTE =
   '本平台仅提供数据辅助分析，不提供保本理财及代客操盘服务，投资决策需由您独立作出。'
+
+/**
+ * 侧边导航高亮判定。
+ * 必须精确匹配，否则会出现「两个入口同时点亮」：
+ *   /strategy      → 短线雷达
+ *   /strategy/pool → 策略池
+ * 之前用 NavLink 默认的前缀匹配，/strategy/pool 会让 /strategy 一起高亮。
+ * 策略详情页 /strategy/:id 归属「策略池」。
+ */
+export const isNavActive = (to, pathname) => {
+  if (!pathname) return false
+  const p = pathname.replace(/\/+$/, '') || '/'
+  if (p === to) return true
+  if (to === '/strategy/pool' && /^\/strategy\/[^/]+$/.test(p)) return true
+  return false
+}

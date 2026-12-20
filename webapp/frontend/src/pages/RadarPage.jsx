@@ -624,7 +624,7 @@ function BacktestTab() {
       const d = await api.get(`/radar/backtests/${id}`)
       setDetail(d)
     } catch (e) {
-      toast(e.message || '加载回测详情失败', 'error')
+      toast.error(e.message || '加载回测详情失败')
     } finally {
       setDetailLoading(false)
     }
@@ -645,9 +645,9 @@ function BacktestTab() {
       const res = await api.post('/radar/backtests/run', body)
       setDetail(res)
       list.reload()
-      toast('回测完成', 'success')
+      toast.success('回测完成', `已生成 ${Object.keys(res?.tests || {}).length} 组验证结果`)
     } catch (e) {
-      toast(e.message || '回测失败', 'error')
+      toast.error(e.message || '回测失败')
     } finally {
       setRunning(false)
     }
@@ -1174,11 +1174,11 @@ export default function RadarPage() {
     setScanning(true)
     try {
       await api.post('/radar/scan', { date: data?.trade_date || undefined, stage, refresh: stage !== 'final' })
-      toast('扫描完成，已更新当日快照', 'success')
+      toast.success('扫描完成，已更新当日快照')
       home.reload()
       if (selected) detail.reload()
     } catch (e) {
-      toast(e.message || '扫描失败', 'error')
+      toast.error(e.message || '扫描失败')
     } finally {
       setScanning(false)
     }
@@ -1290,25 +1290,39 @@ export default function RadarPage() {
                 title="研究工具"
                 note="历史跟踪 / 策略池 / 评分说明 / 完整回测，点击展开"
               >
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {RESEARCH_TOOLS.map((tool) => {
-                    const active = activeModule === tool.key
-                    return (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap gap-2">
+                    {RESEARCH_TOOLS.map((tool) => {
+                      const active = activeModule === tool.key
+                      return (
+                        <button
+                          key={tool.key}
+                          type="button"
+                          title={tool.desc}
+                          onClick={() => openModule(tool.key)}
+                          className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                            active
+                              ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/10 dark:text-brand-300'
+                              : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300'
+                          }`}
+                        >
+                          {active ? `✓ ${tool.label}` : tool.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {activeModule ? (
+                    <span className="text-[11px] text-slate-400">
+                      已展开：{RESEARCH_TOOLS.find((t) => t.key === activeModule)?.label}
                       <button
-                        key={tool.key}
                         type="button"
-                        title={tool.desc}
-                        onClick={() => openModule(tool.key)}
-                        className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                          active
-                            ? 'border-brand-300 bg-brand-50 text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/10 dark:text-brand-300'
-                            : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-300 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300'
-                        }`}
+                        onClick={() => setActiveModule('')}
+                        className="ml-2 rounded border border-slate-200 px-1.5 py-0.5 text-[11px] text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                       >
-                        {tool.label}
+                        收起
                       </button>
-                    )
-                  })}
+                    </span>
+                  ) : null}
                 </div>
 
                 {activeModule ? (

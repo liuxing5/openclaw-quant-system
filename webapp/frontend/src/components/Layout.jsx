@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import { NAV, FOOTER_NOTE } from '../lib/nav.js'
+import { NAV, FOOTER_NOTE, isNavActive } from '../lib/nav.js'
 import { ToastHost } from '../lib/toast.jsx'
 import { api } from '../lib/api.js'
 import Logo from './Logo.jsx'
@@ -59,7 +59,7 @@ export default function Layout({ children }) {
   }, [location.pathname])
 
   return (
-    <div className="relative isolate min-h-dvh overflow-x-hidden bg-slate-50 text-slate-800 dark:bg-transparent dark:text-slate-100">
+    <div className="relative isolate min-h-dvh overflow-x-clip bg-slate-50 text-slate-800 dark:bg-transparent dark:text-slate-100">
       {/* 背景光斑 */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="liquid-orb -left-40 -top-48 size-[38rem] bg-blue-300/35 dark:bg-blue-600/20" />
@@ -97,18 +97,16 @@ export default function Layout({ children }) {
                   <li key={item.to}>
                     <NavLink
                       to={item.to}
-                      end={item.to === '/index' || item.to === '/market-env'}
+                      end
                       title={item.label}
                       onClick={() => {
                         if (location.pathname === item.to) window.scrollTo({ top: 0, behavior: 'smooth' })
                       }}
-                      className={({ isActive }) =>
-                        `group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] transition-all duration-200 ${
-                          isActive
-                            ? 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
-                            : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
-                        }`
-                      }
+                      className={`group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] transition-all duration-200 ${
+                        isNavActive(item.to, location.pathname)
+                          ? 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
+                          : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70'
+                      }`}
                     >
                       <span
                         aria-hidden="true"
