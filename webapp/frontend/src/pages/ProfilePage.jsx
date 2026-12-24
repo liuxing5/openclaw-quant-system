@@ -129,7 +129,7 @@ export default function ProfilePage() {
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <TextLink to="/buy">升级套餐 / 补充额度 →</TextLink>
-                    <TextLink to="/feedbacks">提交意见反馈 →</TextLink>
+                    
                   </div>
                 </div>
               </div>

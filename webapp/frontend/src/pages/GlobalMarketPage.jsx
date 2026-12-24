@@ -48,7 +48,7 @@ export default function GlobalMarketPage() {
       subtitle="A股 / 港股 / 美股 / 日股 / 韩股 · 腾讯行情源 · 历史深度以数据源为准"
       actions={
         <div className="flex items-center gap-3">
-          <TextLink to="/global-index">外围指数 →</TextLink>
+          
           <Tabs tabs={MARKETS.map((m) => ({ value: m.value, label: m.label }))} value={market} onChange={switchMarket} />
         </div>
       }

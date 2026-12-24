@@ -36,6 +36,8 @@ body,
 
 body {
   margin: 0;
+  background: #fafafa;
+  color: #171717;
   font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -95,3 +97,14 @@ body {
 .thin-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* ---- Linear 极简设计令牌（全站统一） ---- */
+:root{
+  --bg:#fafafa; --surface:#ffffff; --border:#e5e5e5; --border-strong:#d4d4d4;
+  --text:#171717; --text-2:#525252; --text-3:#a3a3a3;
+  --accent:#5e6ad2; --accent-hover:#4c58c0;
+  --radius:8px; --radius-sm:6px;
+  --shadow:none;
+}
+.liquid-glass-surface{backdrop-filter:none;-webkit-backdrop-filter:none}
+.liquid-orb{display:none}

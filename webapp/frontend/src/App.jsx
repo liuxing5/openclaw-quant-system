@@ -13,25 +13,14 @@ const WatchlistPage = lazy(() => import('./pages/WatchlistPage.jsx'))
 const StrategyPage = lazy(() => import('./pages/StrategyPage.jsx'))
 const RadarPage = lazy(() => import('./pages/RadarPage.jsx'))
 const StockAnalysisPage = lazy(() => import('./pages/StockAnalysisPage.jsx'))
-const AiSkillsPage = lazy(() => import('./pages/AiSkillsPage.jsx'))
-const MorePage = lazy(() => import('./pages/MorePage.jsx'))
-const OilGoldPage = lazy(() => import('./pages/OilGoldPage.jsx'))
 const LimitLadderPage = lazy(() => import('./pages/LimitLadderPage.jsx'))
 const DragonTigerPage = lazy(() => import('./pages/DragonTigerPage.jsx'))
 const ConceptAnalysisPage = lazy(() => import('./pages/ConceptAnalysisPage.jsx'))
 const IndustryAnalysisPage = lazy(() => import('./pages/IndustryAnalysisPage.jsx'))
 const AnomalyPage = lazy(() => import('./pages/AnomalyPage.jsx'))
-const AnomalyRulesPage = lazy(() => import('./pages/AnomalyRulesPage.jsx'))
 const ReviewPage = lazy(() => import('./pages/ReviewPage.jsx'))
-const AcademyPage = lazy(() => import('./pages/AcademyPage.jsx'))
-const AcademyBasicsPage = lazy(() => import('./pages/AcademyBasicsPage.jsx'))
-const AcademyBooksPage = lazy(() => import('./pages/AcademyBooksPage.jsx'))
-const NewsFlashPage = lazy(() => import('./pages/NewsFlashPage.jsx'))
-const HotSearchPage = lazy(() => import('./pages/HotSearchPage.jsx'))
 const FundFlowPage = lazy(() => import('./pages/FundFlowPage.jsx'))
-const GlobalIndexPage = lazy(() => import('./pages/GlobalIndexPage.jsx'))
 const GlobalMarketPage = lazy(() => import('./pages/GlobalMarketPage.jsx'))
-const MergerPage = lazy(() => import('./pages/MergerPage.jsx'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage.jsx'))
 const HoldingsPage = lazy(() => import('./pages/HoldingsPage.jsx'))
 const HoldingsAlertsPage = lazy(() => import('./pages/HoldingsAlertsPage.jsx'))
@@ -46,8 +35,6 @@ const FinanceIndicatorsPage = lazy(() => import('./pages/FinanceIndicatorsPage.j
 const MarketEnvPage = lazy(() => import('./pages/MarketEnvPage.jsx'))
 const MarketEnvHistoryPage = lazy(() => import('./pages/MarketEnvHistoryPage.jsx'))
 const BuyPage = lazy(() => import('./pages/BuyPage.jsx'))
-const FeedbacksPage = lazy(() => import('./pages/FeedbacksPage.jsx'))
-const MyFeedbacksPage = lazy(() => import('./pages/MyFeedbacksPage.jsx'))
 const ForbiddenPage = lazy(() => import('./pages/ForbiddenPage.jsx'))
 const WorkbenchPage = lazy(() => import('./pages/WorkbenchPage.jsx'))
 const WorkbenchMonitorPage = lazy(() => import('./pages/WorkbenchMonitorPage.jsx'))
@@ -56,9 +43,6 @@ const WorkbenchPaymentsPage = lazy(() => import('./pages/WorkbenchPaymentsPage.j
 const WorkbenchFeedbacksPage = lazy(() => import('./pages/WorkbenchFeedbacksPage.jsx'))
 const WorkbenchSettingsGeneralPage = lazy(() => import('./pages/WorkbenchSettingsGeneralPage.jsx'))
 const WorkbenchSettingsAiPage = lazy(() => import('./pages/WorkbenchSettingsAiPage.jsx'))
-const SettingsDataSourcesPage = lazy(() => import('./pages/SettingsDataSourcesPage.jsx'))
-const SettingsGeneralPage = lazy(() => import('./pages/SettingsGeneralPage.jsx'))
-const SettingsAiPage = lazy(() => import('./pages/SettingsAiPage.jsx'))
 const SystemPage = lazy(() => import('./pages/SystemPage.jsx'))
 const SystemUsersPage = lazy(() => import('./pages/SystemUsersPage.jsx'))
 const SystemPermissionsPage = lazy(() => import('./pages/SystemPermissionsPage.jsx'))
@@ -71,7 +55,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#080d17]">
+      <div className="grid min-h-screen place-items-center bg-[#fafafa]">
         <Spinner label="正在恢复登录状态…" />
       </div>
     )
@@ -79,7 +63,7 @@ export default function App() {
 
   if (location.pathname === '/login' || location.pathname === '/register') {
     return (
-      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#080d17]"><Spinner label="加载中…" /></div>}>
+      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#fafafa]"><Spinner label="加载中…" /></div>}>
         <AuthPage mode={location.pathname === '/register' ? 'register' : 'login'} />
       </Suspense>
     )
@@ -89,7 +73,7 @@ export default function App() {
   // 其余页面仍跳登录（登录后回跳原目标）。
   if (location.pathname === '/public' || (!user && ['/', '/dashboard'].includes(location.pathname))) {
     return (
-      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#080d17]"><Spinner label="加载中…" /></div>}>
+      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#fafafa]"><Spinner label="加载中…" /></div>}>
         <PublicPage />
       </Suspense>
     )
@@ -102,7 +86,7 @@ export default function App() {
   const paywall = membership?.status === 'expired' && !['/buy', '/profile'].includes(location.pathname)
   if (paywall) {
     return (
-      <div className="min-h-screen bg-[#080d17]">
+      <div className="min-h-screen bg-[#fafafa]">
         <MembershipModal
           status="expired"
           onRefresh={refresh}
@@ -130,9 +114,9 @@ export default function App() {
           <Route path="/strategy/:id" element={<StrategyPage />} />
           <Route path="/stock-analysis" element={<StockAnalysisPage />} />
           <Route path="/stock-analysis/:symbol" element={<StockAnalysisPage />} />
-          <Route path="/ai/skills" element={<AiSkillsPage />} />
-          <Route path="/more" element={<MorePage />} />
-          <Route path="/oil-gold" element={<OilGoldPage />} />
+          
+          
+          
           <Route path="/limit-ladder" element={<LimitLadderPage />} />
           <Route path="/dragon-tiger" element={<DragonTigerPage />} />
           <Route path="/concept-analysis" element={<ConceptAnalysisPage />} />
@@ -140,17 +124,17 @@ export default function App() {
           <Route path="/industry-analysis" element={<IndustryAnalysisPage />} />
           <Route path="/industry-analysis/:code" element={<IndustryAnalysisPage />} />
           <Route path="/anomaly" element={<AnomalyPage />} />
-          <Route path="/anomaly/rules" element={<AnomalyRulesPage />} />
+          <Route path="/anomaly/rules" element={<Navigate to="/anomaly" replace />} />
           <Route path="/review" element={<ReviewPage />} />
-          <Route path="/academy" element={<AcademyPage />} />
-          <Route path="/academy/basics" element={<AcademyBasicsPage />} />
-          <Route path="/academy/books" element={<AcademyBooksPage />} />
-          <Route path="/info/news-flash" element={<NewsFlashPage />} />
-          <Route path="/info/hot-search" element={<HotSearchPage />} />
+          <Route path="/academy" element={<Navigate to="/dashboard" replace />} />
+          
+          
+          <Route path="/info/news-flash" element={<Navigate to="/dashboard" replace />} />
+          
           <Route path="/info/fund-flow" element={<FundFlowPage />} />
-          <Route path="/global-index" element={<GlobalIndexPage />} />
+          <Route path="/global-index" element={<Navigate to="/global-market" replace />} />
           <Route path="/global-market" element={<GlobalMarketPage />} />
-          <Route path="/merger-restructuring" element={<MergerPage />} />
+          <Route path="/merger-restructuring" element={<Navigate to="/dashboard" replace />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/holdings" element={<HoldingsPage />} />
           <Route path="/holdings/alerts" element={<HoldingsAlertsPage />} />
@@ -165,8 +149,8 @@ export default function App() {
           <Route path="/market-env" element={<MarketEnvPage />} />
           <Route path="/market-env/history" element={<MarketEnvHistoryPage />} />
           <Route path="/buy" element={<BuyPage />} />
-          <Route path="/feedbacks" element={<FeedbacksPage />} />
-          <Route path="/feedbacks/my" element={<MyFeedbacksPage />} />
+          <Route path="/feedbacks" element={<Navigate to="/profile" replace />} />
+          
           <Route path="/403" element={<ForbiddenPage />} />
           <Route path="/workbench" element={<WorkbenchPage />} />
           <Route path="/workbench/monitor" element={<WorkbenchMonitorPage />} />
@@ -175,9 +159,9 @@ export default function App() {
           <Route path="/workbench/feedbacks" element={<WorkbenchFeedbacksPage />} />
           <Route path="/workbench/settings/general" element={<WorkbenchSettingsGeneralPage />} />
           <Route path="/workbench/settings/ai" element={<WorkbenchSettingsAiPage />} />
-          <Route path="/settings/data-sources" element={<SettingsDataSourcesPage />} />
-          <Route path="/settings/general" element={<SettingsGeneralPage />} />
-          <Route path="/settings/ai" element={<SettingsAiPage />} />
+          <Route path="/settings/data-sources" element={<Navigate to="/workbench" replace />} />
+          <Route path="/settings/general" element={<Navigate to="/workbench/settings/general" replace />} />
+          <Route path="/settings/ai" element={<Navigate to="/workbench/settings/ai" replace />} />
           <Route path="/system" element={<SystemPage />} />
           <Route path="/system/users" element={<SystemUsersPage />} />
           <Route path="/system/permissions" element={<SystemPermissionsPage />} />
