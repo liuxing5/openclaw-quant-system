@@ -1772,7 +1772,8 @@ def get_stock_pool(pool_name: str = None) -> list:
             code = row[0]
             if code.startswith(("sh.60", "sz.00", "sz.30")) and code not in exclude:
                 codes.append(code)
-        return sorted(codes)[:1000]
+        # 非真实中证1000成分：全市场剔除沪深300/中证500的补充池，不按代码截断
+        return sorted(codes)
 
     def _fetch_market():
         trading_day = get_latest_trading_day()
@@ -2345,12 +2346,9 @@ def analyze_ultimate(
     # v2.2: 增大温度衰减系数（0.15→0.30），高分段更强压缩，拉开区分度
     # 原始分50-100映射为最终分，满分约77分，留出更大区分空间
     if score > 50:
-        # 归一化到0-1区间（50为底，100为顶）
-        norm = (score - 50) / 50.0
-        # 温度衰减：高分段非线性压缩（系数0.30）
-        final = norm * 100 * (1 - 0.30 * norm * norm)
-        # 保底50分起算，最终分范围约 50-77
-        score = 50 + final * 0.5
+        # 单调压缩（旧温度衰减在 raw>102.7 后递减，强者反被淘汰，已修复）
+        import math as _math
+        score = 50 + 35 * _math.tanh((score - 50) / 35.0)
     score = min(score, 100)
     if score < cfg["score_threshold"]:
         if reject_stats is not None:
@@ -3395,11 +3393,9 @@ def debug_stock(code: str, cfg: dict = None):
         score += funnel_boost
         tags.append(f"🔽漏斗+{funnel_boost:.0f}")
 
-    # v2.2: 温度衰减（与主流程一致，系数0.30）
     if score > 50:
-        norm = (score - 50) / 50.0
-        final = norm * 100 * (1 - 0.30 * norm * norm)
-        score = 50 + final * 0.5
+        import math as _math
+        score = 50 + 35 * _math.tanh((score - 50) / 35.0)
     score = min(score, 100)
 
     steps.append(("评分", score >= cfg["score_threshold"],

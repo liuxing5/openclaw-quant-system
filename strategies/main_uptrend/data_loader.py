@@ -478,11 +478,17 @@ class DataLoader:
             above_ma20_days[s:e] = result
         df['above_ma20_days'] = above_ma20_days
 
-        close_10 = self._fast_rolling_mean_shifted(close_arr, group_starts, group_ends, 10)
-        df['pct_chg_10d'] = (close_arr - close_10) / np.where(close_10 != 0, close_10, np.nan) * 100
-
-        close_60 = self._fast_rolling_mean_shifted(close_arr, group_starts, group_ends, 60)
-        df['pct_chg_60d'] = (close_arr - close_60) / np.where(close_60 != 0, close_60, np.nan) * 100
+        # 真 N 日涨幅（旧版为相对滚动均值偏离，阈值语义错误，已修复）
+        def _nd_return(n):
+            out = np.full(len(close_arr), np.nan)
+            for s_, e_ in zip(group_starts, group_ends):
+                if e_ - s_ > n:
+                    prev = close_arr[s_:e_-n]
+                    out[s_+n:e_] = (close_arr[s_+n:e_] - prev) / np.where(prev != 0, prev, np.nan) * 100
+            return out
+        df['pct_chg_10d'] = _nd_return(10)
+        df['pct_chg_20d'] = _nd_return(20)
+        df['pct_chg_60d'] = _nd_return(60)
 
         logger.info("    E层 RSI/ADX...")
         # 审查 22：旧实现对 n<30 的短历史股票直接填 RSI=50，50 恰落在 E7

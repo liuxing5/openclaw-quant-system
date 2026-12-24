@@ -151,10 +151,12 @@ def funnel_data(date: str | None = None) -> dict:
                 "code": code,
                 "name": _text(card.select_one(".cand-name")),
                 "score": _text(card.select_one(".cand-score")),
-                "entry": metrics.get("入场"),
-                "stop": metrics.get("止损"),
+                "entry": metrics.get("入场") or metrics.get("14:30价"),
+                "stop": metrics.get("止损") or metrics.get("防守") or metrics.get("VWAP"),
                 "target": metrics.get("目标"),
                 "quant_score": metrics.get("量化分"),
+                # 回测 Top5 卡片（指标为 N日收益、无入场价）不是今日候选
+                "is_backtest": any("日收益" in k for k in metrics),
                 "tags": [x.strip() for x in _text(card.select_one(".cand-tags")).split("·") if x.strip()],
                 "source": _text(card.select_one(".src-badge")),
             }
@@ -198,7 +200,7 @@ def funnel_data(date: str | None = None) -> dict:
                     if "#fef2f2" in (n.get("style") or "").lower() and _text(n).startswith("⚠️")
                 ],
                 "candidates": candidates,
-                "candidate_count": len(candidates),
+                "candidate_count": sum(1 for c in candidates if not c.get("is_backtest")),
                 "backtest": backtest,
             }
         )

@@ -228,10 +228,23 @@ class QuoteMatrix:
             self.pct[idx, cols] = pd.to_numeric(df["pct_chg"],
                                                 errors="coerce").astype(float)
 
-        # 前复权：沿时间轴的累计收益链（无除权时 factor ≡ 1，qfq == raw）
+        # 前复权：adj_close_t = close_T * cum_t/cum_T（锚定末日）。
+        # 旧写法 close_raw*factor 把当日涨幅重复计入（+10% 变 +21%），已修复。
         self.factor = qfq_factors(self.pct)
-        self.open = self.open_raw * self.factor
-        self.close = self.close_raw * self.factor
+        # 每列末日原始收盘（最后一个有限值）
+        last_close = np.full(self.close_raw.shape[1], np.nan)
+        for j in range(self.close_raw.shape[1]):
+            col = self.close_raw[:, j]
+            fin = np.where(np.isfinite(col))[0]
+            if len(fin):
+                last_close[j] = col[fin[-1]]
+        adj_close = last_close[None, :] * self.factor
+        with np.errstate(divide="ignore", invalid="ignore"):
+            scale = np.where(np.isfinite(self.close_raw) & (np.abs(self.close_raw) > 1e-12),
+                             adj_close / np.where(np.abs(self.close_raw) > 1e-12, self.close_raw, 1.0), 1.0)
+        scale = np.where(np.isfinite(scale), scale, 1.0)
+        self.open = self.open_raw * scale
+        self.close = adj_close
 
         self.coverage = {
             "start": str(min(self.days)),

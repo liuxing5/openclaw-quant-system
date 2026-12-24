@@ -637,11 +637,16 @@ def render_by_year(by_year):
     rows = ""
     for year in sorted(by_year.keys()):
         yr = by_year[year] or {}
+        # 小样本年缺失值显示 —，不渲染成 0.0% 造数
+        def _pct(v, sign=False):
+            if v is None:
+                return "—"
+            return f"{_fnum(v):+.2%}" if sign else f"{_fnum(v):.1%}"
         rows += (f"<tr><td>{year}</td><td>{int(_fnum(yr.get('count')))}</td>"
-                 f"<td>{_fnum(yr.get('win_rate')):.1%}</td>"
-                 f"<td>{_fnum(yr.get('mean')):+.2%}</td>"
-                 f"<td>{_fnum(yr.get('fwd10_mean')):+.2%}</td>"
-                 f"<td>{_fnum(yr.get('fwd10_win')):.1%}</td></tr>")
+                 f"<td>{_pct(yr.get('win_rate'))}</td>"
+                 f"<td>{_pct(yr.get('mean'), True)}</td>"
+                 f"<td>{_pct(yr.get('fwd10_mean'), True)}</td>"
+                 f"<td>{_pct(yr.get('fwd10_win'))}</td></tr>")
     return f"""
     <div style="overflow-x:auto;margin:8px 0;">
     <div style="font-size:.7rem;color:var(--text-secondary);margin-bottom:4px;">📅 分子期稳定性（检验结果是否由单段行情主导）</div>

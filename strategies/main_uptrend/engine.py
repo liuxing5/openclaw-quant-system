@@ -492,7 +492,7 @@ class MainUptrendEngine:
                 'final_score': c.get('composite_score', c.get('c_score', 0) + c.get('b_score', 0)),
                 'logic_tags': ['主升浪'],
                 'selected': True,
-                'position_pct': 5.0,
+                'position_pct': 0.05,  # 小数口径与其它策略一致（旧 5.0 会被读成 500%）
                 'entry_low': None,
                 'entry_high': None,
                 'stop_loss': None,

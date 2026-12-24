@@ -96,7 +96,12 @@ def simulate(sigs: pd.DataFrame, quotes: pd.DataFrame, cfg,
                            for c in quotes["trade_date"].unique()})
     cal_pos = {c: p for p, c in enumerate(calendar)}
 
-    sigs = sigs.sort_values(["trade_date", "ts_code"]).reset_index(drop=True)
+    # 每日上限按评分截断（旧版按代码字母序，系统性偏向深市小代码，已修复）
+    if "final_score" in sigs.columns:
+        sigs = sigs.sort_values(["trade_date", "final_score", "ts_code"],
+                                ascending=[True, False, True]).reset_index(drop=True)
+    else:
+        sigs = sigs.sort_values(["trade_date", "ts_code"]).reset_index(drop=True)
 
     busy: dict = {}          # ts_code -> 持仓占用至的日历位置（含）
     skipped = {"gap_up": 0, "suspended_next_day": 0, "nan_entry": 0,

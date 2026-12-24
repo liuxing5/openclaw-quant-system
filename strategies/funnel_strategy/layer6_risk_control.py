@@ -233,12 +233,17 @@ def compute_risk_params(
     ema12 = _calc_ema(df['close'], 12)
     result['trailing_ref'] = round(ema12.iloc[-1], 2) if len(ema12) > 0 else entry_price
 
-    # 目标代= 风险定价法：根据实际止损反推
+    # 目标价独立定价（旧版由止损反推，盈亏比恒>=2 为同义反复，已修复）：
+    # 20日高点阻力与 2ATR 波动目标取低者，且不超过入场+4ATR
     risk_amount = entry_price - stop_loss
     min_ratio = cfg.layer6_min_profit_loss_ratio
-    target_from_ratio = entry_price + risk_amount * min_ratio
     target_from_atr = entry_price + atr * cfg.layer6_target_atr_mult
-    target_price = max(target_from_ratio, target_from_atr)
+    resistance = float(df['high'].iloc[-20:].max()) if len(df) >= 5 else target_from_atr
+    if resistance > entry_price:
+        target_price = min(target_from_atr, resistance)
+    else:
+        target_price = target_from_atr
+    target_price = min(target_price, entry_price + 4 * atr)
     result['target_price'] = round(target_price, 2)
 
     reward = target_price - entry_price

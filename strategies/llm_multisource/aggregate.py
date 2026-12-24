@@ -73,7 +73,7 @@ def calc_price_levels(close, ts_code):
     if not close:
         return None
     code = ts_code.split('.')[0]
-    is_kc_cy = code.startswith(('688', '300', '301'))
+    is_kc_cy = code.startswith(('688','689','300','301','302','303'))
     
     if is_kc_cy:
         return {
@@ -429,7 +429,7 @@ def aggregate_today():
                 # 涨幅：-3%到7%是连续函数，涨幅2%时加分最高
                 if -3 < pct_chg < 7:
                     quant_score += 30 * (1 - abs(pct_chg - 2) / 5)
-                elif 7 <= pct_chg < limit_threshold:
+                elif 7 <= pct_chg < _limit_pct(ts) * 100 - 0.5:
                     quant_score += 10
             
                 # 换手率：超过3%加分，连续函数，15%换手到顶
@@ -441,7 +441,7 @@ def aggregate_today():
                     quant_score += min(40, 10 * math.log10(amount / 1e8 + 1))
 
                 # 涨停惩罚
-                if pct_chg > limit_threshold:
+                if pct_chg > _limit_pct(ts) * 100 - 0.5:
                     quant_score = max(0, quant_score - 30)
 
                 # 振幅评分：3%-8%为活跃区间，加分
@@ -700,7 +700,7 @@ def aggregate_today():
                 # 涨幅：-3%到7%是连续函数，涨幅2%时加分最高
                 if -3 < pct_chg < 7:
                     quant_score += 30 * (1 - abs(pct_chg - 2) / 5)
-                elif 7 <= pct_chg < limit:
+                elif 7 <= pct_chg < _limit_pct(ts_code) * 100 - 0.5:
                     quant_score += 10
             
                 # 换手率：超过3%加分，连续函数，15%换手到顶
@@ -712,7 +712,7 @@ def aggregate_today():
                     quant_score += min(40, 10 * math.log10(amount / 1e8 + 1))
 
                 # 涨停惩罚
-                if pct_chg > limit:
+                if pct_chg > _limit_pct(ts_code) * 100 - 0.5:
                     quant_score = max(0, quant_score - 30)
 
                 # 振幅评分：3%-8%为活跃区间，加分
