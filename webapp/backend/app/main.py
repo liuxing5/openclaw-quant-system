@@ -29,6 +29,7 @@ from .routers import (
     finance,
     market,
     portfolio,
+    public,
     radar,
     realtime,
     recommend,
@@ -75,6 +76,7 @@ app.add_middleware(
 
 api = APIRouter(prefix="/api/v1")
 api.include_router(auth.router)
+api.include_router(public.router)
 api.include_router(system.router)
 api.include_router(dashboard.router)
 api.include_router(market.router)

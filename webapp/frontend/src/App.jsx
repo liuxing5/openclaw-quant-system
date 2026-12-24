@@ -6,6 +6,7 @@ import { Spinner } from './components/ui.jsx'
 import { useAuth } from './lib/auth.jsx'
 
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'))
+const PublicPage = lazy(() => import('./pages/PublicPage.jsx'))
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
 const WatchlistPage = lazy(() => import('./pages/WatchlistPage.jsx'))
@@ -80,6 +81,16 @@ export default function App() {
     return (
       <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#080d17]"><Spinner label="加载中…" /></div>}>
         <AuthPage mode={location.pathname === '/register' ? 'register' : 'login'} />
+      </Suspense>
+    )
+  }
+
+  // 免登录公开落地页：未登录访问 /、/dashboard、/public 先看公开数据，
+  // 其余页面仍跳登录（登录后回跳原目标）。
+  if (location.pathname === '/public' || (!user && ['/', '/dashboard'].includes(location.pathname))) {
+    return (
+      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#080d17]"><Spinner label="加载中…" /></div>}>
+        <PublicPage />
       </Suspense>
     )
   }
