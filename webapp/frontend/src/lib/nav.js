@@ -8,6 +8,7 @@ export const NAV = [
   { group: '研究', items: [
     { label: '个股分析', to: '/stock-analysis' },
     { label: '策略池', to: '/strategy/pool' },
+    { label: '六策略漏斗', to: '/funnel' },
     { label: '板块行情', to: '/concept-analysis' },
     { label: '资金异动', to: '/anomaly' },
     { label: '龙虎榜', to: '/dragon-tiger' },

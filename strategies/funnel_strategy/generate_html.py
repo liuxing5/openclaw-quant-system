@@ -1757,8 +1757,8 @@ def generate_unified_html(output_dir=None, trade_date=None):
 <title>六策略对比 - {display_date}</title>
 <style>
 :root {{
-  --bg: #f0f2f5; --card: #fff; --text: #1a1a1a; --text2: #666; --border: #e0e0e0;
-  --metric-bg: #f5f5f5; --header-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --bg: #080d17; --card: rgba(255,255,255,.04); --text: #e2e8f0; --text2: #94a3b8; --border: rgba(255,255,255,.09);
+  --metric-bg: rgba(255,255,255,.05); --header-bg: linear-gradient(135deg, rgba(56,189,248,.18) 0%, rgba(167,139,250,.18) 100%);
   --header-text: #fff; --score-color: #4caf50; --stop-color: #f44336;
   --target-color: #4caf50; --badge-bg: #e3f2fd; --badge-text: #1976d2;
   --sel-border: #4caf50; --elim-color: #f44336; --step-row-hover: #f5f5f5;
