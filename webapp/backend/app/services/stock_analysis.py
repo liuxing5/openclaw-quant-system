@@ -277,11 +277,30 @@ def projection(code: str, target: float | None = None) -> dict | None:
 
 
 def hot_today(limit: int = 6) -> dict:
-    """今日市场焦点：最新交易日成交额排行（每日随日线更新，非固定名单）。
+    """今日市场焦点：当日实时成交额排行（每日最新），日线库仅作兜底。
 
-    数据日 = daily_quotes 最新 trade_date；盘中日线未落库时即上一交易日，
-    前端须明示数据日，不得冒充今日。
+    日线落库通常滞后一个交易日，用它排行会把昨日冒充今日；实时池
+    （live_market）含当日成交额/涨跌幅，优先使用并明示数据日。
     """
+    bj_now = datetime.now(timezone.utc) + timedelta(hours=8)
+    bj_today = bj_now.date()
+    items: list[dict] = []
+    basis = "当日成交额排行（实时行情）"
+    try:
+        from . import live_market
+        rows = live_market.rankings("amount", limit=max(1, min(limit, 20))) or []
+        items = [{
+            "code": str(r["ts_code"]).split(".")[0], "ts_code": r["ts_code"],
+            "name": r.get("name") or r["ts_code"], "close": _f(r.get("close")),
+            "pct_chg": _f(r.get("pct_chg")), "amount": _f(r.get("amount")),
+            "turnover_rate": _f(r.get("turnover_rate")),
+        } for r in rows]
+    except Exception:  # noqa: BLE001
+        items = []
+    if items:
+        return {"trade_date": bj_today.isoformat(), "is_today": True,
+                "generated_at": bj_now.isoformat(timespec="seconds"),
+                "basis": basis, "items": items}
     rows = query(
         """
         SELECT dq.ts_code, sb.stock_name, dq.trade_date, dq.close, dq.pct_chg,
@@ -294,23 +313,16 @@ def hot_today(limit: int = 6) -> dict:
         """,
         (max(1, min(limit, 20)),),
     ) or []
-    bj_today = (datetime.now(timezone.utc) + timedelta(hours=8)).date()
     trade_date = str(rows[0]["trade_date"])[:10] if rows else None
     return {
         "trade_date": trade_date,
         "is_today": trade_date == bj_today.isoformat(),
-        "generated_at": (datetime.now(timezone.utc) + timedelta(hours=8)).isoformat(timespec="seconds"),
-        "basis": "最新交易日成交额排行",
-        "items": [
-            {
-                "code": str(r["ts_code"]).split(".")[0],
-                "ts_code": r["ts_code"],
-                "name": r.get("stock_name") or r["ts_code"],
-                "close": _f(r.get("close")),
-                "pct_chg": _f(r.get("pct_chg")),
-                "amount": _f(r.get("amount")),
-                "turnover_rate": _f(r.get("turnover_rate")),
-            }
-            for r in rows
-        ],
+        "generated_at": bj_now.isoformat(timespec="seconds"),
+        "basis": "最新交易日成交额排行（日线兜底）",
+        "items": [{
+            "code": str(r["ts_code"]).split(".")[0], "ts_code": r["ts_code"],
+            "name": r.get("stock_name") or r["ts_code"], "close": _f(r.get("close")),
+            "pct_chg": _f(r.get("pct_chg")), "amount": _f(r.get("amount")),
+            "turnover_rate": _f(r.get("turnover_rate")),
+        } for r in rows],
     }
