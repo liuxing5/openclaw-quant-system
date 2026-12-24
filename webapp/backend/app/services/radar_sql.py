@@ -99,37 +99,41 @@ def _flags_sql() -> str:
 
 def _calc_sql() -> str:
     """六维评分 + 风险扣分（0..1 归一化后乘满分）。别名约定：f=个股因子, i=行业, d=市场。"""
-    sector = f"""ROUND((20 * (
+    sector = f"""ROUND(({WEIGHTS["sector"]} * (
           0.45 * {_clamp("(1.0 - (i.ind_rank - 1)::float8 / GREATEST(i.ind_total - 1, 1) - 0.5) / 0.5")}
         + 0.25 * {_clamp("(i.ind_pct + 1.0) / 4.0")}
         + 0.20 * COALESCE(i.ind_up_ratio, 0)
         + 0.10 * {_clamp("(COALESCE(i.ind_amount / NULLIF(i.ind_amt_prev5, 0), 1.0) - 0.8) / 0.7")}
         ))::numeric, 2)::float8 AS sector_score"""
-    rs = f"""ROUND((20 * (
+    rs = f"""ROUND(({WEIGHTS["rs"]} * (
           0.40 * {_clamp("(COALESCE(f.ret5, 0) - COALESCE(d.m_ret5, 0) + 0.02) / 0.12")}
         + 0.30 * {_clamp("(COALESCE(f.ret10, 0) - COALESCE(d.m_ret10, 0) + 0.03) / 0.20")}
         + 0.30 * {_clamp("(COALESCE(f.ret5, 0) - COALESCE(i.ind_ret5, 0) + 0.02) / 0.10")}
         ))::numeric, 2)::float8 AS rs_score"""
     turnover = (
-        "CASE WHEN f.turnover_rate IS NULL THEN 0.3 "
+        "CASE WHEN f.turnover_rate IS NULL THEN 0.0 "
         "WHEN f.turnover_rate BETWEEN 3 AND 12 THEN 1.0 "
         "WHEN f.turnover_rate < 3 THEN f.turnover_rate / 3.0 "
         "WHEN f.turnover_rate <= 25 THEN 1.0 - (f.turnover_rate - 12) / 26.0 "
+        "WHEN f.turnover_rate <= 50 THEN 0.5 * (1.0 - (f.turnover_rate - 25) / 25.0) "
         "ELSE 0.0 END"
     )
-    vol = f"""ROUND((20 * (
+    vol = f"""ROUND(({WEIGHTS["volume"]} * (
           0.35 * {_clamp("(f.vr - 0.8) / 1.7")}
         + 0.25 * ({turnover})
         + 0.25 * f.close_pos
         + 0.15 * {_clamp("(f.ar - 0.8) / 1.2")}
-        ) * CASE WHEN f.pct_chg > 0 THEN 1.0 ELSE 0.75 END)::numeric, 2)::float8 AS vol_score"""
-    mom = f"""ROUND((15 * (
+         ) * CASE WHEN f.pct_chg >= 0 THEN 1.0
+                WHEN f.pct_chg >= -3 THEN 1.0 + f.pct_chg * 0.0833
+                WHEN f.pct_chg >= -7 THEN 0.75 + (f.pct_chg + 3) * 0.0875
+                ELSE 0.4 END)::numeric, 2)::float8 AS vol_score"""
+    mom = f"""ROUND(({WEIGHTS["momentum"]} * (
           0.35 * {_clamp("COALESCE(f.ret3, 0) / 0.09")}
         + 0.30 * {_clamp("COALESCE(f.ret5, 0) / 0.15")}
         + 0.20 * CASE WHEN f.close >= f.hh20_prev * 0.995 THEN 1.0 WHEN f.close >= f.hh20_prev * 0.95 THEN 0.5 ELSE 0.0 END
         + 0.15 * LEAST(1.0, f.lu20 / 2.0)
         ))::numeric, 2)::float8 AS mom_score"""
-    trend = f"""ROUND((15 * (
+    trend = f"""ROUND(({WEIGHTS["trend"]} * (
           0.25 * CASE WHEN f.close > f.ma5 THEN 1.0 ELSE 0.0 END
         + 0.15 * CASE WHEN f.ma5 > f.ma10 THEN 1.0 ELSE 0.0 END
         + 0.15 * CASE WHEN f.ma10 > f.ma20 THEN 1.0 ELSE 0.0 END
@@ -137,8 +141,8 @@ def _calc_sql() -> str:
         + 0.15 * {_clamp("(f.ma20 / NULLIF(f.ma20_prev5, 0) - 1) / 0.03")}
         + 0.15 * CASE WHEN f.close > f.ema20 THEN 1.0 ELSE 0.0 END
         ))::numeric, 2)::float8 AS trend_score"""
-    price = f"""ROUND((10 * (
-          0.40 * CASE WHEN f.hh60_prev > 0 THEN LEAST(1.0, GREATEST(0.0, 1.0 - ABS(f.close / f.hh60_prev - 1) / 0.12)) ELSE 0.5 END
+    price = f"""ROUND(({WEIGHTS["price"]} * (
+          0.40 * CASE WHEN f.hh60_prev > 0 THEN LEAST(1.0, GREATEST(0.0, 1.0 - GREATEST(1.0 - f.close / f.hh60_prev, 0) / 0.12)) ELSE 0.5 END
         + 0.30 * {_clamp("1.0 - GREATEST(COALESCE(f.ret20, 0) - 0.15, 0) / 0.35")}
         + 0.30 * {_clamp("1.0 - GREATEST(f.close / NULLIF(f.ma20, 0) - 1 - 0.08, 0) / 0.22")}
         ))::numeric, 2)::float8 AS price_score"""
@@ -303,12 +307,12 @@ base AS (
 b2 AS (
   SELECT b.*,
          ROW_NUMBER() OVER (PARTITION BY ts_code ORDER BY trade_date DESC) AS rn,
-         COALESCE(LEAD(b.close) OVER (PARTITION BY ts_code ORDER BY b.trade_date DESC), b.raw_pc) AS pre_close
+         COALESCE(NULLIF(b.raw_pc, 0), LEAD(b.close) OVER (PARTITION BY ts_code ORDER BY b.trade_date DESC)) AS pre_close
   FROM base b
 ),
 b3 AS (
   SELECT b2.*, GREATEST(high - low, ABS(high - pre_close), ABS(low - pre_close)) AS tr,
-         CASE WHEN high > low THEN (close - low) / (high - low) ELSE 0.5 END AS close_pos,
+         CASE WHEN high > low THEN (close - low) / (high - low) WHEN pre_close > 0 AND close > pre_close THEN 1.0 WHEN pre_close > 0 AND close < pre_close THEN 0.0 ELSE 0.5 END AS close_pos,
          CASE WHEN pre_close > 0 THEN (close / pre_close - 1) * 100.0 END AS pct_chg,
          COALESCE(raw_tr, CASE WHEN float_shares > 0 THEN LEAST(GREATEST(volume / float_shares * 100.0, 0.01), 80.0) END) AS turnover_rate,
          {_LIM_PCT} AS lim_pct,
@@ -465,12 +469,12 @@ base AS (
 ),
 b2 AS (
   SELECT b.*, ROW_NUMBER() OVER (PARTITION BY ts_code ORDER BY trade_date) AS rn,
-         COALESCE(LAG(b.close) OVER (PARTITION BY ts_code ORDER BY b.trade_date), b.raw_pc) AS pre_close
+         COALESCE(NULLIF(b.raw_pc, 0), LAG(b.close) OVER (PARTITION BY ts_code ORDER BY b.trade_date)) AS pre_close
   FROM base b
 ),
 b3 AS (
   SELECT b2.*, GREATEST(high - low, ABS(high - pre_close), ABS(low - pre_close)) AS tr,
-         CASE WHEN high > low THEN (close - low) / (high - low) ELSE 0.5 END AS close_pos,
+         CASE WHEN high > low THEN (close - low) / (high - low) WHEN pre_close > 0 AND close > pre_close THEN 1.0 WHEN pre_close > 0 AND close < pre_close THEN 0.0 ELSE 0.5 END AS close_pos,
          CASE WHEN pre_close > 0 THEN (close / pre_close - 1) * 100.0 END AS pct_chg,
          COALESCE(raw_tr, CASE WHEN float_shares > 0 THEN LEAST(GREATEST(volume / float_shares * 100.0, 0.01), 80.0) END) AS turnover_rate,
          {_LIM_PCT} AS lim_pct,
@@ -605,21 +609,21 @@ fwd AS (
   SELECT ts_code, trade_date, seq,
     LEAD(trade_date, 1) OVER w AS n1_date, LEAD(trade_date, 2) OVER w AS n2_date, LEAD(trade_date, 3) OVER w AS n3_date,
     LEAD(seq, 1) OVER w AS n1_seq,
-    LEAD(open, 1) OVER w AS n1_open, LEAD(open, 2) OVER w AS n2_open, LEAD(open, 3) OVER w AS n3_open, LEAD(open, 4) OVER w AS n4_open,
+    LEAD(open, 1) OVER w AS n1_open, LEAD(open, 2) OVER w AS n2_open, LEAD(open, 3) OVER w AS n3_open, LEAD(open, 4) OVER w AS n4_open, LEAD(open, 5) OVER w AS n5_open,
     LEAD(high, 1) OVER w AS n1_high, LEAD(high, 2) OVER w AS n2_high, LEAD(high, 3) OVER w AS n3_high,
     LEAD(low, 1) OVER w AS n1_low, LEAD(low, 2) OVER w AS n2_low, LEAD(low, 3) OVER w AS n3_low,
-    LEAD(close, 1) OVER w AS n1_close, LEAD(close, 2) OVER w AS n2_close, LEAD(close, 3) OVER w AS n3_close,
-    LEAD(is_lu, 1) OVER w AS n1_lu, LEAD(is_ld, 1) OVER w AS n1_ld, LEAD(is_ld, 2) OVER w AS n2_ld, LEAD(is_ld, 3) OVER w AS n3_ld,
+    LEAD(close, 1) OVER w AS n1_close, LEAD(close, 2) OVER w AS n2_close, LEAD(close, 3) OVER w AS n3_close, LEAD(close, 4) OVER w AS n4_close,
+    LEAD(is_lu, 1) OVER w AS n1_lu, LEAD(is_ld, 1) OVER w AS n1_ld, LEAD(is_ld, 2) OVER w AS n2_ld, LEAD(is_ld, 3) OVER w AS n3_ld, LEAD(is_ld, 4) OVER w AS n4_ld,
     LEAD(limit_up_px, 1) OVER w AS n1_limit_up_px
   FROM (SELECT ts_code, trade_date, seq, open, high, low, close, is_lu, is_ld, limit_up_px
         FROM f3 WHERE trade_date >= (SELECT d_start FROM params)) f3f
   WINDOW w AS (PARTITION BY ts_code ORDER BY trade_date)
 ),
 panel0 AS (
-  SELECT r.*, f.n1_date, f.n1_open, f.n2_open, f.n3_open, f.n4_open,
+  SELECT r.*, f.n1_date, f.n1_open, f.n2_open, f.n3_open, f.n4_open, f.n5_open,
          f.n1_high, f.n2_high, f.n3_high, f.n1_low, f.n2_low, f.n3_low,
-         f.n1_close, f.n2_close, f.n3_close,
-         f.n1_lu, f.n1_ld, f.n2_ld, f.n3_ld,
+         f.n1_close, f.n2_close, f.n3_close, f.n4_close,
+         f.n1_lu, f.n1_ld, f.n2_ld, f.n3_ld, f.n4_ld,
          CASE WHEN f.n1_date IS NULL THEN '无行情'
               WHEN f.n1_seq IS DISTINCT FROM f.seq + 1 THEN '停牌'
               WHEN f.n1_open IS NULL OR f.n1_open <= 0 THEN '停牌'
@@ -642,18 +646,18 @@ panel AS (
     -- 跌停卖不出：顺延到下一交易日开盘；若下一日行情尚未出现则收益记 NULL（待确认），
     -- 绝不能用跌停日收盘价冒充可成交退出价。
     CASE WHEN p.entry_ok = 1 THEN
-      (CASE WHEN p.n1_ld = 1 THEN p.n2_open ELSE p.n1_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d1_ret,
+      (CASE WHEN p.n2_ld = 1 THEN p.n3_open ELSE p.n2_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d1_ret,
     CASE WHEN p.entry_ok = 1 THEN
-      (CASE WHEN p.n2_ld = 1 THEN p.n3_open ELSE p.n2_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d2_ret,
+      (CASE WHEN p.n3_ld = 1 THEN p.n4_open ELSE p.n3_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d2_ret,
     CASE WHEN p.entry_ok = 1 THEN
-      (CASE WHEN p.n3_ld = 1 THEN p.n4_open ELSE p.n3_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d3_ret,
-    CASE WHEN p.entry_ok = 1 AND p.n3_ld = 1 THEN 1 ELSE 0 END AS exit_deferred,
+      (CASE WHEN p.n4_ld = 1 THEN p.n5_open ELSE p.n4_close END) * (1 - %(cost)s::float8 / 2.0) / NULLIF(p.entry_price, 0) - 1 END AS d3_ret,
+    CASE WHEN p.entry_ok = 1 AND (p.n2_ld = 1 OR p.n3_ld = 1 OR p.n4_ld = 1) THEN 1 ELSE 0 END AS exit_deferred,
     CASE WHEN p.entry_ok = 1 THEN
       GREATEST(p.n1_high, p.n2_high, p.n3_high) / NULLIF(p.entry_price, 0) - 1 END AS max_up_3d,
     CASE WHEN p.entry_ok = 1 THEN
       LEAST(p.n1_low, p.n2_low, p.n3_low) / NULLIF(p.entry_price, 0) - 1 END AS max_dd_3d,
-    CASE WHEN p.entry_ok = 1 AND p.n3_ld = 1 THEN p.n4_open
-         WHEN p.entry_ok = 1 THEN p.n3_close END AS exit_d3_price
+    CASE WHEN p.entry_ok = 1 AND p.n4_ld = 1 THEN p.n5_open
+         WHEN p.entry_ok = 1 THEN p.n4_close END AS exit_d3_price
   FROM panel1 p
 )
 SELECT {PANEL_COLUMNS} FROM panel

@@ -92,7 +92,7 @@ def _technical(daily, live, proj):
     vr = _f(proj.get("volume_ratio"), 1) or 1
     rsi = _rsi(closes)
     alignment = bool(ma5 and ma10 and ma20 and ma5 > ma10 > ma20 and price and price > ma20)
-    if alignment and trend >= 65 and vr >= 1:
+    if alignment and trend >= 65 and vr >= 1 and not (rsi is not None and rsi >= 85):
         signal, conf = "buy", min(0.9, 0.55 + (trend - 60) / 100)
     elif price and ma20 and price < ma20:
         signal, conf = "sell", min(0.85, 0.55 + max(0, 55 - trend) / 100)
@@ -122,12 +122,12 @@ def _intel(recs, announcements):
         text = " ".join(str(r.get(k) or "") for k in ("logic_summary", "recommendation_type", "source_name"))
         texts.append(text)
         pos += sum(1 for w in BUY_WORDS if w in text)
-        neg += sum(1 for w in SELL_WORDS if w in text)
+        neg += sum(1 for w in SELL_WORDS if w in text and not any(f"{n}{w}" in text for n in ("不", "未", "无", "非")))
     for a in announcements:
         text = f"{a.get('category') or ''} {a.get('title') or ''}"
         texts.append(text)
         pos += sum(1 for w in BUY_WORDS if w in text)
-        neg += sum(1 for w in SELL_WORDS if w in text)
+        neg += sum(1 for w in SELL_WORDS if w in text and not any(f"{n}{w}" in text for n in ("不", "未", "无", "非")))
     strength = sum(_f(r.get("strength"), 0) or 0 for r in recs) / max(1, len(recs))
     if not texts:
         return {
@@ -141,7 +141,7 @@ def _intel(recs, announcements):
         }
     if neg > pos:
         signal, conf = "sell", min(0.85, 0.5 + neg * 0.08)
-    elif pos > neg or strength >= 3:
+    elif pos > neg or (strength >= 3 and pos >= neg and pos > 0):
         signal, conf = "buy", min(0.85, 0.5 + pos * 0.06 + strength * 0.03)
     else:
         signal, conf = "hold", 0.4
@@ -182,11 +182,12 @@ def _risk(daily, basic, fund, live, announcements, proj):
             flags.append({"severity": "high" if any(w in text for w in ("立案", "退市", "预亏")) else "medium",
                           "category": "公告", "description": text[:80]})
     hard = any(f["severity"] == "high" for f in flags)
+    mediums = sum(1 for f in flags if f["severity"] == "medium")
     return {
         "agent": "risk",
         "label": "风险面",
-        "signal": "sell" if hard else "hold",
-        "confidence": 0.85 if hard else (0.6 if flags else 0.55),
+        "signal": "sell" if hard or mediums >= 3 else "hold",
+        "confidence": 0.85 if hard else (0.75 if mediums >= 3 else (0.6 if flags else 0.55)),
         "score": max(0, 100 - sum(35 if f["severity"] == "high" else 12 for f in flags)),
         "flags": flags,
         "veto": hard,
@@ -253,11 +254,17 @@ def research(code: str) -> dict | None:
     skills = strategy_skills.evaluate_all(yaml_ctx)
     if not skills:
         skills = _skills(daily, basic, fund, proj, intel, risk)
-    skill_avg = sum(_signal_score(s["signal"]) for s in skills) / max(1, len(skills))
+    # 技能层居中计分：命中 buy +1 / 命中 sell -1 / 未命中 -0.3，避免只加不减的单边偏多
+    skill_avg = sum(
+        (1.0 if s["signal"] == "buy" else -1.0 if s["signal"] == "sell" else -0.3)
+        if s.get("matched") else -0.3
+        for s in skills
+    ) / max(1, len(skills))
+    # 权重合计 100%：技术35 / 信息25 / 风险20 / 技能20
     weighted = (
-        _signal_score(tech["signal"]) * tech["confidence"] * 0.40
-        + _signal_score(intel["signal"]) * intel["confidence"] * 0.30
-        + _signal_score(risk["signal"]) * risk["confidence"] * 0.30
+        _signal_score(tech["signal"]) * tech["confidence"] * 0.35
+        + _signal_score(intel["signal"]) * intel["confidence"] * 0.25
+        + _signal_score(risk["signal"]) * risk["confidence"] * 0.20
         + skill_avg * 0.20
     )
     if risk.get("veto"):
@@ -266,7 +273,7 @@ def research(code: str) -> dict | None:
         advice = "存在高优先级风险，暂不参与，等待风险解除"
     elif weighted >= 0.30:
         decision = "buy"
-        confidence = "高" if weighted >= 0.65 else "中"
+        confidence = "高" if weighted >= 0.45 else "中"
         advice = "可纳入观察/回踩分批，严格设置止损"
     elif weighted <= -0.25:
         decision = "sell"
@@ -299,9 +306,12 @@ def research(code: str) -> dict | None:
             "confidence": confidence,
             "advice": advice,
             "weighted": round(weighted, 3),
-            "target": proj.get("target"),
+            "veto": bool(risk.get("veto")),
+            "disagreement": len({tech["signal"], intel["signal"], risk["signal"]} - {"hold"}) > 1,
+            "target": None if risk.get("veto") else proj.get("target"),
             "stop": proj.get("stop"),
-            "probability": proj.get("probability"),
+            "probability": None if risk.get("veto") else proj.get("probability"),
+            "strength_score": None if risk.get("veto") else proj.get("strength_score"),
         },
         "agents": [tech, intel, risk],
         "skills": skills,

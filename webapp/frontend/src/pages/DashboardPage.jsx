@@ -33,7 +33,7 @@ export default function DashboardPage() {
   if (home.loading && !d) return <Spinner label="正在加载今日雷达…" />
 
   const funnel = [
-    { label: '全市场扫描', value: s.scanned_cnt, desc: '每日收盘后逐只过筛', color: 'from-sky-500 to-sky-400' },
+    { label: '评分池扫描', value: s.scanned_cnt, desc: '硬过滤后逐只六维评分', color: 'from-sky-500 to-sky-400' },
     { label: '初筛通过', value: s.prefiltered_cnt, desc: '流动性与形态初筛', color: 'from-cyan-500 to-teal-400' },
     { label: '合格候选', value: s.qualified_cnt, desc: '六维评分达标', color: 'from-amber-500 to-orange-400' },
     { label: '进入观察池', value: s.watch_cnt ?? watch.length, desc: '只留最强的几只', color: 'from-rose-500 to-rose-400' },
@@ -130,7 +130,7 @@ export default function DashboardPage() {
       {/* AI 三卡 */}
       <div className="grid gap-5 md:grid-cols-3">
         {[
-          ['AI 多 Agent 会诊', '技术 / 资金 / 风险 / 综合四角色', '点观察池任意标的，六维拆解与多角色结论一页看全。', watch[0] ? `/stock-analysis/${watch[0].ts_code}` : '/strategy'],
+          ['AI 多 Agent 会诊', '技术 / 信息 / 风险三角色 + 综合结论', '点观察池任意标的，六维拆解与多角色结论一页看全。', watch[0] ? `/stock-analysis/${watch[0].ts_code}` : '/strategy'],
           ['AI 量价推演', '三种情景 + 失效信号', '强势延续、回踩确认、失效退出，触发条件写在明处。', '/strategy'],
           ['AI 每日复盘', '情绪 · 涨跌停 · 封板率 · 雷达判定', `今日情绪 ${senti.score !== undefined ? num(senti.score, 1) : '—'}（${senti.level || '—'}），涨停 ${num(breadth.limit_up)} / 跌停 ${num(breadth.limit_down)}，市场判定「${m.state || '—'}」。`, '/review'],
         ].map(([t, sub, desc, to]) => (
@@ -151,7 +151,7 @@ export default function DashboardPage() {
               {items.map((it) => {
                 const v = Number(it.avg_d1) || 0
                 return (
-                  <div key={it.trade_date} className="flex flex-1 flex-col items-center gap-1.5" title={`${it.trade_date} 次日均收益 ${it.avg_d1 == null ? '待回填' : pct(it.avg_d1 * 100)}`}>
+                  <div key={it.trade_date} className="flex flex-1 flex-col items-center gap-1.5" title={`${it.trade_date} 首个可卖日均收益 ${it.avg_d1 == null ? '待回填' : pct(it.avg_d1 * 100)}`}>
                     <span className={`text-[10px] tabular-nums ${tone(it.avg_d1)}`}>{it.avg_d1 == null ? '—' : pct(it.avg_d1 * 100)}</span>
                     <div className={`w-full max-w-10 rounded-t-md bg-gradient-to-t ${v >= 0 ? 'from-rose-600/70 to-rose-400' : 'from-emerald-600/70 to-emerald-400'}`}
                       style={{ height: `${Math.max(6, (Math.abs(v) / maxHist) * 72)}px` }} />
@@ -163,7 +163,7 @@ export default function DashboardPage() {
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[560px] text-[13px]">
                 <thead><tr className="border-b border-white/10 text-left text-[11px] text-slate-500">
-                  {['日期', '市场状态', '观察池', '次日均收益', '胜率'].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}
+                  {['日期', '市场状态', '观察池', '首个可卖日均收益', '胜率'].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}
                 </tr></thead>
                 <tbody>{items.map((it) => (
                   <tr key={it.trade_date} className="border-b border-white/5 last:border-0 hover:bg-white/[0.03]">

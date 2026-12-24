@@ -49,7 +49,7 @@ export default function AgentResearchCard({ symbol }) {
     <Card>
       <SectionHeader
         title="AI 多 Agent 会诊"
-        subtitle="技术 40% · 信息 30% · 风险 30% · 技能 20% · 规则可解释"
+        subtitle="技术 35% · 信息 25% · 风险 20% · 技能 20% · 规则可解释"
         badge={<Badge tone={dec.tone}>{dec.label}</Badge>}
       />
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -70,8 +70,8 @@ export default function AgentResearchCard({ symbol }) {
           <p className="text-[10px] tabular-nums text-emerald-500">止损 {fmtNum(d.decision?.stop, 2)}</p>
         </div>
         <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
-          <p className="text-[10px] text-slate-400">模型概率</p>
-          <p className="mt-1 text-sm font-semibold tabular-nums text-brand-500">{d.decision?.probability ?? '—'}%</p>
+          <p className="text-[10px] text-slate-400">{d.decision?.veto ? "风险否决" : "推演强度分"}</p>
+          <p className="mt-1 text-sm font-semibold tabular-nums text-brand-500">{d.decision?.veto ? '已否决' : `${d.decision?.strength_score ?? d.decision?.probability ?? '—'}`}</p>
         </div>
       </div>
 

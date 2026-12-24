@@ -39,12 +39,12 @@ INDEX_LIST = [
 ]
 
 BREADTH_LABELS = [
-    "涨停", "涨7~10%", "涨5~7%", "涨3~5%", "涨0~3%",
-    "平盘", "跌0~3%", "跌3~5%", "跌5~7%", "跌7~10%", "跌停",
+    "涨停", "涨≥7%", "涨5~7%", "涨3~5%", "涨0~3%",
+    "平盘", "跌0~3%", "跌3~5%", "跌5~7%", "跌≥7%", "跌停",
 ]
 
 # 涨跌停兜底口径见 _FX_CTE；此处保留板块判断说明供前端/文档引用。
-LIMIT_PCT_HINT = "ST 5% / 创业板·科创板 20% / 北交所 30% / 其余 10%"
+LIMIT_PCT_HINT = "主板10%（ST 2026-07-06前5%、后10%）/ 创业板·科创板20% / 北交所30%"
 
 
 def _f(v, default=None):
@@ -119,9 +119,10 @@ WITH q AS (
   SELECT dq.ts_code, dq.trade_date, dq.pct_chg, dq.close, dq.high, dq.amount,
          dq.turnover_rate, dq.volume, dq.volume_ratio, dq.pre_close,
          dq.limit_up_price, dq.limit_down_price,
-         CASE WHEN strpos(upper(COALESCE(sb.stock_name, '')), 'ST') > 0 THEN 5.0
-              WHEN dq.ts_code ~ '^(300|301|688|689)' THEN 20.0
+         CASE WHEN dq.ts_code ~ '^(300|301|688|689)' THEN 20.0
               WHEN dq.ts_code ~ '^(4|8|920)' THEN 30.0
+              WHEN strpos(upper(COALESCE(sb.stock_name, '')), 'ST') > 0
+                   AND dq.trade_date < DATE '2026-07-06' THEN 5.0
               ELSE 10.0 END AS thr
   FROM daily_quotes dq
   LEFT JOIN stock_basic_info sb ON sb.ts_code = dq.ts_code
@@ -129,12 +130,10 @@ WITH q AS (
 ), f AS (
   SELECT ts_code, trade_date, pct_chg, close, high, amount, turnover_rate, volume,
          volume_ratio,
-         CASE WHEN pre_close IS NOT NULL AND pre_close > 0
-              THEN ROUND((pre_close * (1 + thr / 100.0))::numeric, 2)
-              ELSE limit_up_price END AS lup,
-         CASE WHEN pre_close IS NOT NULL AND pre_close > 0
-              THEN ROUND((pre_close * (1 - thr / 100.0))::numeric, 2)
-              ELSE limit_down_price END AS ldp
+         COALESCE(limit_up_price,
+              CASE WHEN pre_close > 0 THEN ROUND((pre_close * (1 + thr / 100.0))::numeric, 2) END) AS lup,
+         COALESCE(limit_down_price,
+              CASE WHEN pre_close > 0 THEN ROUND((pre_close * (1 - thr / 100.0))::numeric, 2) END) AS ldp
   FROM q
 ), fx AS (
   SELECT f.*,
@@ -148,9 +147,9 @@ WITH q AS (
 _BREADTH_SQL = _FX_CTE.format(where="dq.trade_date = %s") + """
 SELECT
   COUNT(*)                                                        AS symbols,
-  COUNT(*) FILTER (WHERE pct_chg IS NOT NULL)                     AS total,
+  COUNT(*) FILTER (WHERE pct_chg IS NOT NULL AND NOT (pct_chg = 0 AND COALESCE(amount,0) = 0)) AS total,
   COUNT(*) FILTER (WHERE pct_chg > 0)                             AS up,
-  COUNT(*) FILTER (WHERE pct_chg = 0)                             AS flat,
+  COUNT(*) FILTER (WHERE pct_chg = 0 AND COALESCE(amount,0) > 0) AS flat,
   COUNT(*) FILTER (WHERE pct_chg < 0)                             AS down,
   COUNT(*) FILTER (WHERE is_lu)                                   AS limit_up,
   COUNT(*) FILTER (WHERE is_ld)                                   AS limit_down,
@@ -287,7 +286,7 @@ def trend_and_newhigh(day: date | None = None) -> dict:
         "ma60_ratio": ratio(ma60_up),
         "new_high": new_high,
         "new_low": new_low,
-        "hl_ratio": round(new_high / new_low, 4) if new_low else None,
+        "hl_ratio": round(new_high / (new_high + new_low), 4) if (new_high + new_low) else None,  # 新高占比（0~1），非新高/新低比
     }
 
 

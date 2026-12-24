@@ -745,21 +745,24 @@ def _pick_model(r: dict, flags: list[str]) -> str:
     vr = _f(r.get("vr"))
     pct = _f(r.get("pct_chg"))
     is_lu = int(r.get("is_lu") or 0)
-    breakout = (
-        (hh20 > 0 and close >= hh20 * 0.985)
-        or (hh60 > 0 and close >= hh60 * 0.995)
-        or bool(set(flags) & _BREAKOUT_FLAGS)
-    )
-    if breakout:
+    # A 必须先满足价格条件（接近/突破前高）；策略 flag 只能确认，不能单独触发，
+    # 否则距前高很远的股票也会被标成「突破型」且观察价落在区间外。
+    near_high = (hh20 > 0 and close >= hh20 * 0.985) or (hh60 > 0 and close >= hh60 * 0.995)
+    if near_high:
         return "A"
     launch = (
         is_lu == 1
         or (vr >= 1.8 and pct >= 3.0)
         or (bool(set(flags) & {"volume_surge", "bottom_volume", "l1l2_resonance"}) and pct >= 2.0)
     )
-    if launch and (hh20 <= 0 or close < hh20 * 0.985):
+    if launch:
         return "C"
-    return "B"
+    # B 必须真是趋势回踩：站上 MA20 且 MA20 不低于 MA60；否则归 C（启动/观察），
+    # 不把下跌趋势伪装成「多头支撑」。
+    ma20 = _f(r.get("ma20")); ma60 = _f(r.get("ma60"))
+    if ma20 > 0 and close >= ma20 * 0.98 and (ma60 <= 0 or ma20 >= ma60 * 0.99):
+        return "B"
+    return "C"
 
 
 def build_watch_plan(r: dict, flags: list[str], env: dict | None = None) -> dict:
@@ -797,7 +800,7 @@ def build_watch_plan(r: dict, flags: list[str], env: dict | None = None) -> dict
         invalidation = max(level * 0.97, close - 2.2 * atr)
         if invalidation >= obs_low:
             invalidation = obs_low * 0.97
-        watch_price = max(level, obs_low)
+        watch_price = min(max(level, obs_low), obs_high)
         reasons.append(f"突破结构：关键突破位 {level:.2f} 元，回踩不破视为有效")
         reasons.append(f"观察区间 {obs_low:.2f}~{obs_high:.2f} 元，高于 {obs_high:.2f} 不追")
         reasons.append(f"失效条件：收盘跌破 {invalidation:.2f} 元（突破位下方约 3% 或 2.2×ATR）")
@@ -829,9 +832,11 @@ def build_watch_plan(r: dict, flags: list[str], env: dict | None = None) -> dict
     target = close + 2.0 * atr
     if hh60 > close:
         target = max(target, hh60 * 1.02)
-    risk_pct = (close - invalidation) / close if close > 0 else 0.0
-    upside_pct = (target - close) / close if close > 0 else 0.0
-    rr = (target - close) / (close - invalidation) if close > invalidation else 0.0
+    # 风险/空间/盈亏比以观察价为基准（执行口径是等回踩到观察区间），不用收盘价
+    base = watch_price if watch_price > 0 else close
+    risk_pct = (base - invalidation) / base if base > 0 else 0.0
+    upside_pct = (target - base) / base if base > 0 else 0.0
+    rr = (target - base) / (base - invalidation) if base > invalidation else 0.0
 
     return {
         "model": model,
@@ -1036,7 +1041,7 @@ def _scan_raw(day: date, limit: int = 30, snap_stage: str | None = None) -> dict
         + " FROM ranked WHERE rk <= %(limit)s ORDER BY rk"
     )
     rows = [dict(r) for r in query(sql, params)]
-    res = {"rows": rows, "env": env, "elapsed_ms": int((time.time() - t0) * 1000), "data_time": datetime.now()}
+    res = {"rows": rows, "env": env, "elapsed_ms": int((time.time() - t0) * 1000), "data_time": datetime.now(_BJ_TZ)}
     cache_set(key, res, 300)
     return res
 
@@ -1102,10 +1107,16 @@ def run_scan(
     else:
         grade_counts = _grade_counts(candidates)
     elapsed_ms = int((time.time() - t0) * 1000)
-    data_time = datetime.now()
+    data_time = datetime.now(_BJ_TZ)
 
     if persist:
-        now = datetime.now()
+        now = datetime.now(_BJ_TZ)
+        # 重扫必须先清掉同日同 stage 的旧候选，否则旧 in_watch 残留会污染
+        # 历史事后表现（样本变成多次扫描并集而非每日固定 10 只）。
+        execute(
+            "DELETE FROM app_radar_candidates WHERE trade_date = %s AND stage = %s",
+            (d, stage),
+        )
         vals = [
             (
                 d, stage, c["ts_code"], c["rank"], c["name"], c["industry"], c["close"],
@@ -1330,25 +1341,31 @@ def _forward_from_bars(code: str, t_date: date, bars: list[dict], t_close: float
         _, dn = rule.limit_prices(prev_close)
         return dn is not None and bar["close"] <= dn + 0.005
 
-    def _exit_ret(idx: int, prev_close: float) -> tuple[float | None, bool]:
-        if idx >= len(bars):
-            return None, False
-        bar = bars[idx]
-        if _limit_down(bar, prev_close):
-            if idx + 1 < len(bars):
-                return bars[idx + 1]["open"] * sell / entry_price - 1.0, True
-            # 跌停卖不出，且下一交易日行情尚未出现：退出未成交，收益记空（待确认），
-            # 不能退回用跌停日收盘价冒充已成交的退出价。
-            return None, True
-        return bar["close"] * sell / entry_price - 1.0, False
+    def _exit_ret(idx: int) -> tuple[float | None, bool]:
+        # A股 T+1：T+1 开盘买入，最早 T+2 才能卖。d1/d2/d3 分别对应
+        # 入场后第 1/2/3 个可卖交易日收盘（bars[1]/[2]/[3]），
+        # 不能用入场日收盘冒充可实现收益。
+        # 跌停封死则逐日顺延到第一个非跌停日开盘卖出（循环检查，非只顺延一根）。
+        j = idx
+        deferred = False
+        while j < len(bars):
+            prev_close = bars[j - 1]["close"] if j > 0 else t_close
+            if _limit_down(bars[j], prev_close):
+                deferred = True
+                j += 1
+                continue
+            if deferred:
+                return bars[j]["open"] * sell / entry_price - 1.0, True
+            return bars[j]["close"] * sell / entry_price - 1.0, False
+        return None, deferred
 
-    prev1 = t_close
-    d1, _ = _exit_ret(0, prev1)
-    d2, _ = _exit_ret(1, bars[0]["close"]) if len(bars) > 1 else (None, False)
-    d3, deferred = _exit_ret(2, bars[1]["close"]) if len(bars) > 2 else (None, False)
+    d1, def1 = _exit_ret(1)
+    d2, def2 = _exit_ret(2)
+    d3, def3 = _exit_ret(3)
+    deferred = def1 or def2 or def3
 
-    highs = [b["high"] for b in bars[:3]]
-    lows = [b["low"] for b in bars[:3]]
+    highs = [b["high"] for b in bars[:4]]
+    lows = [b["low"] for b in bars[:4]]
     max_up = max(highs) / entry_price - 1.0 if highs else None
     max_dd = min(lows) / entry_price - 1.0 if lows else None
     n1_is_lu = up1 is not None and n1["close"] >= up1 - 0.005
@@ -1655,7 +1672,10 @@ def radar_history(days: int = 30, stage: str = "final") -> dict:
         "       AVG(CASE WHEN c.d1_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE c.in_watch AND c.entry_status = 'ok' AND c.d1_ret IS NOT NULL) AS win1, "
         "       AVG(CASE WHEN c.d3_ret > 0 THEN 1.0 ELSE 0.0 END) FILTER (WHERE c.in_watch AND c.entry_status = 'ok' AND c.d3_ret IS NOT NULL) AS win3, "
         "       AVG(c.max_up_3d) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS avg_max_up, "
-        "       AVG(c.max_dd_3d) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS avg_max_dd "
+        "       AVG(c.max_dd_3d) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS avg_max_dd, "
+        "       COUNT(c.d1_ret) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS n_d1, "
+        "       COUNT(c.d2_ret) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS n_d2, "
+        "       COUNT(c.d3_ret) FILTER (WHERE c.in_watch AND c.entry_status = 'ok') AS n_d3 "
         "FROM app_radar_scans s "
         "LEFT JOIN app_radar_candidates c ON c.trade_date = s.trade_date AND c.stage = s.stage "
         "WHERE s.stage = %s "
@@ -1680,6 +1700,7 @@ def radar_history(days: int = 30, stage: str = "final") -> dict:
             "avg_d1": _f(r["avg_d1"], None), "avg_d2": _f(r["avg_d2"], None), "avg_d3": _f(r["avg_d3"], None),
             "win1": _f(r["win1"], None), "win3": _f(r["win3"], None),
             "avg_max_up": _f(r["avg_max_up"], None), "avg_max_dd": _f(r["avg_max_dd"], None),
+            "n_d1": int(r.get("n_d1") or 0), "n_d2": int(r.get("n_d2") or 0), "n_d3": int(r.get("n_d3") or 0),
         })
     return {"items": items, "total": len(items)}
 

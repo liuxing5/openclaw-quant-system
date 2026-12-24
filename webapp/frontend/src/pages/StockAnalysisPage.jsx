@@ -1001,8 +1001,8 @@ function StockDetailView({ symbol }) {
       <Card>
         <SectionHeader
           title="AI 量价推演"
-          subtitle="由本地量化引擎结合均线、量价、枢轴与资金流，推演目标价路径、触发条件和概率"
-          badge={proj ? <Badge tone="blue">概率 {proj.probability}%</Badge> : null}
+          subtitle="由本地量化引擎结合均线、量价与枢轴，推演三情景、目标价路径与触发条件（强度分非校准概率）"
+          badge={proj ? <Badge tone="blue">强度分 {proj.strength_score ?? proj.probability}</Badge> : null}
         />
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <label className="block">
@@ -1040,18 +1040,30 @@ function StockDetailView({ symbol }) {
                   <li key={x.label} className="flex items-center justify-between gap-2 text-xs">
                     <span className="text-slate-500 dark:text-slate-400">{x.label}</span>
                     <span className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(x.price, 2)}</span>
-                    <Badge tone="slate">{x.prob}%</Badge>
+                    <Badge tone="slate">强度 {x.prob}</Badge>
                   </li>
                 ))}
               </ol>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+              {(proj.scenarios || []).length ? (
+                <div className="mb-3 space-y-1.5">
+                  <p className="text-[11px] text-slate-500">三情景（权重为规则打分，非历史概率）</p>
+                  {proj.scenarios.map((sc) => (
+                    <div key={sc.name} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-slate-600 dark:text-slate-300">{sc.name}</span>
+                      <span className="tabular-nums text-slate-400">{sc.target ? fmtNum(sc.target, 2) : '—'}</span>
+                      <Badge tone="slate">{sc.weight}%</Badge>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
               <p className="mb-2 text-[11px] text-slate-500">触发条件</p>
               <ul className="space-y-2">
                 {proj.triggers.map((t, i) => (
                   <li key={i} className="text-xs leading-5">
                     <p className={t.tone === 'up' ? 'text-rose-500' : 'text-emerald-500'}>{t.condition}</p>
-                    <p className="text-slate-400">{t.action}</p>
+                    <p className="text-slate-400">{t.action}{t.status ? ` · ${t.status}` : ''}</p>
                   </li>
                 ))}
               </ul>

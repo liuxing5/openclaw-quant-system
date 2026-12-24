@@ -95,8 +95,8 @@ def test_scoring_and_registry():
     check("panel_cte 含 T+1 开盘入场与涨停不可买", "开盘涨停" in panel and "entry_price" in panel)
     check("panel_cte 含跌停顺延", "exit_deferred" in panel and "n1_ld" in panel)
     check("panel_cte 跌停且次日无行情时收益为 NULL（不退回跌停日收盘价）",
-          "CASE WHEN p.n3_ld = 1 THEN p.n4_open ELSE p.n3_close END" in panel
-          and "CASE WHEN p.n1_ld = 1 THEN p.n2_open ELSE p.n1_close END" in panel
+          "CASE WHEN p.n4_ld = 1 THEN p.n5_open ELSE p.n4_close END" in panel
+          and "CASE WHEN p.n2_ld = 1 THEN p.n3_open ELSE p.n2_close END" in panel
           and "p.n3_ld = 1 AND p.n4_open IS NOT NULL THEN p.n4_open ELSE p.n3_close" not in panel)
     check("panel_cte 前视收益字段", all(k in rs.PANEL_COLUMNS for k in ("d1_ret", "d2_ret", "d3_ret", "max_up_3d", "max_dd_3d")))
     check("scan_cte 支持盘中快照覆盖当日行情",
@@ -222,13 +222,14 @@ def test_forward_returns():
         {"trade_date": d1, "open": 10.2, "high": 10.5, "low": 10.1, "close": 10.4},
         {"trade_date": d2, "open": 10.4, "high": 10.8, "low": 10.3, "close": 10.6},
         {"trade_date": d3, "open": 10.6, "high": 10.9, "low": 10.5, "close": 10.7},
+        {"trade_date": d4, "open": 10.7, "high": 11.0, "low": 10.6, "close": 10.9},
     ]
     fwd = radar._forward_from_bars("600000.SH", dt.date(2026, 12, 10), bars, 10.0, {"is_st": False}, 0.0025)
     entry = 10.2 * 1.00125
     check("正常入场状态 ok", fwd["entry_status"] == "ok" and abs(fwd["entry_price"] - entry) < 1e-3, fwd["entry_price"])
-    check("T+1 收益含成本", abs(fwd["d1_ret"] - (10.4 * 0.99875 / entry - 1)) < 1e-4, fwd["d1_ret"])
-    check("T+3 收益含成本", abs(fwd["d3_ret"] - (10.7 * 0.99875 / entry - 1)) < 1e-4, fwd["d3_ret"])
-    check("3 日最大浮盈取最高价", abs(fwd["max_up_3d"] - (10.9 / entry - 1)) < 1e-4)
+    check("d1=首个可卖日(T+2)收益含成本", abs(fwd["d1_ret"] - (10.6 * 0.99875 / entry - 1)) < 1e-4, fwd["d1_ret"])
+    check("d3=T+4收益含成本", abs(fwd["d3_ret"] - (10.9 * 0.99875 / entry - 1)) < 1e-4, fwd["d3_ret"])
+    check("3 日最大浮盈取最高价", abs(fwd["max_up_3d"] - (11.0 / entry - 1)) < 1e-4)
     check("3 日最大回撤取最低价", abs(fwd["max_dd_3d"] - (10.1 / entry - 1)) < 1e-4)
     check("未触发跌停顺延", fwd["exit_deferred"] is False)
 
@@ -246,15 +247,15 @@ def test_forward_returns():
         {"trade_date": d4, "open": 9.4, "high": 9.6, "low": 9.3, "close": 9.5},
     ]
     fwd_ld = radar._forward_from_bars("600000.SH", dt.date(2026, 12, 10), bars_ld, 10.0, {"is_st": False}, 0.0025)
-    check("T+3 跌停顺延 T+4 开盘", fwd_ld["exit_deferred"] is True
-          and abs(fwd_ld["d3_ret"] - (9.4 * 0.99875 / entry - 1)) < 1e-4, fwd_ld)
+    check("T+3 跌停顺延 T+4 开盘(d2)", fwd_ld["exit_deferred"] is True
+          and abs(fwd_ld["d2_ret"] - (9.4 * 0.99875 / entry - 1)) < 1e-4, fwd_ld)
 
     # T+3 跌停但 T+4 行情尚未出现 → 退出未成交，d3_ret 必须为空，不能退回跌停日收盘价
     fwd_pending = radar._forward_from_bars("600000.SH", dt.date(2026, 12, 10), bars_ld[:3], 10.0, {"is_st": False}, 0.0025)
     check("T+3 跌停且 T+4 缺失：d3 记空不冒充成交", fwd_pending["d3_ret"] is None, fwd_pending["d3_ret"])
     check("T+3 跌停且 T+4 缺失：标记顺延待确认", fwd_pending["exit_deferred"] is True)
-    check("T+3 跌停且 T+4 缺失：前两日收益仍可计算",
-          fwd_pending["d1_ret"] is not None and fwd_pending["d2_ret"] is not None)
+    check("T+3 跌停且 T+4 缺失：d1仍可计算、d2记空",
+          fwd_pending["d1_ret"] is not None and fwd_pending["d2_ret"] is None)
 
     # T+1 跌停且 T+2 行情尚未出现 → d1_ret 记空
     bars_t1_ld = [

@@ -958,9 +958,11 @@ def run_stats(days: int = 30) -> dict:
         SELECT COUNT(*) AS runs,
                COALESCE(SUM(total_passed), 0) AS hits,
                COALESCE(AVG(elapsed_ms), 0) AS avg_ms,
-               MAX(created_at) AS last_at
-        FROM app_strategy_runs
-        WHERE created_at >= now() - make_interval(days => %s)
+               (SELECT MAX(created_at) FROM app_strategy_runs) AS last_at
+        FROM (SELECT DISTINCT ON (strategy_code, created_at::date) *
+              FROM app_strategy_runs
+              WHERE created_at >= now() - make_interval(days => %s)
+              ORDER BY strategy_code, created_at::date, created_at DESC) dedup
         """,
         (days,),
     ) or {}
@@ -969,9 +971,11 @@ def run_stats(days: int = 30) -> dict:
         SELECT COALESCE(d.family, 'custom') AS family,
                COUNT(*) AS runs,
                COALESCE(SUM(r.total_passed), 0) AS hits
-        FROM app_strategy_runs r
+        FROM (SELECT DISTINCT ON (strategy_code, created_at::date) *
+              FROM app_strategy_runs
+              WHERE created_at >= now() - make_interval(days => %s)
+              ORDER BY strategy_code, created_at::date, created_at DESC) r
         LEFT JOIN app_strategy_defs d ON d.code = r.strategy_code
-        WHERE r.created_at >= now() - make_interval(days => %s)
         GROUP BY 1
         ORDER BY runs DESC, family
         """,

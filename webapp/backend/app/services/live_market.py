@@ -98,6 +98,8 @@ def breadth() -> dict:
         pct = _f(it.get("pct_chg"))
         if not price or pct is None:
             continue
+        if pct == 0 and not (_f(it.get("amount"), 0) or 0):
+            continue  # 停牌股（昨收价、零成交）不计入广度分母
         total += 1
         amount += _f(it.get("amount"), 0) or 0
         if pct > 0:
@@ -128,6 +130,8 @@ def breadth() -> dict:
         pct = _f(it.get("pct_chg"))
         price = _f(it.get("price"))
         if pct is None or not price:
+            continue
+        if pct == 0 and not (_f(it.get("amount"), 0) or 0):
             continue
         lup = _f(it.get("limit_up_price"))
         ldp = _f(it.get("limit_down_price"))
@@ -470,7 +474,12 @@ def sentiment() -> dict:
     if amounts:
         prev = [_f(a.get("amount"), 0) or 0 for a in amounts[:-1]]
         avg20 = sum(prev) / len(prev) if prev else 0
-    vol_ratio = (br["amount"] / avg20) if avg20 else 0
+    # 盘中累计成交额不能直接比全天均额：按已交易分钟占比折算全天等价值
+    _now = datetime.now()
+    _mins = (_now.hour * 60 + _now.minute)
+    _elapsed = min(max(_mins - 570, 0), 120) + min(max(_mins - 780, 0), 120)  # 9:30-11:30,13:00-15:00
+    _frac = _elapsed / 240.0 if 0 < _elapsed < 240 else 1.0
+    vol_ratio = (br["amount"] / _frac / avg20) if avg20 else 0
     max_streak = ladder.get("max_streak") or 0
     up_ratio = br.get("up_ratio") or 0
     seal_rate = br.get("seal_rate") or 0

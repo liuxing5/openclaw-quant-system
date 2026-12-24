@@ -134,7 +134,7 @@ function Cta({ children, target = 'register_cta' }) {
 
 function Funnel({ radar }) {
   const steps = [
-    { label: '全市场扫描', value: radar.scanned_cnt, desc: '每日收盘后逐只过筛', color: 'from-sky-500 to-sky-400' },
+    { label: '评分池扫描', value: radar.scanned_cnt, desc: '硬过滤后逐只六维评分', color: 'from-sky-500 to-sky-400' },
     { label: '初筛通过', value: radar.prefiltered_cnt, desc: '流动性与形态初筛', color: 'from-cyan-500 to-teal-400' },
     { label: '合格候选', value: radar.qualified_cnt, desc: '六维评分达标', color: 'from-amber-500 to-orange-400' },
     { label: '进入观察池', value: radar.watch_cnt, desc: '只留最强的几只', color: 'from-rose-500 to-rose-400' },
@@ -327,7 +327,7 @@ function ScoringSection({ radar }) {
           ))}
         </div>
         <p className="mt-3 text-xs leading-relaxed text-slate-500">
-          条形按平方根缩放。S/A 级才有资格进观察池——
+          条形按平方根缩放。S/A/B 级按分排序进观察池——
           {radar?.scanned_cnt
             ? `昨天 ${radar.scanned_cnt.toLocaleString('zh-CN')} 只里只有 ${(grades.S ?? 0) + (grades.A ?? 0)} 只拿到 A 级以上。`
             : ''}
@@ -352,11 +352,11 @@ function HistorySection({ history }) {
     <div>
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl bg-white/5 p-3">
-          <div className="text-xs text-slate-400">近 {withD1.length} 日次日均收益为正</div>
+          <div className="text-xs text-slate-400">近 {withD1.length} 日首个可卖日均收益为正</div>
           <div className="mt-1 text-xl font-extrabold text-slate-50">{posDays} 天</div>
         </div>
         <div className="rounded-xl bg-white/5 p-3">
-          <div className="text-xs text-slate-400">最佳单日（次日均收益）</div>
+          <div className="text-xs text-slate-400">最佳单日（首个可卖日均收益）</div>
           <div className="mt-1 text-xl font-extrabold text-rose-400">
             {best ? signedRatio(best.avg_d1) : '—'}
             <span className="ml-1 text-xs font-normal text-slate-400">{best?.trade_date?.slice(5)}</span>
@@ -377,7 +377,7 @@ function HistorySection({ history }) {
         </div>
       </div>
 
-      <div className="mb-1 text-xs text-slate-400">观察池次日平均收益（逐日，红涨绿跌）</div>
+      <div className="mb-1 text-xs text-slate-400">观察池首个可卖日平均收益（逐日，红涨绿跌）</div>
       <div className="flex items-stretch gap-1.5">
         {items.map((it) => {
           const v = it.avg_d1
@@ -414,8 +414,8 @@ function HistorySection({ history }) {
               <th className="py-2 pr-3 font-normal">日期</th>
               <th className="py-2 pr-3 font-normal">市场状态</th>
               <th className="py-2 pr-3 font-normal">扫描 / 合格 / 观察</th>
-              <th className="py-2 pr-3 font-normal">次日均收益</th>
-              <th className="py-2 pr-3 font-normal">次日胜率</th>
+              <th className="py-2 pr-3 font-normal">首个可卖日均收益</th>
+              <th className="py-2 pr-3 font-normal">首个可卖日胜率</th>
               <th className="py-2 pr-3 font-normal">3 日均收益</th>
               <th className="py-2 font-normal">3 日胜率</th>
             </tr>
@@ -465,8 +465,8 @@ function AiSection({ market, radar }) {
       title: '一只股票，多个 AI 角色交叉质证',
       body: [
         ['技术面 Agent', '趋势结构与量价配合评分，指出关键支撑/压力位置'],
-        ['资金面 Agent', '主力资金流向与龙虎榜席位，识别一日游风险'],
-        ['风险 Agent', '专门唱反调：高位放量、板块退潮、公告雷区逐项排查'],
+        ['信息面 Agent', '公告与研报信号，识别事件驱动与雷区'],
+        ['风险 Agent', '专门唱反调：ST、业绩、负债、公告雷区逐项排查，可一票否决'],
         ['综合结论', '多空证据加权汇总，给出观察条件而非买卖指令'],
       ],
       note: '脱敏示例：登录后对任意个股一键会诊',
@@ -475,11 +475,11 @@ function AiSection({ market, radar }) {
       tag: 'AI 量价推演',
       title: '入选之后，明天可能怎么走？',
       body: [
-        ['情景推演', '结合历史同类形态，给出强势延续 / 冲高回落 / 破位三种情景'],
+        ['情景推演', '强势延续 / 冲高回落 / 破位下行三种互斥情景，触发条件写明'],
         ['观察条件', '三种价格模型（突破 / 回踩 / 放量启动）自动匹配观察价'],
         ['失效信号', '跌破哪个位置说明判断错了，提前写明，不事后找补'],
       ],
-      note: '脱敏示例：推演基于历史形态统计，非收益承诺',
+      note: '脱敏示例：规则推演强度分，非历史校准概率、非收益承诺',
     },
     {
       tag: 'AI 每日复盘',
