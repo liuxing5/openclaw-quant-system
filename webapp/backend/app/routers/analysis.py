@@ -12,6 +12,12 @@ from ..services import technical
 router = APIRouter(tags=["analysis"])
 
 
+@router.get("/stock-analysis/hot-today")
+def hot_today():
+    """今日市场焦点：最新交易日成交额排行，含数据日与是否今日标注。"""
+    return svc.hot_today()
+
+
 @router.get("/stock-analysis/{code}/multi-level")
 def multi_level(code: str):
     ts_code = svc._norm(code)

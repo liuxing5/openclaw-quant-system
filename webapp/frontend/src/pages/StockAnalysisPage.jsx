@@ -25,7 +25,7 @@ echarts.use([CandlestickChart])
 
 const RECENT_KEY = 'qd.stock.recent'
 
-/** 原站「今日市场焦点」固定标的，缺接口时也总有可点的入口 */
+/** 接口不可用时的固定入口兜底（会明示非当日数据） */
 const HOT_STOCKS = [
   { code: '600519', name: '贵州茅台' },
   { code: '300750', name: '宁德时代' },
@@ -116,6 +116,9 @@ function StockSearchView() {
     { enabled: kw.length > 0 },
   )
   const results = asItems(searchQ.data)
+  const hotQ = useApi(() => api.get('/stock-analysis/hot-today'), [])
+  const hot = hotQ.data?.items?.length ? hotQ.data : null
+  const hotItems = hot ? hot.items : HOT_STOCKS
 
   const pickStock = (code, name) => {
     pushRecent(code, name)
@@ -192,9 +195,9 @@ function StockSearchView() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Card>
-          <SectionHeader title="🔥 今日市场焦点" subtitle="热门资金与高关注标的，点击即可进入分析" />
+          <SectionHeader title="🔥 今日市场焦点" subtitle={hot ? `${hot.basis} · 数据日 ${hot.trade_date}${hot.is_today ? '（今日）' : '（最新交易日，今日数据收盘后更新）'}` : '数据加载中/接口暂不可用，下为固定入口（非当日排行）'} />
           <div className="mt-3 grid grid-cols-2 gap-2">
-            {HOT_STOCKS.map((s) => (
+            {hotItems.map((s) => (
               <button
                 key={s.code}
                 type="button"
@@ -202,7 +205,7 @@ function StockSearchView() {
                 className="rounded-lg border border-slate-100 px-3 py-2 text-left transition hover:border-rose-300 hover:bg-rose-50/60 dark:border-slate-800 dark:hover:border-rose-500/40 dark:hover:bg-rose-500/10"
               >
                 <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">{s.name}</p>
-                <p className="font-mono text-xs tabular-nums text-slate-400">{s.code}</p>
+                <p className="font-mono text-xs tabular-nums text-slate-400">{s.code}{s.pct_chg !== undefined && s.pct_chg !== null ? ` · ${s.pct_chg >= 0 ? '+' : ''}${Number(s.pct_chg).toFixed(2)}%` : ''}</p>
               </button>
             ))}
           </div>
@@ -1019,7 +1022,7 @@ function StockDetailView({ symbol }) {
           <Button loading={projLoading} onClick={runProjection}>
             开始推演
           </Button>
-          <span className="text-[11px] text-slate-400">当前价 {fmtNum(price, 2)} · {proj ? `数据日 ${proj.trade_date}` : '点击开始'}</span>
+          <span className="text-[11px] text-slate-400">当前价 {fmtNum(price, 2)} · {proj ? `数据日 ${proj.trade_date}${proj.data_note ? ` · ${proj.data_note}` : ''} · ${proj.horizon || ''}` : '点击开始'}</span>
         </div>
 
         {proj ? (
@@ -1031,7 +1034,7 @@ function StockDetailView({ symbol }) {
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                 <div className="h-full rounded-full bg-brand-500" style={{ width: `${proj.probability}%` }} />
               </div>
-              <p className="mt-1 text-[10px] text-slate-400">趋势分 {fmtNum(proj.trend_score, 0)} · 量比 {fmtNum(proj.volume_ratio, 2)}</p>
+              <p className="mt-1 text-[10px] text-slate-400">趋势分 {fmtNum(proj.trend_score, 0)} · 量比 {fmtNum(proj.volume_ratio, 2)}（{proj.volume_date || ''}，带方向信号 {fmtNum(proj.volume_signal, 2)}）· ATR {fmtNum(proj.atr14, 2)} · 5日动量 {proj.momentum_5d_pct ?? '—'}%</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
               <p className="mb-2 text-[11px] text-slate-500">推演路径</p>
