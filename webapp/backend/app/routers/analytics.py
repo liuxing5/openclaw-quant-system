@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""匿名访问统计：三站（投研平台 / 需求中心 / 羊毛情报局）共用埋点与汇总。
+"""匿名访问统计：四站（投研平台 / 需求中心 / 羊毛情报局 / 星图聚集地）共用埋点与汇总。
 
     POST /analytics/collect            公开免登录埋点（pageview/heartbeat/click）
     GET  /analytics/summary?days=7     汇总（需请求头 X-Analytics-Token）
@@ -27,7 +27,7 @@ from ..db import execute, query
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
-SITES = ("quant", "demand", "yangmao")
+SITES = ("quant", "demand", "yangmao", "starmap")
 EVENTS = ("pageview", "heartbeat", "click")
 
 # 汇总接口 token 的 sha256（原文只在站长手里，不写进仓库）
@@ -410,7 +410,7 @@ def summary(
     days: int = Query(default=7, ge=1, le=90),
     x_analytics_token: str | None = Header(default=None),
 ):
-    """三站汇总：PV/UV/会话/停留/来源/设备/热门路径与点击/按日趋势/最近会话。"""
+    """四站汇总：PV/UV/会话/停留/来源/设备/热门路径与点击/按日趋势/最近会话。"""
     _check_token(x_analytics_token)
     try:
         _ensure_table()
