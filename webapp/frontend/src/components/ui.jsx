@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 export function Card({ className = '', children, ...rest }) {
   return (
     <section
-      className={`rounded-lg border border-neutral-200 bg-white p-4 ${className}`}
+      className={`glass rounded-2xl p-5 ${className}`}
       {...rest}
     >
       {children}
@@ -23,7 +23,7 @@ export function SectionHeader({ icon = null, title, subtitle, action = null, bad
           </div>
         ) : null}
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
+          <h2 className="text-base font-bold text-slate-50">{title}</h2>
           {subtitle ? (
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>
           ) : null}
@@ -51,7 +51,7 @@ export function Spinner({ label = '加载中' }) {
 
 export function EmptyState({ text = '暂无数据', hint = null }) {
   return (
-    <div className="flex min-h-28 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center dark:border-slate-700 dark:bg-slate-800/40">
+    <div className="flex min-h-28 flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-6 text-center">
       <p className="text-sm text-slate-500 dark:text-slate-400">{text}</p>
       {hint ? <p className="text-xs text-slate-400 dark:text-slate-500">{hint}</p> : null}
     </div>
@@ -104,7 +104,7 @@ export function Badge({ tone = 'slate', children, className = '' }) {
 export function Button({ variant = 'primary', size = 'md', loading = false, className = '', children, ...rest }) {
   const variants = {
     primary:
-      'bg-brand-600 text-white hover:bg-brand-700 disabled:bg-brand-400',
+      'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-lg shadow-brand-600/30 hover:brightness-110 disabled:opacity-60',
     secondary:
       'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
     ghost:
@@ -136,7 +136,7 @@ export function Button({ variant = 'primary', size = 'md', loading = false, clas
 
 export function Tabs({ tabs, value, onChange, className = '' }) {
   return (
-    <div className={`flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800/70 ${className}`}>
+    <div className={`flex flex-wrap gap-1 rounded-xl border border-white/10 bg-white/[0.03] p-1 ${className}`}>
       {tabs.map((t) => {
         const key = t.value ?? t
         const label = t.label ?? t
@@ -148,7 +148,7 @@ export function Tabs({ tabs, value, onChange, className = '' }) {
             onClick={() => onChange(key)}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
               active
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                ? 'bg-gradient-to-r from-brand-600 to-brand-500 text-white shadow-lg shadow-brand-600/25'
                 : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
@@ -165,7 +165,7 @@ export function Select({ value, onChange, options = [], className = '', ...rest 
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 ${className}`}
+      className={`rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-brand-400/60 ${className}`}
       {...rest}
     >
       {options.map((o) => (
@@ -199,9 +199,9 @@ export function Pagination({ page, pageSize, total, onChange }) {
 
 export function StatTile({ label, value, sub = null, tone = null, className = '' }) {
   return (
-    <div className={`rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/50 ${className}`}>
+    <div className={`rounded-2xl border border-white/10 bg-white/[0.04] p-4 ${className}`}>
       <p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p>
-      <p className={`mt-1 text-lg font-semibold tabular-nums ${tone || 'text-slate-900 dark:text-slate-100'}`}>{value}</p>
+      <p className={`mt-1 text-2xl font-extrabold tabular-nums ${tone || 'text-slate-900 dark:text-slate-100'}`}>{value}</p>
       {sub ? <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">{sub}</p> : null}
     </div>
   )
@@ -212,7 +212,7 @@ export function PageShell({ title, subtitle, actions = null, children }) {
     <div className="fade-in-up space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-slate-50 sm:text-[28px]">{title}</h1>
           {subtitle ? <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p> : null}
         </div>
         {actions}

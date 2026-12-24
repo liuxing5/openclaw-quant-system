@@ -55,7 +55,7 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#fafafa]">
+      <div className="grid min-h-screen place-items-center bg-[#080d17]">
         <Spinner label="正在恢复登录状态…" />
       </div>
     )
@@ -63,7 +63,7 @@ export default function App() {
 
   if (location.pathname === '/login' || location.pathname === '/register') {
     return (
-      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#fafafa]"><Spinner label="加载中…" /></div>}>
+      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#080d17]"><Spinner label="加载中…" /></div>}>
         <AuthPage mode={location.pathname === '/register' ? 'register' : 'login'} />
       </Suspense>
     )
@@ -73,7 +73,7 @@ export default function App() {
   // 其余页面仍跳登录（登录后回跳原目标）。
   if (location.pathname === '/public' || (!user && ['/', '/dashboard'].includes(location.pathname))) {
     return (
-      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#fafafa]"><Spinner label="加载中…" /></div>}>
+      <Suspense fallback={<div className="grid min-h-screen place-items-center bg-[#080d17]"><Spinner label="加载中…" /></div>}>
         <PublicPage />
       </Suspense>
     )
@@ -86,7 +86,7 @@ export default function App() {
   const paywall = membership?.status === 'expired' && !['/buy', '/profile'].includes(location.pathname)
   if (paywall) {
     return (
-      <div className="min-h-screen bg-[#fafafa]">
+      <div className="min-h-screen bg-[#080d17]">
         <MembershipModal
           status="expired"
           onRefresh={refresh}

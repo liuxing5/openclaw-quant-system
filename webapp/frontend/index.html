@@ -6,18 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="description" content="投研平台 · 数据一体化 · 股票投研看板" />
     <title>投研平台</title>
-    <script>
-      ;(() => {
-        try {
-          const saved = localStorage.getItem('qd.theme')
-          const dark = saved === 'dark' || (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          if (dark) {
-            document.documentElement.classList.add('dark')
-            document.documentElement.style.colorScheme = 'dark'
-          }
-        } catch {}
-      })()
-    </script>
+    <script>document.documentElement.classList.add("dark");document.documentElement.style.colorScheme="dark"</script>
   </head>
   <body>
     <div id="root"></div>
