@@ -154,7 +154,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     <div>
       <h1>📊 六策略对比选股系统</h1>
       <div class="sub">
-        报告日期: 2026-12-01 | 生成: 2026-12-24 22:06:28
+        报告日期: 2026-12-01 | 生成: 2026-12-24 22:22:17
         <input type="date" class="date-input" id="datePicker" value="2026-12-01" min="2026-01-05" max="2026-12-24" onchange="switchDate(this.value)">
       </div>
     </div>
@@ -486,7 +486,7 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
               <span class="step-pass">0</span>
               
               <span class="rule-inline">14:30后买入；止损=入场价-1ATR（上限8%）；目标=入场价+2ATR；盈亏比≥2:1</span>
-            </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-12-23 · 候选 414 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-24（北京时间） · 数据截止 2026-12-23</div></div>
+            </div><div style="font-size:.7rem;color:var(--text-secondary);margin-top:10px;">📈 历史候选前向收益（重算口径）<br>样本 2026-01-05 ~ 2026-12-18 · 候选 413 只 · T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)<div style="font-size:.64rem;color:var(--text-secondary);margin-top:2px;">生成于 2026-12-24（北京时间） · 数据截止 2026-12-23</div></div>
     <div style="overflow-x:auto;margin:8px 0;">
     <div style="font-size:.7rem;color:var(--text-secondary);margin-bottom:4px;">前向收益统计</div>
     <table style="width:100%;font-size:.68rem;border-collapse:collapse;white-space:nowrap;">
@@ -497,50 +497,50 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     <tbody>
         <tr>
           <td><strong>10日</strong></td>
-          <td>400</td>
-          <td style="color:#f85149"><strong>39.2%</strong></td>
-          <td>-2.24%</td>
-          <td>-3.42%</td>
-          <td>0.0%</td>
-          <td>0.0%</td>
-          <td>-0.60</td>
-          <td>-1.62%</td>
-          <td style="color:#f85149">-0.61%</td>
-          <td>n=20 -4.57% t=-0.99</td>
-        </tr>
-        <tr>
-          <td><strong>20日</strong></td>
-          <td>395</td>
-          <td style="color:#f85149"><strong>35.9%</strong></td>
-          <td>-3.48%</td>
+          <td>402</td>
+          <td style="color:#f85149"><strong>30.8%</strong></td>
+          <td>-3.24%</td>
           <td>-6.27%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.47</td>
-          <td>-2.98%</td>
-          <td style="color:#f85149">-0.50%</td>
-          <td>n=10 +0.39% t=0.04</td>
+          <td>0.12</td>
+          <td>+2.34%</td>
+          <td style="color:#f85149">-5.58%</td>
+          <td>n=20 -7.59% t=-1.74</td>
+        </tr>
+        <tr>
+          <td><strong>20日</strong></td>
+          <td>401</td>
+          <td style="color:#f85149"><strong>30.2%</strong></td>
+          <td>-1.53%</td>
+          <td>-8.43%</td>
+          <td>0.0%</td>
+          <td>0.0%</td>
+          <td>0.26</td>
+          <td>+7.89%</td>
+          <td style="color:#f85149">-9.42%</td>
+          <td>n=10 -6.65% t=-0.61</td>
         </tr>
         <tr>
           <td><strong>60日</strong></td>
-          <td>339</td>
-          <td style="color:#f85149"><strong>32.2%</strong></td>
-          <td>-8.72%</td>
-          <td>-16.32%</td>
+          <td>347</td>
+          <td style="color:#f85149"><strong>33.7%</strong></td>
+          <td>-6.02%</td>
+          <td>-9.01%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.39</td>
-          <td>-11.64%</td>
-          <td style="color:#3fb950">+2.93%</td>
-          <td>n=3 -22.73% t=-1.42</td>
+          <td>-0.24</td>
+          <td>-9.30%</td>
+          <td style="color:#3fb950">+3.28%</td>
+          <td>n=3 -16.31% t=-0.82</td>
         </tr></tbody>
     </table>
     <div style="font-size:.62rem;color:var(--text-secondary);margin-top:4px;">
       含交易成本 0.25%（买 0.10%+卖 0.15%） · 基准=全市场等权同窗口 · 非重叠=窗口不重叠的独立子样本
       （价格为前复权价）<br>* p&lt;0.05，** p&lt;0.01；t 检验用 Student-t 分布，按评估日聚类（同日截面相关聚合为日均值）并以 日数//窗口 校正重叠；n_eff&lt;10 标注&#x27;低功效&#x27;不作显著性结论；多重比较未校正，参数与评估同区间，p 值偏乐观
     </div>
-    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.25 · 20日 t=-0.10（低功效） · 60日 t=0.07（低功效）</div>
-    </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 11 · 无入场价 1 · 无出场价 2</div></div>
+    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.13 · 20日 t=-0.00（低功效） · 60日 t=0.06（低功效）</div>
+    </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 10 · 无入场价 1 · 无出场价 0</div></div>
       
       <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ 漏斗候选日期 <strong>2026-12-01</strong> · 滞后 <strong>23</strong> 天（非当日数据，回看窗口 7 天）</div>
       
@@ -584,50 +584,50 @@ body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-seri
     <tbody>
         <tr>
           <td><strong>10日</strong></td>
-          <td>2610</td>
-          <td style="color:#f85149"><strong>39.6%</strong></td>
-          <td>-1.30%</td>
-          <td>-5.18%</td>
+          <td>2623</td>
+          <td style="color:#f85149"><strong>39.8%</strong></td>
+          <td>+8.49%</td>
+          <td>-4.90%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.48</td>
-          <td>-0.99%</td>
-          <td style="color:#f85149">-0.31%</td>
-          <td>n=21 -6.70% t=-1.39</td>
+          <td>0.41</td>
+          <td>+6.58%</td>
+          <td style="color:#3fb950">+1.90%</td>
+          <td>n=21 -7.75% t=-1.69</td>
         </tr>
         <tr>
           <td><strong>20日</strong></td>
-          <td>2602</td>
-          <td style="color:#f85149"><strong>34.7%</strong></td>
-          <td>-3.79%</td>
-          <td>-10.64%</td>
+          <td>2608</td>
+          <td style="color:#f85149"><strong>39.1%</strong></td>
+          <td>+9.17%</td>
+          <td>-7.40%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.61</td>
-          <td>-2.78%</td>
-          <td style="color:#f85149">-1.01%</td>
-          <td>n=11 +4.90% t=0.36</td>
+          <td>0.27</td>
+          <td>+7.20%</td>
+          <td style="color:#3fb950">+1.96%</td>
+          <td>n=11 +13.19% t=0.53</td>
         </tr>
         <tr>
           <td><strong>60日</strong></td>
-          <td>2124</td>
-          <td style="color:#f85149"><strong>21.3%</strong></td>
-          <td>-16.76%</td>
-          <td>-32.97%</td>
+          <td>2134</td>
+          <td style="color:#f85149"><strong>26.3%</strong></td>
+          <td>-10.41%</td>
+          <td>-19.99%</td>
           <td>0.0%</td>
           <td>0.0%</td>
-          <td>-0.77</td>
-          <td>-10.58%</td>
-          <td style="color:#f85149">-6.18%</td>
-          <td>n=3 +22.11% t=0.46</td>
+          <td>-0.32</td>
+          <td>-7.15%</td>
+          <td style="color:#f85149">-3.26%</td>
+          <td>n=3 +1.87% t=0.06</td>
         </tr></tbody>
     </table>
     <div style="font-size:.62rem;color:var(--text-secondary);margin-top:4px;">
       含交易成本 0.25%（买 0.10%+卖 0.15%） · 基准=全市场等权同窗口 · 非重叠=窗口不重叠的独立子样本
       （价格为前复权价）<br>* p&lt;0.05，** p&lt;0.01；t 检验用 Student-t 分布，按评估日聚类（同日截面相关聚合为日均值）并以 日数//窗口 校正重叠；n_eff&lt;10 标注&#x27;低功效&#x27;不作显著性结论；多重比较未校正，参数与评估同区间，p 值偏乐观
     </div>
-    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.24 · 20日 t=-0.29 · 60日 t=-0.33（低功效）</div>
-    </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 0 · 无入场价 249 · 无出场价 13</div></div>
+    <div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">超额显著性（按信号日配对差分·按日聚类 t）：10日 t=-0.26 · 20日 t=-0.52 · 60日 t=-0.35（低功效）</div>
+    </div><div style="font-size:.62rem;color:var(--text-secondary);margin-top:2px;">10日口径剔除样本：超范围 0 · 无入场价 249 · 无出场价 0</div></div>
       <h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">候选标的 (0只)</h3>
       <div style="font-size:.66rem;color:#f85149;margin:4px 0 6px;">⚠ LLM多源候选日期 <strong>2026-12-01</strong> · 滞后 <strong>23</strong> 天（非当日数据，回看窗口 7 天）</div>
       <div class="cards-grid"><div class="empty-state"><div class="empty-icon" aria-hidden="true">🤖</div><div class="empty-title">本期无 LLM 候选</div><div class="empty-desc">多源信号已聚合，但没有达到入选阈值</div><div class="empty-meta">等待下一批新闻/研报信号</div></div></div>
