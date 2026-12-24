@@ -11,6 +11,90 @@ import { fmtAmount, fmtNum, fmtPct, pctTone, ratioPct } from '../lib/format.js'
  * 个股名单、买卖点与完整雷达需注册登录后查看。
  */
 
+/* ---------------- 匿名访问统计埋点 ----------------
+ * 只上报随机 visitor/session id、路径、来源、设备类型与停留时长，
+ * 不采集个人身份；上报失败静默忽略，绝不影响页面。 */
+const ANALYTICS_URL = '/api/v1/analytics/collect'
+
+function randomId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID()
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+}
+
+function storedId(storage, key) {
+  try {
+    let id = storage.getItem(key)
+    if (!id) {
+      id = randomId()
+      storage.setItem(key, id)
+    }
+    return id
+  } catch {
+    return randomId() // 隐私模式等 storage 不可用时退化为临时 id
+  }
+}
+
+function deviceType() {
+  const ua = navigator.userAgent || ''
+  if (/iPad|Tablet/i.test(ua)) return 'tablet'
+  if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'mobile'
+  return 'desktop'
+}
+
+function sendAnalytics(event, { durationSec = 0, target, beacon = false } = {}) {
+  try {
+    const payload = JSON.stringify({
+      site: 'quant',
+      event,
+      visitor_id: storedId(window.localStorage, 'qd.analytics.visitor_id'),
+      session_id: storedId(window.sessionStorage, 'qd.analytics.session_id'),
+      path: window.location.pathname,
+      referrer: document.referrer || '',
+      device: deviceType(),
+      duration_sec: Math.round(durationSec),
+      target: target || '',
+    })
+    if (beacon && navigator.sendBeacon) {
+      // text/plain 避免跨域预检；后端按 JSON 解析 body
+      navigator.sendBeacon(ANALYTICS_URL, new Blob([payload], { type: 'text/plain' }))
+      return
+    }
+    fetch(ANALYTICS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    /* 埋点失败不影响页面 */
+  }
+}
+
+function useAnalytics() {
+  useEffect(() => {
+    const startedAt = Date.now()
+    const elapsed = () => (Date.now() - startedAt) / 1000
+    sendAnalytics('pageview')
+    const timer = window.setInterval(
+      () => sendAnalytics('heartbeat', { durationSec: elapsed() }),
+      15000,
+    )
+    const finalBeat = () =>
+      sendAnalytics('heartbeat', { durationSec: elapsed(), beacon: true })
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') finalBeat()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('beforeunload', finalBeat)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('beforeunload', finalBeat)
+      finalBeat() // SPA 内跳走（如点注册）也上报最终停留
+    }
+  }, [])
+}
+
 /** 小数收益（0.0102）→ 带符号百分比（+1.02%） */
 function signedRatio(v, digits = 2) {
   if (v === null || v === undefined || Number.isNaN(Number(v))) return '—'
@@ -34,10 +118,11 @@ function Section({ title, sub, children }) {
   )
 }
 
-function Cta({ children }) {
+function Cta({ children, target = 'register_cta' }) {
   return (
     <Link
       to="/register"
+      onClick={() => sendAnalytics('click', { target })}
       className="inline-block rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-7 py-3 text-base font-semibold text-white shadow-lg shadow-brand-600/30 transition hover:brightness-110"
     >
       {children || '注册免费试用 →'}
@@ -153,7 +238,7 @@ function Hero({ radar, market }) {
         </div>
 
         <div className="mt-7 flex flex-wrap items-center gap-4">
-          <Cta>免费看今日观察池名单 →</Cta>
+          <Cta target="register_hero">免费看今日观察池名单 →</Cta>
           <span className="text-xs text-slate-400">注册即享免费试用 · 不荐股、不喊单，只给数据与验证</span>
         </div>
       </div>
@@ -501,6 +586,7 @@ function StrategySection({ strategies, radar }) {
 /* ---------------- 页面 ---------------- */
 
 export default function PublicPage() {
+  useAnalytics()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
 
@@ -545,6 +631,7 @@ export default function PublicPage() {
             </Link>
             <Link
               to="/register"
+              onClick={() => sendAnalytics('click', { target: 'register_header' })}
               className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500"
             >
               注册免费试用
@@ -595,12 +682,13 @@ export default function PublicPage() {
             先看数据和验证，再决定要不要留下来。
           </p>
           <div className="mt-5">
-            <Cta />
+            <Cta target="register_bottom" />
           </div>
         </div>
 
         <footer className="mt-8 pb-4 text-center text-xs leading-relaxed text-slate-500">
           <div>{data?.disclaimer || '本平台仅提供数据辅助分析，不构成投资建议。股市有风险，投资需谨慎，操作盈亏自负。'}</div>
+          <div className="mt-1">本站匿名统计访问量与停留时长，不采集个人身份信息。</div>
           <div className="mt-1">
             站长 X：
             <a
