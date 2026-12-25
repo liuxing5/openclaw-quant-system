@@ -165,7 +165,7 @@ export default function CockpitPage() {
           <Falls animate={animate} />
         </AnimCard>
 
-        <AnimCard label={`指数 · 近30日收盘曲线`} sub="曲线为日线收盘真实值，末点今日实时">
+        <AnimCard label="指数 · 收盘曲线" sub={`近${Math.max(0, ...(frame?.indexes || []).map((i) => (i.curve || []).length))}日收盘真实值，末点今日实时`}>
           <div className="mt-1 space-y-1">
             {(frame?.indexes || []).map((i) => (
               <div key={i.name} className="flex items-center gap-2 text-[13px]">
