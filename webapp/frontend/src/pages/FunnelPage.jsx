@@ -27,7 +27,7 @@ function StepsFunnel({ steps }) {
           <div key={i} className="grid grid-cols-[110px_1fr_auto] items-center gap-3 max-sm:grid-cols-[84px_1fr_auto]">
             <div className="truncate text-[13px] text-slate-300" title={s.name}>{s.name}</div>
             <div className="h-6 overflow-hidden rounded-md bg-white/5">
-              <div className="flex h-full items-center rounded-md bg-gradient-to-r from-sky-500/70 to-violet-500/70 px-2 text-xs font-semibold text-white transition-all"
+              <div className="flex h-full items-center rounded-md bg-gradient-to-r from-sky-500/70 to-teal-400/70 px-2 text-xs font-semibold text-white transition-all"
                 style={{ width: `${w}%` }}>{s.pass || '—'}</div>
             </div>
             <div className="text-xs text-slate-500">{s.eliminated ? `淘汰 ${s.eliminated}` : ''}</div>

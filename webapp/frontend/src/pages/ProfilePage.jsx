@@ -112,7 +112,7 @@ export default function ProfilePage() {
             {/* 头像 + 基本身份 */}
             <Card>
               <div className="flex flex-wrap items-center gap-4">
-                <div className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-violet-500 text-2xl font-bold text-white shadow-md">
+                <div className="grid size-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-teal-400 text-2xl font-bold text-white shadow-md">
                   {initial}
                 </div>
                 <div className="min-w-0">

@@ -8,7 +8,7 @@ import { api } from '../lib/api.js'
  * 数据：/public/overview history 聚合（真实回填结果，样本量明示）。
  */
 const pct = (v) => (v == null ? '待回填' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(2)}%`)
-const tone = (v) => (v == null ? 'text-slate-500' : v >= 0 ? 'text-[#ff5a5a]' : 'text-[#2fd67c]')
+const tone = (v) => (v == null ? 'text-slate-500' : v >= 0 ? 'text-[#f6465d]' : 'text-[#2ebd85]')
 
 export default function BackfillPanel({ items: itemsProp = null, compact = false }) {
   const [items, setItems] = useState(itemsProp)

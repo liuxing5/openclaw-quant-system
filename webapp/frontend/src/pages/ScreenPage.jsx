@@ -15,7 +15,7 @@ import {
  * 失败保留上帧明示时间；估算/暂无明示，不编造。 */
 
 const symbolOf = (code) => (/^[69]/.test(code || '') ? `sh${code}` : `sz${code}`)
-const tone = (v) => (v == null || v === 0 ? 'text-slate-400' : v > 0 ? 'text-[#ff5a5a]' : 'text-[#2fd67c]')
+const tone = (v) => (v == null || v === 0 ? 'text-slate-400' : v > 0 ? 'text-[#f6465d]' : 'text-[#2ebd85]')
 
 export default function ScreenPage() {
   const navigate = useNavigate()
@@ -107,14 +107,14 @@ export default function ScreenPage() {
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {/* 市场定性 */}
         <section className={`${verdict?.tone === 'hot' ? 'anim-hero-hot' : 'anim-hero'} relative col-span-2 overflow-hidden rounded-2xl border border-white/10 p-4 text-left`}>
-          <div className="text-[11px] tracking-[0.12em] text-slate-400">今日定性</div>
-          <div className="text-4xl font-extrabold tracking-wide text-slate-50 [text-shadow:0_0_26px_rgba(80,180,255,.55)] sm:text-5xl">
+          <div className="kicker">今日定性 · VERDICT</div>
+          <div className="relative text-4xl font-black tracking-wide text-slate-50 [text-shadow:0_0_26px_rgba(56,189,248,.45)] sm:text-5xl">
             {verdict?.label || radar?.market_state || '数据暂无'}
           </div>
           <div className="mt-2 text-xs leading-relaxed text-slate-300">
             {br?.amount ? <>成交 <b className="text-slate-50">{fmtAmount(br.amount)}</b></> : '成交暂无'}
-            {topIn && <> · 钱躲{topIn.name} <span className="text-[#ff5a5a]">+{(topIn.net_inflow / 1e8).toFixed(1)}亿</span>（估算）</>}
-            {topOut && <> · {topOut.name}抽血 <span className="text-[#2fd67c]">{(topOut.net_inflow / 1e8).toFixed(1)}亿</span></>}
+            {topIn && <> · 钱躲{topIn.name} <span className="text-[#f6465d]">+{(topIn.net_inflow / 1e8).toFixed(1)}亿</span>（估算）</>}
+            {topOut && <> · {topOut.name}抽血 <span className="text-[#2ebd85]">{(topOut.net_inflow / 1e8).toFixed(1)}亿</span></>}
           </div>
           <div className="mt-1 text-[11px] text-slate-500">{verdict?.basis}</div>
         </section>
@@ -123,7 +123,7 @@ export default function ScreenPage() {
           sub={lu ? `跌停 = 涨停 ${(ld / lu).toFixed(1)}×` : '涨停暂无'}>
           <Alarm danger={ld >= Math.max(30, lu * 2)} />
           <div className="text-center">
-            <CountNum value={br?.limit_down} animate={animate} className="text-4xl font-extrabold text-[#2fd67c]" />
+            <CountNum value={br?.limit_down} animate={animate} className="text-4xl font-extrabold text-[#2ebd85]" />
             <span className="ml-1 text-xs text-slate-400">跌停</span>
           </div>
         </AnimCard>
@@ -157,7 +157,7 @@ export default function ScreenPage() {
           sub={senti ? `${senti.level || ''} · 封板率 ${br?.seal_rate != null ? `${(br.seal_rate * 100).toFixed(0)}%` : '暂无'}` : '情绪暂无'}>
           <Gauge score={senti?.score} animate={animate} />
           <div className="text-center">
-            <CountNum value={senti?.score} decimals={1} animate={animate} className="text-3xl font-extrabold text-[#ffb84d]" />
+            <CountNum value={senti?.score} decimals={1} animate={animate} className="text-3xl font-extrabold text-[#f0b90b]" />
           </div>
         </AnimCard>
 
@@ -183,7 +183,7 @@ export default function ScreenPage() {
           <HBars animate={animate}
             rows={['S', 'A', 'B', 'C', 'D'].map((g) => ({
               label: `${g} 级`, n: grades[g] ?? 0,
-              color: { S: '#ff3b3b', A: '#ff7a5a', B: '#ffb84d', C: '#3b82f6', D: '#475569' }[g],
+              color: { S: '#ff3b3b', A: '#ff7a5a', B: '#f0b90b', C: '#3b82f6', D: '#475569' }[g],
             }))}
             fmt={(v) => `${v}只`} />
         </AnimCard>
@@ -207,7 +207,7 @@ export default function ScreenPage() {
           sub={strategies ? `共 ${strategies.total_strategies} 个 · 近${strategies.window_days}日运行 ${strategies.runs_30d} 次 · 命中 ${strategies.total_hits_30d}` : '策略数据暂无'}>
           <HeatDots active={radar?.active_strategies || 0} inactive={radar?.inactive_strategies || 0} animate={animate} />
           <div className="mt-2 text-xs text-slate-400">
-            <span className="text-[#ff8a8a]">■ 活跃 {radar?.active_strategies ?? '—'}</span>
+            <span className="text-[#ff8fa0]">■ 活跃 {radar?.active_strategies ?? '—'}</span>
             <span className="ml-3 text-slate-500">■ 停用 {radar?.inactive_strategies ?? '—'}</span>
           </div>
         </AnimCard>
@@ -233,7 +233,7 @@ export default function ScreenPage() {
         </AnimCard>
 
         <AnimCard label="跌停瀑布" onClick={() => navigate('/limit-ladder')}
-          sub={<>跌≥7% <b className="text-[#2fd67c]">{(br?.histogram || []).filter((x) => ['跌≥7%', '跌停'].includes(x.label)).reduce((s, x) => s + x.count, 0) || '暂无'}</b> 家</>}>
+          sub={<>跌≥7% <b className="text-[#2ebd85]">{(br?.histogram || []).filter((x) => ['跌≥7%', '跌停'].includes(x.label)).reduce((s, x) => s + x.count, 0) || '暂无'}</b> 家</>}>
           <Falls animate={animate} />
         </AnimCard>
 
@@ -315,15 +315,15 @@ export default function ScreenPage() {
                 onPick={pickStock} />
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <div className="text-xs text-[#ff8a8a]">净流入 Top · 点个股看详情</div>
+                  <div className="text-xs text-[#ff8fa0]">净流入 Top · 点个股看详情</div>
                   <HBars animate={animate} onPick={pickStock}
-                    rows={sectorData.inflow.map((st) => ({ ...st, label: st.name, n: st.net_inflow / 1e8, color: '#ff5a5a', extra: fmtPct(st.pct_chg) }))}
+                    rows={sectorData.inflow.map((st) => ({ ...st, label: st.name, n: st.net_inflow / 1e8, color: '#f6465d', extra: fmtPct(st.pct_chg) }))}
                     fmt={(v) => `+${v.toFixed(2)}亿`} />
                 </div>
                 <div>
-                  <div className="text-xs text-[#7ce8ab]">净流出 Top · 点个股看详情</div>
+                  <div className="text-xs text-[#7dffc9]">净流出 Top · 点个股看详情</div>
                   <HBars animate={animate} onPick={pickStock}
-                    rows={sectorData.outflow.map((st) => ({ ...st, label: st.name, n: st.net_inflow / 1e8, color: '#2fd67c', extra: fmtPct(st.pct_chg) }))}
+                    rows={sectorData.outflow.map((st) => ({ ...st, label: st.name, n: st.net_inflow / 1e8, color: '#2ebd85', extra: fmtPct(st.pct_chg) }))}
                     fmt={(v) => `${v.toFixed(2)}亿`} />
                 </div>
               </div>
@@ -363,7 +363,7 @@ export default function ScreenPage() {
                   <HBars animate={animate}
                     rows={Object.entries(stockData.flow.tiers).map(([k, v]) => {
                       const net = (v.in || 0) - (v.out || 0)
-                      return { label: k, n: net / 1e8, color: net >= 0 ? '#ff5a5a' : '#2fd67c' }
+                      return { label: k, n: net / 1e8, color: net >= 0 ? '#f6465d' : '#2ebd85' }
                     })}
                     fmt={(v) => `${v >= 0 ? '+' : ''}${v.toFixed(2)}亿`} />
                 ) : <p className="py-8 text-center text-sm text-slate-400">拆分暂无</p>}
@@ -371,7 +371,7 @@ export default function ScreenPage() {
                   <div className="mt-3 space-y-1 text-xs">
                     {stockData.bloggers.actions.map((a, i) => (
                       <div key={i} className="flex flex-wrap gap-x-2">
-                        <span className={a.side === 'buy' ? 'text-[#ff8a8a]' : 'text-[#7ce8ab]'}>{a.side === 'buy' ? '买入' : '卖出'}</span>
+                        <span className={a.side === 'buy' ? 'text-[#ff8fa0]' : 'text-[#7dffc9]'}>{a.side === 'buy' ? '买入' : '卖出'}</span>
                         <span className="text-slate-200">{a.display_name}</span>
                         <span className="text-slate-500">权重{a.weight} · {a.date} {a.timing === 'postclose' ? '盘后晒单' : a.timing === 'pre' ? '盘前发帖' : '盘中发帖'}{a.t_est ? ' · 时间估算' : ''}</span>
                       </div>
@@ -394,7 +394,7 @@ export default function ScreenPage() {
               const net = (r.buy_weight || 0) - (r.sell_weight || 0)
               return {
                 ...r, label: r.name, n: net,
-                color: net >= 0 ? '#ff5a5a' : '#2fd67c',
+                color: net >= 0 ? '#f6465d' : '#2ebd85',
                 extra: `买${r.buy_n}人/${r.buy_weight} 卖${r.sell_n}人/${r.sell_weight}${r.suspect_cluster ? ' · 疑似同源未核实' : ''}`,
               }
             })}

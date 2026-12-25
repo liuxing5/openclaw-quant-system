@@ -123,7 +123,7 @@ function Cta({ children, target = 'register_cta' }) {
     <Link
       to="/register"
       onClick={() => sendAnalytics('click', { target })}
-      className="inline-block rounded-[18px] bg-gradient-to-br from-sky-400 via-brand-500 to-violet-500 px-8 py-4 text-lg font-bold text-white shadow-[0_16px_38px_-10px_rgba(56,189,248,0.85),inset_0_1px_0_rgba(255,255,255,0.45)] transition hover:-translate-y-0.5 hover:brightness-110"
+      className="inline-block rounded-[18px] bg-gradient-to-br from-sky-400 via-sky-500 to-teal-400 px-8 py-4 text-lg font-bold text-white shadow-[0_16px_38px_-10px_rgba(56,189,248,0.85),inset_0_1px_0_rgba(255,255,255,0.45)] transition hover:-translate-y-0.5 hover:brightness-110"
     >
       {children || '注册免费试用 →'}
     </Link>

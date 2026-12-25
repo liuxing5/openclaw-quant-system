@@ -59,7 +59,7 @@ export default function PageHero({ kind, title }) {
       </AnimCard>,
       <AnimCard key="gr" label="评级分布" sub="S/A/B/C/D 真实计数">
         <HBars animate={animate} rows={['S', 'A', 'B', 'C', 'D'].map((g) => ({
-          label: `${g}级`, n: grades[g] || 0, color: g === 'S' ? RED : g === 'A' ? '#ffb84d' : '#3b82f6',
+          label: `${g}级`, n: grades[g] || 0, color: g === 'S' ? RED : g === 'A' ? '#f0b90b' : '#3b82f6',
         }))} />
       </AnimCard>,
       <AnimCard key="ai" label="AI 复核" sub="观察池待分析">
@@ -81,7 +81,7 @@ export default function PageHero({ kind, title }) {
     const models = radar?.model_counts || {}
     cards.push(
       <AnimCard key="m" label="平台甄选策略命中" sub={`报告日 ${d.funnel?.report_date || '暂无'} · 观察名单非买入推荐`}>
-        <HBars animate={animate} rows={Object.entries(models).map(([k, v]) => ({ label: k, n: v, color: '#a78bfa' }))} />
+        <HBars animate={animate} rows={Object.entries(models).map(([k, v]) => ({ label: k, n: v, color: '#2dd4bf' }))} />
       </AnimCard>,
       <AnimCard key="fn" label="雷达漏斗" sub="全市场→观察池">
         <FunnelAnim animate={animate} stages={[
@@ -93,7 +93,7 @@ export default function PageHero({ kind, title }) {
         <HBars animate={animate} rows={['S', 'A', 'B', 'C', 'D'].map((g) => ({ label: `${g}级`, n: grades[g] || 0, color: g === 'S' ? RED : '#3b82f6' }))} />
       </AnimCard>,
       <AnimCard key="cand" label="各策略候选数" sub="真实报告计数">
-        <HBars animate={animate} rows={(d.funnel?.strategies || []).map((x) => ({ label: (x.name || '').replace(/^[^\u4e00-\u9fa5]+/, '').slice(0, 8), n: x.candidate_count || 0, color: '#ffb84d' }))} />
+        <HBars animate={animate} rows={(d.funnel?.strategies || []).map((x) => ({ label: (x.name || '').replace(/^[^\u4e00-\u9fa5]+/, '').slice(0, 8), n: x.candidate_count || 0, color: '#f0b90b' }))} />
       </AnimCard>,
     )
   }
@@ -151,7 +151,7 @@ export default function PageHero({ kind, title }) {
       <AnimCard key="d2" label="事后 d2/d3" sub="真实均值 %">
         <HBars animate={animate} fmt={(v) => `${Number(v).toFixed(2)}%`} rows={[
           { label: 'd1', n: (hist.at(-1)?.avg_d1 ?? 0) * 100, color: RED },
-          { label: 'd2', n: (hist.at(-1)?.avg_d2 ?? 0) * 100, color: '#ffb84d' },
+          { label: 'd2', n: (hist.at(-1)?.avg_d2 ?? 0) * 100, color: '#f0b90b' },
           { label: 'd3', n: (hist.at(-1)?.avg_d3 ?? 0) * 100, color: '#38bdf8' },
         ]} />
       </AnimCard>,
@@ -186,7 +186,7 @@ export default function PageHero({ kind, title }) {
         <Steps tiers={tiers} animate={animate} />
       </AnimCard>,
       <AnimCard key="top" label="最高板" sub={tiers[0]?.members?.[0]?.name || '暂无'}>
-        <div className="py-6 text-center text-5xl font-extrabold text-[#ff5a5a]">
+        <div className="py-6 text-center text-5xl font-extrabold text-[#f6465d]">
           <CountNum value={tiers[0]?.streak || 0} animate={animate} /><span className="text-base">连板</span>
         </div>
       </AnimCard>,

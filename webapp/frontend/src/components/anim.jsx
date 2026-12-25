@@ -3,9 +3,9 @@ import React, { useEffect, useRef, useState } from 'react'
 /** 全动画大屏共享视觉组件：每维度一种动画，文字只留标签+关键数字。
  * 数据全部由调用方传入真实接口值；估算/暂无由调用方明示，本文件不编造。 */
 
-export const RED = '#ff5a5a'
-export const GREEN = '#2fd67c'
-export const AMBER = '#ffb84d'
+export const RED = '#f6465d'
+export const GREEN = '#2ebd85'
+export const AMBER = '#f0b90b'
 export const reducedMotion = () =>
   typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -42,9 +42,9 @@ export function AnimCard({ label, sub, children, onClick, className = '' }) {
   return (
     <Tag
       onClick={onClick}
-      className={`glass relative overflow-hidden rounded-2xl p-3 text-left sm:p-4 ${onClick ? 'cursor-pointer transition hover:border-white/30' : ''} ${className}`}
+      className={`glass glass-card relative overflow-hidden rounded-2xl p-3 text-left sm:p-4 ${onClick ? 'cursor-pointer transition hover:border-white/30' : ''} ${className}`}
     >
-      <div className="text-[11px] tracking-[0.12em] text-slate-400">{label}</div>
+      <div className="kicker !text-[11px]">{label}</div>
       {children}
       {sub && <div className="mt-1 text-[11px] leading-relaxed text-slate-400">{sub}</div>}
       {onClick && <div className="absolute right-3 top-3 text-[11px] text-slate-500">详情 ›</div>}
@@ -152,21 +152,21 @@ export function Tug({ up, down, animate = true }) {
     <div>
       <div className="mt-3 flex h-9 overflow-hidden rounded-lg">
         <div style={{ width: `${w}%`, transition: animate ? 'width 1.6s cubic-bezier(.2,.9,.3,1)' : 'none' }}
-          className="bg-gradient-to-r from-red-900 to-[#ff5a5a]" />
+          className="bg-gradient-to-r from-red-900 to-[#f6465d]" />
         <div style={{ width: `${100 - w}%`, transition: animate ? 'width 1.6s cubic-bezier(.2,.9,.3,1)' : 'none' }}
-          className="bg-gradient-to-r from-[#2fd67c] to-emerald-900" />
+          className="bg-gradient-to-r from-[#2ebd85] to-emerald-900" />
       </div>
       <div className="mt-1 flex items-baseline justify-between font-extrabold">
-        <span className="text-xl text-[#ff5a5a]">▲ <CountNum value={up} animate={animate} /></span>
+        <span className="text-xl text-[#f6465d]">▲ <CountNum value={up} animate={animate} /></span>
         <span className="text-[11px] font-normal text-slate-400">上涨 {total ? upPct.toFixed(1) : '—'}%</span>
-        <span className="text-xl text-[#2fd67c]"><CountNum value={down} animate={animate} /> ▼</span>
+        <span className="text-xl text-[#2ebd85]"><CountNum value={down} animate={animate} /> ▼</span>
       </div>
     </div>
   )
 }
 
-const HIST_COLORS = ['#ff3b3b', '#ff5a5a', '#ff7a5a', '#ff9a76', '#ffb199', '#8fa3bd',
-  '#7ce8ab', '#2fd67c', '#17a85c', '#0d8a46', '#065f2e']
+const HIST_COLORS = ['#ff3b3b', '#f6465d', '#ff7a5a', '#ff9a76', '#ffb199', '#8fa3bd',
+  '#7dffc9', '#2ebd85', '#17a85c', '#0d8a46', '#065f2e']
 
 /** 涨跌分布直方图：柱子生长 */
 export function HistBars({ histogram, animate = true }) {
@@ -322,7 +322,7 @@ export function ParticleFlow({ items, centerLabel = '全市场', animate = true,
       ctx.strokeStyle = nd.net > 0 ? 'rgba(255,90,90,.35)' : 'rgba(47,214,124,.35)'
       ctx.lineWidth = Math.max(1.2, (Math.abs(nd.net) / maxAbs) * 7)
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(mx, my, nd.x, nd.y); ctx.stroke()
-      ctx.fillStyle = nd.net > 0 ? '#ff8a8a' : '#7ce8ab'
+      ctx.fillStyle = nd.net > 0 ? '#ff8fa0' : '#7dffc9'
       ctx.font = `${Math.max(10, w * 0.024)}px sans-serif`
       ctx.fillText(`${nd.name} ${nd.net > 0 ? '+' : ''}${(nd.net / 1e8).toFixed(1)}亿`, nd.x, nd.y - 10)
       const capNow = w < 640 ? Math.min(300, cap) : cap
@@ -338,7 +338,7 @@ export function ParticleFlow({ items, centerLabel = '全市场', animate = true,
       const mx = (cx + p.nd.x) / 2; const my = (cy + p.nd.y) / 2 - h * 0.07
       const px = mt * mt * cx + 2 * mt * q * mx + q * q * p.nd.x
       const py = mt * mt * cy + 2 * mt * q * my + q * q * p.nd.y
-      ctx.fillStyle = p.nd.net > 0 ? '#ff6a6a' : GREEN
+      ctx.fillStyle = p.nd.net > 0 ? '#f6465d' : GREEN
       ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill()
     })
     return animate && !document.hidden
@@ -368,8 +368,8 @@ export function ScaleBalance({ buyW = 0, sellW = 0, buyLabel, sellLabel, animate
         <line x1="25" y1="34" x2="175" y2="34" stroke="#8fa3bd" strokeWidth="3" />
         <circle cx="25" cy="54" r={buyR} fill={RED} opacity="0.9" />
         <circle cx="175" cy="54" r={sellR} fill={GREEN} opacity="0.9" />
-        <text x="25" y="92" fill="#ff8a8a" fontSize="11" textAnchor="middle">{buyLabel}</text>
-        <text x="175" y="92" fill="#7ce8ab" fontSize="11" textAnchor="middle">{sellLabel}</text>
+        <text x="25" y="92" fill="#ff8fa0" fontSize="11" textAnchor="middle">{buyLabel}</text>
+        <text x="175" y="92" fill="#7dffc9" fontSize="11" textAnchor="middle">{sellLabel}</text>
       </g>
       <polygon points="100,86 88,108 112,108" fill="#33507e" />
     </svg>
@@ -447,7 +447,7 @@ export function HeatDots({ active = 0, inactive = 0, animate = true }) {
     <div className="mt-3 flex flex-wrap gap-1.5" role="img" aria-label={`活跃策略 ${active}，停用 ${inactive}`}>
       {Array.from({ length: total }, (_, i) => (
         <span key={i}
-          className={`h-3.5 w-3.5 rounded ${i < active ? 'bg-[#ff5a5a]' : 'bg-slate-700'} ${animate && i < active ? 'anim-pulse-dot' : ''}`}
+          className={`h-3.5 w-3.5 rounded ${i < active ? 'bg-[#f6465d]' : 'bg-slate-700'} ${animate && i < active ? 'anim-pulse-dot' : ''}`}
           style={{ animationDelay: `${(i % 8) * 0.22}s` }} />
       ))}
       {!total && <span className="text-sm text-slate-400">策略数据暂无</span>}

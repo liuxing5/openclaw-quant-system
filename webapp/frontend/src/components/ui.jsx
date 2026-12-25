@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 export function Card({ className = '', children, ...rest }) {
   return (
     <section
-      className={`glass rounded-[28px] p-6 sm:p-7 ${className}`}
+      className={`glass glass-card rounded-[18px] p-5 sm:p-6 ${className}`}
       {...rest}
     >
       {children}
@@ -15,10 +15,10 @@ export function Card({ className = '', children, ...rest }) {
 
 export function SectionHeader({ icon = null, title, subtitle, action = null, badge = null }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="sec-head flex flex-wrap items-start justify-between gap-3">
       <div className="flex items-start gap-3">
         {icon ? (
-          <div className="rounded-2xl bg-brand-500/15 p-2.5 text-brand-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
+          <div className="rounded-[12px] border border-teal-300/25 bg-teal-400/10 p-2.5 text-teal-300">
             {icon}
           </div>
         ) : null}
@@ -51,7 +51,7 @@ export function Spinner({ label = '加载中' }) {
 
 export function EmptyState({ text = '暂无数据', hint = null }) {
   return (
-    <div className="flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-[28px] border border-dashed border-white/15 bg-white/[0.02] px-5 py-8 text-center">
+    <div className="flex min-h-32 flex-col items-center justify-center gap-1.5 rounded-[18px] border border-dashed border-[rgba(130,180,240,0.25)] bg-[rgba(6,10,19,0.4)] px-5 py-8 text-center">
       <p className="text-base text-slate-300">{text}</p>
       {hint ? <p className="text-sm text-slate-400">{hint}</p> : null}
     </div>
@@ -61,7 +61,7 @@ export function EmptyState({ text = '暂无数据', hint = null }) {
 export function ErrorState({ error, onRetry = null, text = null }) {
   const msg = text || (error && error.message) || '请求失败，请稍后重试'
   return (
-    <div className="rounded-[20px] border border-rose-500/30 bg-rose-500/10 px-5 py-4 text-base text-rose-200">
+    <div className="rounded-[14px] border border-[#f6465d]/35 bg-[#f6465d]/10 px-5 py-4 text-base text-rose-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>{msg}</span>
         {onRetry ? (
@@ -104,7 +104,7 @@ export function Badge({ tone = 'slate', children, className = '' }) {
 export function Button({ variant = 'primary', size = 'md', loading = false, className = '', children, ...rest }) {
   const variants = {
     primary:
-      'bg-gradient-to-br from-sky-400 via-brand-500 to-violet-500 text-white shadow-[0_14px_32px_-10px_rgba(56,189,248,0.8),inset_0_1px_0_rgba(255,255,255,0.45)] hover:brightness-110 disabled:opacity-60',
+      'btn-amber hover:brightness-110 disabled:opacity-60',
     secondary:
       'glass text-slate-100 hover:text-white',
     ghost:
@@ -136,7 +136,7 @@ export function Button({ variant = 'primary', size = 'md', loading = false, clas
 
 export function Tabs({ tabs, value, onChange, className = '' }) {
   return (
-    <div className={`glass flex flex-wrap gap-1.5 rounded-[20px] p-1.5 ${className}`}>
+    <div className={`glass flex flex-wrap gap-1.5 rounded-[14px] p-1.5 ${className}`}>
       {tabs.map((t) => {
         const key = t.value ?? t
         const label = t.label ?? t
@@ -146,9 +146,9 @@ export function Tabs({ tabs, value, onChange, className = '' }) {
             key={key}
             type="button"
             onClick={() => onChange(key)}
-            className={`rounded-[14px] px-4 py-2.5 text-sm font-semibold transition-all ${
+            className={`rounded-[12px] px-4 py-2.5 text-sm font-semibold transition-all ${
               active
-                ? 'bg-gradient-to-br from-sky-400 via-brand-500 to-violet-500 text-white shadow-[0_10px_26px_-8px_rgba(56,189,248,0.85)]'
+                ? 'border border-teal-300/50 bg-gradient-to-br from-sky-500/25 to-teal-400/20 text-white shadow-[0_0_18px_-4px_rgba(45,212,191,0.55)]'
                 : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
             }`}
           >
@@ -199,9 +199,9 @@ export function Pagination({ page, pageSize, total, onChange }) {
 
 export function StatTile({ label, value, sub = null, tone = null, className = '' }) {
   return (
-    <div className={`glass rounded-[24px] p-5 sm:p-6 ${className}`}>
+    <div className={`glass stat-flow rounded-[14px] p-5 ${className}`}>
       <p className="text-sm font-medium text-slate-400">{label}</p>
-      <p className={`mt-1.5 text-2xl font-black tabular-nums ${tone || 'text-slate-50'}`}>{value}</p>
+      <p className={`mono mt-1.5 text-2xl font-bold tabular-nums ${tone || 'text-slate-50'}`}>{value}</p>
       {sub ? <p className="mt-1 text-sm text-slate-400">{sub}</p> : null}
     </div>
   )
@@ -226,7 +226,7 @@ export function TextLink({ to, children }) {
   return (
     <Link
       to={to}
-      className="inline-flex items-center gap-1.5 text-base font-semibold text-sky-300 hover:text-sky-200"
+      className="inline-flex items-center gap-1.5 text-base font-semibold text-teal-300 hover:text-teal-200"
     >
       {children}
     </Link>
