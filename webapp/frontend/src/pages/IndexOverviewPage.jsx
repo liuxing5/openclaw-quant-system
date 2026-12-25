@@ -101,7 +101,7 @@ function IndexCard({ item, active, onSelect }) {
 
       <Sparkline points={points} height={34} color={(pct ?? 0) >= 0 ? UP : DOWN} className="mt-2 w-full" />
 
-      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[14px] text-slate-400 dark:text-slate-500">
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-[10px] text-slate-400 dark:text-slate-500">
         {meta.map(([label, value]) => (
           <p key={label} className="flex items-center justify-between gap-1">
             <span>{label}</span>
@@ -138,12 +138,12 @@ function IndexTrendCard({ item, action = null }) {
         boundaryGap: false,
         data: series.map((s) => (s.date ? s.date.slice(5) : '')),
         axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
-        axisLabel: { color: '#94a3b8', fontSize: 14 },
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
       },
       yAxis: {
         type: 'value',
         scale: true,
-        axisLabel: { color: '#94a3b8', fontSize: 14 },
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
         splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
       },
       series: [
@@ -230,7 +230,7 @@ export default function IndexOverviewPage() {
       actions={
         <div className="flex items-center gap-3">
           <TextLink to="/index/components">指数成分 →</TextLink>
-          <span className="text-[16px] text-slate-400">每 60 秒自动刷新</span>
+          <span className="text-[11px] text-slate-400">每 60 秒自动刷新</span>
         </div>
       }
     >

@@ -125,9 +125,9 @@ export default function WorkbenchStudentsPage() {
               badge={<MetaBadges meta={data?.meta} />}
             />
             <div className="mt-3 overflow-x-auto thin-scroll">
-              <table className="w-full min-w-[760px] text-sm">
+              <table className="w-full min-w-[760px] text-xs">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                  <tr className="text-left text-[16px] text-slate-400">
+                  <tr className="text-left text-[11px] text-slate-400">
                     <th className="pb-1.5 font-medium">姓名</th>
                     <th className="pb-1.5 font-medium">邮箱</th>
                     <th className="pb-1.5 font-medium">注册时间</th>

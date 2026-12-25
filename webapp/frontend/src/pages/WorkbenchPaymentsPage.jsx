@@ -140,7 +140,7 @@ function RecordPayment({ onDone }) {
         />
         <Button type="submit" size="sm" loading={loading} className="md:col-span-1">确认收款并开通</Button>
       </form>
-      <p className="mt-2 text-[14px] text-slate-400">
+      <p className="mt-2 text-[10px] text-slate-400">
         这是人工收款登记，不是微信/支付宝官方支付接口回调；订单会记录渠道、金额、客户邮箱和操作时间。
       </p>
     </Card>
@@ -222,9 +222,9 @@ export default function WorkbenchPaymentsPage() {
               badge={<MetaBadges meta={data?.meta} />}
             />
             <div className="mt-3 overflow-x-auto thin-scroll">
-              <table className="w-full min-w-[820px] text-sm">
+              <table className="w-full min-w-[820px] text-xs">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                  <tr className="text-left text-[16px] text-slate-400">
+                  <tr className="text-left text-[11px] text-slate-400">
                     <th className="pb-1.5 font-medium">订单号</th>
                     <th className="pb-1.5 font-medium">用户</th>
                     <th className="pb-1.5 font-medium">套餐</th>

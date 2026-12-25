@@ -77,9 +77,9 @@ function WatchTable({ items, selected, onSelect }) {
         badge={<Badge tone="rose">观察 {items.length} 只</Badge>}
       />
       <div className="-mx-1 mt-3 flex-1 overflow-x-auto">
-        <table className="w-full min-w-[640px] border-collapse text-sm">
+        <table className="w-full min-w-[640px] border-collapse text-xs">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-[16px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+          <tr className="border-b border-slate-200 text-left text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
             <th className="px-2 py-2 font-medium">#</th>
             <th className="px-2 py-2 font-medium">标的</th>
             <th className="px-2 py-2 text-right font-medium">收盘 / 涨跌</th>
@@ -117,7 +117,7 @@ function WatchTable({ items, selected, onSelect }) {
                     <span className="font-semibold text-slate-900 dark:text-slate-100">{it.name}</span>
                     {it.risk_level === '高' ? <Badge tone="rose">风险高</Badge> : null}
                   </div>
-                  <div className="mt-0.5 whitespace-nowrap text-[16px] text-slate-400">
+                  <div className="mt-0.5 whitespace-nowrap text-[11px] text-slate-400">
                     {it.ts_code}
                     {it.industry ? ` · ${it.industry}` : ''}
                   </div>
@@ -140,18 +140,18 @@ function WatchTable({ items, selected, onSelect }) {
                 <td className="px-2 py-2.5">
                   <div className="flex max-w-[130px] flex-wrap gap-1">
                     {(it.tags || []).slice(0, 2).map((t) => (
-                      <span key={t} className="whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 text-[14px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      <span key={t} className="whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         {t}
                       </span>
                     ))}
-                    {it.hit_count > 2 ? <span className="text-[14px] text-slate-400">+{it.hit_count - 2}</span> : null}
+                    {it.hit_count > 2 ? <span className="text-[10px] text-slate-400">+{it.hit_count - 2}</span> : null}
                   </div>
                 </td>
                 <td className="px-2 py-2.5 text-right tabular-nums">
                   <div className="whitespace-nowrap text-slate-600 dark:text-slate-300">
                     {fmtNum(it.obs_low, 2)} ~ {fmtNum(it.obs_high, 2)}
                   </div>
-                  <div className="mt-0.5 whitespace-nowrap text-[16px] text-emerald-700 dark:text-emerald-400">
+                  <div className="mt-0.5 whitespace-nowrap text-[11px] text-emerald-700 dark:text-emerald-400">
                     失效 {fmtNum(it.invalidation, 2)}
                   </div>
                 </td>
@@ -164,7 +164,7 @@ function WatchTable({ items, selected, onSelect }) {
         </tbody>
       </table>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[16px] text-slate-400 dark:border-slate-800">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-[11px] text-slate-400 dark:border-slate-800">
         <span>观察区间 / 失效位为结构参考，不保证成交；接近涨停或一字板请勿追高。</span>
         <Link to="/strategy/pool" className="text-brand-600 hover:text-brand-700 dark:text-brand-400">
           策略池（旧）→
@@ -183,7 +183,7 @@ function DimBars({ dims }) {
         const pct = d.max ? Math.max(0, Math.min(100, (Number(d.score || 0) / d.max) * 100)) : 0
         return (
           <div key={d.key}>
-            <div className="flex items-center justify-between text-[16px]">
+            <div className="flex items-center justify-between text-[11px]">
               <span className="font-medium text-slate-700 dark:text-slate-200">{d.label}</span>
               <span className="tabular-nums text-slate-500 dark:text-slate-400">
                 {fmtNum(d.score, 2)} / {fmtNum(d.max, 0)}
@@ -259,7 +259,7 @@ function ForwardCard({ forward }) {
     <div>
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <Badge tone={status === 'ok' ? 'emerald' : status ? 'amber' : 'slate'}>{statusText}</Badge>
-        {forward.entry_date ? <span className="text-[16px] text-slate-400">入场日 {forward.entry_date}</span> : null}
+        {forward.entry_date ? <span className="text-[11px] text-slate-400">入场日 {forward.entry_date}</span> : null}
         {forward.exit_deferred ? (
           <Badge tone="amber">
             {forward.d3_ret === null || forward.d3_ret === undefined
@@ -271,14 +271,14 @@ function ForwardCard({ forward }) {
       <div className="mt-2 grid grid-cols-5 gap-1.5">
         {rows.map((r) => (
           <div key={r.label} className="rounded-lg border border-slate-200 bg-slate-50/60 px-1.5 py-1.5 text-center dark:border-slate-700 dark:bg-slate-800/40">
-            <p className="text-[14px] text-slate-400">{r.label}</p>
+            <p className="text-[10px] text-slate-400">{r.label}</p>
             <p className={`mt-0.5 text-xs font-semibold tabular-nums ${r.value === null || r.value === undefined ? 'text-slate-400' : pctTone(r.value * 100)}`}>
               {r.value === null || r.value === undefined ? '—' : fmtPct(r.value * 100, 2)}
             </p>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[16px] text-slate-400">
+      <p className="mt-2 text-[11px] text-slate-400">
         真实成交口径：T+1 开盘价入场，开盘涨停买不进，跌停顺延至次日开盘卖出，双边成本 0.25%。
       </p>
     </div>
@@ -324,15 +324,15 @@ function CandidateDetail({ data, loading, error, onRetry }) {
             <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
               <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">{fmtNum(c.close, 2)}</span>
               <span className={`text-sm font-semibold ${pctTone(c.pct_chg)}`}>{fmtPct(c.pct_chg, 2)}</span>
-              <span className="text-[16px] text-slate-400">
+              <span className="text-[11px] text-slate-400">
                 换手 {fmtNum(c.turnover_rate, 1)}% · 量比 {fmtNum(c.vr, 2)} · 成交 {fmtAmount(c.amount)}
               </span>
             </div>
           </div>
           <div className="text-right">
-            <p className="text-[16px] text-slate-400">综合评分（{data.trade_date}）</p>
+            <p className="text-[11px] text-slate-400">综合评分（{data.trade_date}）</p>
             <p className={`text-3xl font-bold tabular-nums ${scoreTone(c.score)}`}>{fmtNum(c.score, 1)}</p>
-            <p className="text-[16px] text-slate-400">
+            <p className="text-[11px] text-slate-400">
               六维合计 {fmtNum((c.dims || []).reduce((s, d) => s + Number(d.score || 0), 0), 1)} − 扣分 {fmtNum(c.deduction, 1)}
             </p>
           </div>
@@ -350,7 +350,7 @@ function CandidateDetail({ data, loading, error, onRetry }) {
           <DimBars dims={c.dims} />
         </div>
         {Number(c.deduction) > 0 ? (
-          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-[16px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-[11px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
             风险扣分 −{fmtNum(c.deduction, 1)} 分（冲高回落 / 跳空 / 涨幅过大 / 板块偏弱 / 接近涨停 / 乖离过高 / 换手过热 / 一字板等）
           </p>
         ) : null}
@@ -420,11 +420,11 @@ function CandidateDetails({ data }) {
           </div>
           {history.length > 1 ? (
             <div className="mt-4">
-              <p className="mb-2 text-[16px] font-semibold text-slate-600 dark:text-slate-300">历史入选记录</p>
+              <p className="mb-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">历史入选记录</p>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[460px] text-sm">
+                <table className="w-full min-w-[460px] text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 text-left text-[16px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                    <tr className="border-b border-slate-200 text-left text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
                       <th className="py-1.5 pr-2 font-medium">日期</th>
                       <th className="py-1.5 pr-2 font-medium">评分</th>
                       <th className="py-1.5 pr-2 text-right font-medium">T+1</th>
@@ -487,9 +487,9 @@ function HistoryTab({ days, onDaysChange }) {
       <div className="mt-4">
         <AsyncBlock loading={loading} error={error} onRetry={reload} empty={!data || !(data.items || []).length} emptyText="暂无历史记录" emptyHint="点击右上角「重新扫描」生成当日快照">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-sm">
+            <table className="w-full min-w-[760px] text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-[16px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                <tr className="border-b border-slate-200 text-left text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
                   <th className="py-2 pr-2 font-medium">交易日</th>
                   <th className="py-2 pr-2 font-medium">市场状态</th>
                   <th className="py-2 pr-2 text-right font-medium">扫描 / 预筛</th>
@@ -548,9 +548,9 @@ function MetricsTable({ rows, showRank }) {
   if (!rows || !rows.length) return <EmptyState text="暂无数据" />
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[820px] text-sm">
+      <table className="w-full min-w-[820px] text-xs">
         <thead>
-          <tr className="border-b border-slate-200 text-left text-[16px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
+          <tr className="border-b border-slate-200 text-left text-[11px] text-slate-500 dark:border-slate-700 dark:text-slate-400">
             {showRank ? <th className="py-2 pr-2 font-medium">#</th> : null}
             <th className="py-2 pr-2 font-medium">分组</th>
             <th className="py-2 pr-2 text-right font-medium">样本</th>
@@ -572,12 +572,12 @@ function MetricsTable({ rows, showRank }) {
               {showRank ? <td className="py-2 pr-2 tabular-nums text-slate-400">{i + 1}</td> : null}
               <td className="py-2 pr-2">
                 <div className="font-medium text-slate-800 dark:text-slate-100">{r.label}</div>
-                <div className="text-[14px] text-slate-400">{r.key}</div>
+                <div className="text-[10px] text-slate-400">{r.key}</div>
               </td>
               <td className="py-2 pr-2 text-right tabular-nums text-slate-600 dark:text-slate-300">{r.n_all}</td>
               <td className="py-2 pr-2 text-right tabular-nums text-slate-600 dark:text-slate-300">
                 {r.n_entry}
-                {r.n_limit_up_open > 0 ? <span className="text-[14px] text-amber-600 dark:text-amber-400">（涨停未成交 {r.n_limit_up_open}）</span> : null}
+                {r.n_limit_up_open > 0 ? <span className="text-[10px] text-amber-600 dark:text-amber-400">（涨停未成交 {r.n_limit_up_open}）</span> : null}
               </td>
               <td className={`py-2 pr-2 text-right tabular-nums ${r.avg_d1 === null ? 'text-slate-400' : pctTone(r.avg_d1 * 100)}`}>
                 {r.avg_d1 === null ? '—' : fmtPct(r.avg_d1 * 100, 2)}
@@ -703,14 +703,14 @@ function BacktestTab() {
                 key={b.id}
                 type="button"
                 onClick={() => loadDetail(b.id)}
-                className={`rounded-lg border px-2.5 py-1.5 text-left text-[16px] transition-colors ${
+                className={`rounded-lg border px-2.5 py-1.5 text-left text-[11px] transition-colors ${
                   detail?.id === b.id
                     ? 'border-brand-400 bg-brand-50 text-brand-700 dark:border-brand-500/40 dark:bg-brand-500/10 dark:text-brand-300'
                     : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 <div className="font-medium">{b.d_start} ~ {b.d_end}</div>
-                <div className="text-[14px] text-slate-400">{fmtDateTime(b.created_at)} · {(Number(b.elapsed_ms) / 1000).toFixed(0)}s</div>
+                <div className="text-[10px] text-slate-400">{fmtDateTime(b.created_at)} · {(Number(b.elapsed_ms) / 1000).toFixed(0)}s</div>
               </button>
             ))}
           </div>
@@ -794,7 +794,7 @@ function PoolTab() {
         />
         <AsyncBlock loading={loading} error={error} onRetry={reload} empty={!items.length}>
           <div className="mt-4">
-            <p className="mb-2 text-[16px] font-semibold text-slate-600 dark:text-slate-300">有效信号（{active.length}）</p>
+            <p className="mb-2 text-[11px] font-semibold text-slate-600 dark:text-slate-300">有效信号（{active.length}）</p>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {active.map((s) => (
                 <div key={s.code} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800/40">
@@ -802,8 +802,8 @@ function PoolTab() {
                     <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">{s.name}</span>
                     <Badge tone="blue">{s.family_label}</Badge>
                   </div>
-                  <div className="mt-1 text-[14px] text-slate-400">{s.code}</div>
-                  <div className="mt-2 flex items-center gap-3 text-[16px] text-slate-500 dark:text-slate-400">
+                  <div className="mt-1 text-[10px] text-slate-400">{s.code}</div>
+                  <div className="mt-2 flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
                     <span>当日命中 <b className="tabular-nums text-slate-700 dark:text-slate-200">{s.hits}</b></span>
                     <span>观察池 <b className="tabular-nums text-slate-700 dark:text-slate-200">{s.watch_hits}</b></span>
                     <span>均分 <b className="tabular-nums text-slate-700 dark:text-slate-200">{s.avg_score === null ? '—' : fmtNum(s.avg_score, 1)}</b></span>
@@ -811,7 +811,7 @@ function PoolTab() {
                 </div>
               ))}
             </div>
-            <p className="mb-2 mt-5 text-[16px] font-semibold text-slate-600 dark:text-slate-300">不参与（{inactive.length}）</p>
+            <p className="mb-2 mt-5 text-[11px] font-semibold text-slate-600 dark:text-slate-300">不参与（{inactive.length}）</p>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {inactive.map((s) => (
                 <div key={s.code} className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/30">
@@ -879,7 +879,7 @@ function GuideTab({ meta }) {
                 <p className="text-xs font-medium text-slate-800 dark:text-slate-100">
                   {b.min}~{b.max} 分 · {b.label}
                 </p>
-                <p className="text-[16px] text-slate-500 dark:text-slate-400">{b.action}</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{b.action}</p>
               </div>
             </div>
           ))}
@@ -969,7 +969,7 @@ function LayerCard({ step, title, note, badge, children, className = '' }) {
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             <span className="text-slate-400">{step}</span> {title}
           </h2>
-          {note ? <p className="mt-1 text-[16px] text-slate-400">{note}</p> : null}
+          {note ? <p className="mt-1 text-[11px] text-slate-400">{note}</p> : null}
         </div>
         {badge}
       </div>
@@ -1022,7 +1022,7 @@ function FirstLayerCard({ market }) {
       badge={
         <div className="flex items-center gap-1.5">
           <Badge tone={RISK_TONE[market.risk_level] || 'slate'}>风险{risk}</Badge>
-          {market.trade_date ? <span className="text-[16px] text-slate-400">{market.trade_date}</span> : null}
+          {market.trade_date ? <span className="text-[11px] text-slate-400">{market.trade_date}</span> : null}
         </div>
       }
       className="bg-slate-50/70 dark:bg-slate-800/40"
@@ -1037,16 +1037,16 @@ function FirstLayerCard({ market }) {
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {cards.map((c) => (
           <div key={c.label}>
-            <p className="text-[16px] text-slate-500 dark:text-slate-400">{c.label}</p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">{c.label}</p>
             <p className={`mt-1 text-lg font-semibold tabular-nums ${c.color || 'text-slate-900 dark:text-slate-100'}`}>{c.value}</p>
-            <p className="mt-0.5 text-[16px] text-slate-400">{c.sub}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400">{c.sub}</p>
           </div>
         ))}
       </div>
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="mt-3 text-[16px] font-medium text-brand-600 hover:underline dark:text-brand-400"
+        className="mt-3 text-[11px] font-medium text-brand-600 hover:underline dark:text-brand-400"
       >
         {expanded ? '收起市场因子详情 ↑' : '展开市场因子详情 ↓'}
       </button>
@@ -1054,7 +1054,7 @@ function FirstLayerCard({ market }) {
         <div className="mt-3 grid gap-4 border-t border-slate-200 pt-3 dark:border-slate-700 lg:grid-cols-3">
           <div className="space-y-1.5">
             {subRows.map((r) => (
-              <div key={r.label} className="flex items-center gap-2 text-[16px]">
+              <div key={r.label} className="flex items-center gap-2 text-[11px]">
                 <span className="w-16 shrink-0 text-slate-500">{r.label}</span>
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
                   <div
@@ -1093,7 +1093,7 @@ function IntradayLayerCard({ stage, onStageChange, stats, dataTime, dataSource }
       step="第二层"
       title="盘中演变"
       note="阶段候选数量、排名变化、入选和淘汰原因；三次快照分别留痕，不用收盘数据倒填盘中判断"
-      badge={dataTime ? <span className="text-[16px] text-slate-400">快照 {fmtDateTime(dataTime)}</span> : null}
+      badge={dataTime ? <span className="text-[11px] text-slate-400">快照 {fmtDateTime(dataTime)}</span> : null}
     >
       <div className="mt-3 flex flex-wrap gap-2">
         {INTRADAY_STAGES.map((s) => {
@@ -1114,7 +1114,7 @@ function IntradayLayerCard({ stage, onStageChange, stats, dataTime, dataSource }
           )
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[16px] text-slate-500 dark:text-slate-400">
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
         <span>扫描 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(stats.scanned_cnt, 0)}</b></span>
         <span>预筛通过 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(stats.prefiltered_cnt, 0)}</b></span>
         <span>评分通过 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(stats.qualified_cnt, 0)}</b></span>
@@ -1259,7 +1259,7 @@ export default function RadarPage() {
               {/* 选中标的详情：入选原因 / 观察条件 / 1~3 日表现验证 */}
               {detail.data?.candidate ? (
                 <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
-                  <p className="mb-3 text-[16px] font-semibold text-slate-600 dark:text-slate-300">
+                  <p className="mb-3 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                     选中标的详情 · {detail.data.candidate.name}（{detail.data.candidate.ts_code}）
                   </p>
                   <CandidateDetails data={detail.data} />
@@ -1272,7 +1272,7 @@ export default function RadarPage() {
               step="第四层"
               title="历史跟踪与回测"
               note="1~3 日持有期真实表现、结算覆盖率、收益分布与评分单调性验证"
-              badge={stats.elapsed_ms ? <span className="text-[16px] text-slate-400">扫描耗时 {(Number(stats.elapsed_ms) / 1000).toFixed(1)}s</span> : null}
+              badge={stats.elapsed_ms ? <span className="text-[11px] text-slate-400">扫描耗时 {(Number(stats.elapsed_ms) / 1000).toFixed(1)}s</span> : null}
             >
               <div className="mt-3 flex flex-wrap gap-2">
                 {BACKTEST_METRICS.map((label) => (
@@ -1317,12 +1317,12 @@ export default function RadarPage() {
                     })}
                   </div>
                   {activeModule ? (
-                    <span className="text-[16px] text-slate-400">
+                    <span className="text-[11px] text-slate-400">
                       已展开：{RESEARCH_TOOLS.find((t) => t.key === activeModule)?.label}
                       <button
                         type="button"
                         onClick={() => setActiveModule('')}
-                        className="ml-2 rounded border border-slate-200 px-1.5 py-0.5 text-[16px] text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                        className="ml-2 rounded border border-slate-200 px-1.5 py-0.5 text-[11px] text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                       >
                         收起
                       </button>

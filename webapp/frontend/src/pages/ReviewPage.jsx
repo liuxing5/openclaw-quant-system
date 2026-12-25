@@ -107,7 +107,7 @@ function LeaderValue({ value }) {
                 <span className="mr-1 tabular-nums text-slate-400">{i + 1}</span>
                 {name}
                 {isObj && it.ts_code ? (
-                  <span className="ml-1 text-[14px] tabular-nums text-slate-400">{it.ts_code}</span>
+                  <span className="ml-1 text-[10px] tabular-nums text-slate-400">{it.ts_code}</span>
                 ) : null}
               </span>
               {pct !== null && pct !== undefined ? (
@@ -259,13 +259,13 @@ export default function ReviewPage() {
         type: 'category',
         data: rows.map((r) => String(r.trade_date).slice(5)),
         axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
-        axisLabel: { color: '#94a3b8', fontSize: 14 },
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
       },
       yAxis: {
         type: 'value',
         min: 0,
         max: 100,
-        axisLabel: { color: '#94a3b8', fontSize: 14 },
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
         splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
       },
       series: [
@@ -364,13 +364,13 @@ export default function ReviewPage() {
                               <Badge tone={MOOD_TONE[it.mood] || 'slate'}>{it.mood}</Badge>
                             ) : null}
                             {it.score !== null && it.score !== undefined ? (
-                              <span className="text-[16px] tabular-nums text-slate-500 dark:text-slate-400">
+                              <span className="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
                                 {fmtNum(it.score, 0)} 分
                               </span>
                             ) : null}
                           </span>
                         </span>
-                        <span className="mt-0.5 block truncate text-[16px] text-slate-500 dark:text-slate-400">
+                        <span className="mt-0.5 block truncate text-[11px] text-slate-500 dark:text-slate-400">
                           {it.title || it.summary || '复盘报告'}
                         </span>
                       </button>

@@ -212,7 +212,7 @@ export function PageShell({ title, subtitle, actions = null, children }) {
     <div className="fade-in-up space-y-5 sm:space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="display-title text-[36px] font-black leading-[1.12] sm:text-[44px]">{title}</h1>
+          <h1 className="display-title text-2xl font-extrabold tracking-tight sm:text-[28px]">{title}</h1>
           {subtitle ? <p className="mt-2 max-w-3xl text-base text-slate-400">{subtitle}</p> : null}
         </div>
         {actions}

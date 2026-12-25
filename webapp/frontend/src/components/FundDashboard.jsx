@@ -14,9 +14,9 @@ const sign = (v) => (v > 0 ? '+' : '')
 function Metric({ label, value, sub, tone: force }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-800 dark:bg-slate-900/60">
-      <p className="text-[14px] text-slate-400">{label}</p>
+      <p className="text-[10px] text-slate-400">{label}</p>
       <p className={`mt-1 text-lg font-semibold tabular-nums ${force || tone(value)}`}>{sign(value)}{fmtCompact(value)}</p>
-      <p className="mt-0.5 text-[14px] text-slate-400">{sub}</p>
+      <p className="mt-0.5 text-[10px] text-slate-400">{sub}</p>
     </div>
   )
 }
@@ -31,13 +31,13 @@ function FlowRows({ rows, side, onPick }) {
           <button type="button" className="group block w-full text-left">
             <div className="flex items-center justify-between gap-2">
               <span className="flex min-w-0 items-center gap-1.5">
-                <span className="w-4 shrink-0 text-[14px] tabular-nums text-slate-400">{i + 1}</span>
+                <span className="w-4 shrink-0 text-[10px] tabular-nums text-slate-400">{i + 1}</span>
                 <span className="truncate text-xs font-medium text-slate-700 group-hover:text-brand-600 dark:text-slate-200" title={r.leader ? `领涨：${r.leader}` : r.name}>{r.name}</span>
-                <span className={`shrink-0 text-[14px] tabular-nums ${pctTone(num(r.pct_chg))}`}>{fmtPct(num(r.pct_chg))}</span>
+                <span className={`shrink-0 text-[10px] tabular-nums ${pctTone(num(r.pct_chg))}`}>{fmtPct(num(r.pct_chg))}</span>
               </span>
               <span className={`shrink-0 text-xs font-semibold tabular-nums ${side === 'in' ? 'text-rose-500' : 'text-emerald-500'}`}>
                 {sign(num(r.main_net))}{fmtCompact(num(r.main_net))}
-                {r.main_ratio != null ? <span className="ml-1 text-[13px] font-normal text-slate-400">{r.main_ratio}%</span> : null}
+                {r.main_ratio != null ? <span className="ml-1 text-[9px] font-normal text-slate-400">{r.main_ratio}%</span> : null}
               </span>
             </div>
             <div className="mt-0.5 h-1 overflow-hidden rounded bg-slate-100 dark:bg-slate-800">
@@ -56,8 +56,8 @@ function FlowRows({ rows, side, onPick }) {
 function StockRows({ rows, side, onOpen }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead className="text-[14px] text-slate-400">
+      <table className="w-full text-xs">
+        <thead className="text-[10px] text-slate-400">
           <tr>
             <th className="px-1 py-1 text-left">个股</th>
             <th className="px-1 py-1 text-right">涨跌</th>
@@ -107,17 +107,17 @@ export default function FundDashboard({ data, onOpenStock }) {
       ...TIP,
       valueFormatter: (v) => `${v > 0 ? '+' : ''}${fmtCompact(v)}`,
     },
-    legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 14 } },
+    legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 10 } },
     grid: { left: 46, right: 16, top: 28, bottom: 24 },
     xAxis: {
       type: 'category',
       data: series.map((x) => String(x.time).slice(11, 16)),
-      axisLabel: { color: '#94a3b8', fontSize: 13 },
+      axisLabel: { color: '#94a3b8', fontSize: 9 },
       axisLine: { lineStyle: { color: 'rgba(148,163,184,.3)' } },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { color: '#94a3b8', fontSize: 13, formatter: (v) => fmtCompact(v) },
+      axisLabel: { color: '#94a3b8', fontSize: 9, formatter: (v) => fmtCompact(v) },
       splitLine: { lineStyle: { color: 'rgba(148,163,184,.12)' } },
     },
     series: [
@@ -142,10 +142,10 @@ export default function FundDashboard({ data, onOpenStock }) {
     }],
     graphic: [{
       type: 'text', left: 'center', top: '42%',
-      style: { text: `${Math.round((up / total) * 100)}%`, fill: '#f43f5e', fontSize: 28, fontWeight: 700, textAlign: 'center' },
+      style: { text: `${Math.round((up / total) * 100)}%`, fill: '#f43f5e', fontSize: 22, fontWeight: 700, textAlign: 'center' },
     }, {
       type: 'text', left: 'center', top: '56%',
-      style: { text: '上涨占比', fill: '#94a3b8', fontSize: 14, textAlign: 'center' },
+      style: { text: '上涨占比', fill: '#94a3b8', fontSize: 10, textAlign: 'center' },
     }],
   }), [up, down, flat, total])
 
@@ -180,7 +180,7 @@ export default function FundDashboard({ data, onOpenStock }) {
               ['流入个股', topStock?.net_amount],
             ].map(([label, value]) => (
               <div key={label}>
-                <p className="text-[14px] text-slate-400">{label}</p>
+                <p className="text-[10px] text-slate-400">{label}</p>
                 <p className={`text-xs font-semibold tabular-nums ${tone(num(value))}`}>{sign(num(value))}{fmtCompact(num(value))}</p>
               </div>
             ))}
@@ -190,12 +190,12 @@ export default function FundDashboard({ data, onOpenStock }) {
         <Card>
           <SectionHeader title="市场广度" subtitle="沪深两市实时涨跌家数" />
           <Chart option={breadthOption} height={210} />
-          <div className="grid grid-cols-3 gap-1 text-center text-[14px]">
+          <div className="grid grid-cols-3 gap-1 text-center text-[10px]">
             <div><p className="text-slate-400">上涨</p><p className="text-sm font-semibold text-rose-500">{up}</p></div>
             <div><p className="text-slate-400">下跌</p><p className="text-sm font-semibold text-emerald-500">{down}</p></div>
             <div><p className="text-slate-400">平盘</p><p className="text-sm font-semibold text-slate-400">{flat}</p></div>
           </div>
-          <p className="mt-2 text-center text-[14px] text-slate-400">
+          <p className="mt-2 text-center text-[10px] text-slate-400">
             {up + down > 0 ? `涨跌比 ${(up / Math.max(1, down)).toFixed(2)}` : '实时广度暂不可用'}
           </p>
         </Card>
@@ -210,11 +210,11 @@ export default function FundDashboard({ data, onOpenStock }) {
           />
           <div className="mt-3 grid gap-4 md:grid-cols-2">
             <div>
-              <p className="mb-2 text-[16px] font-semibold text-rose-500">净流入 TOP</p>
+              <p className="mb-2 text-[11px] font-semibold text-rose-500">净流入 TOP</p>
               <FlowRows rows={sectors.inflow || []} side="in" />
             </div>
             <div>
-              <p className="mb-2 text-[16px] font-semibold text-emerald-500">净流出 TOP</p>
+              <p className="mb-2 text-[11px] font-semibold text-emerald-500">净流出 TOP</p>
               <FlowRows rows={sectors.outflow || []} side="out" />
             </div>
           </div>
@@ -258,7 +258,7 @@ export default function FundDashboard({ data, onOpenStock }) {
       </div>
 
       {data?.notes?.length ? (
-        <p className="text-[14px] text-amber-500">{data.notes.join('；')}</p>
+        <p className="text-[10px] text-amber-500">{data.notes.join('；')}</p>
       ) : null}
     </div>
   )

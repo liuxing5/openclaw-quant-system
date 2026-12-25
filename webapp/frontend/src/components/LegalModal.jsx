@@ -47,7 +47,7 @@ export default function LegalModal({ docKey, onClose, onAgree }) {
           {doc.sections.map((s) => (
             <section key={s.title}>
               <h3 className="text-xs font-semibold text-slate-200">{s.title}</h3>
-              <p className="mt-1.5 text-[16px] leading-6 text-slate-400">{s.text}</p>
+              <p className="mt-1.5 text-[11px] leading-6 text-slate-400">{s.text}</p>
             </section>
           ))}
         </div>

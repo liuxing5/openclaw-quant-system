@@ -285,7 +285,7 @@ function ScoringSection({ radar }) {
               <div className="w-20 shrink-0 text-slate-300">{d.name}</div>
               <div className="h-5 flex-1 overflow-hidden rounded bg-white/5">
                 <div
-                  className="flex h-full items-center justify-end rounded bg-gradient-to-r from-brand-600 to-brand-400 pr-2 text-[16px] font-bold text-white"
+                  className="flex h-full items-center justify-end rounded bg-gradient-to-r from-brand-600 to-brand-400 pr-2 text-[11px] font-bold text-white"
                   style={{ width: `${(d.weight / 20) * 100}%` }}
                 >
                   {d.weight} 分
@@ -299,7 +299,7 @@ function ScoringSection({ radar }) {
           {MODELS.map((m) => (
             <div key={m.key} className="rounded-xl bg-white/5 p-3">
               <div className="text-sm font-semibold text-slate-100">{m.name}</div>
-              <div className="mt-0.5 text-[16px] leading-snug text-slate-400">{m.desc}</div>
+              <div className="mt-0.5 text-[11px] leading-snug text-slate-400">{m.desc}</div>
               <div className="mt-2 text-lg font-extrabold text-amber-300">
                 {models[m.key] ?? '—'} <span className="text-xs font-normal text-slate-400">只入选</span>
               </div>
@@ -384,7 +384,7 @@ function HistorySection({ history }) {
           const h = v == null ? 0 : Math.max(6, (Math.abs(v) / maxAbs) * 64)
           return (
             <div key={it.trade_date} className="flex flex-1 flex-col items-center">
-              <div className={`text-[14px] font-semibold ${pctTone(v)}`}>
+              <div className={`text-[10px] font-semibold ${pctTone(v)}`}>
                 {v == null ? '待回填' : signedRatio(v, 1)}
               </div>
               <div className="flex h-[72px] w-full flex-col justify-end">
@@ -398,8 +398,8 @@ function HistorySection({ history }) {
                   <div className="w-full rounded-b bg-emerald-500/80" style={{ height: `${h}px` }} />
                 ) : null}
               </div>
-              <div className="mt-1 text-[14px] text-slate-500">{it.trade_date?.slice(5)}</div>
-              <div className="text-[14px] text-slate-500">
+              <div className="mt-1 text-[10px] text-slate-500">{it.trade_date?.slice(5)}</div>
+              <div className="text-[10px] text-slate-500">
                 {it.win1 != null ? `胜率${ratioPct(it.win1, 0)}` : it.market_state || ''}
               </div>
             </div>
@@ -504,7 +504,7 @@ function AiSection({ market, radar }) {
               </li>
             ))}
           </ul>
-          <p className="mt-4 border-t border-white/5 pt-3 text-[16px] text-slate-500">{c.note}</p>
+          <p className="mt-4 border-t border-white/5 pt-3 text-[11px] text-slate-500">{c.note}</p>
         </div>
       ))}
     </div>
@@ -537,12 +537,12 @@ function MarketSection({ market }) {
           <div className="flex items-end gap-1">
             {hist.map((h) => (
               <div key={h.label} className="flex flex-1 flex-col items-center gap-1">
-                <div className="text-[14px] text-slate-400">{h.count}</div>
+                <div className="text-[10px] text-slate-400">{h.count}</div>
                 <div
                   className={`w-full rounded-t ${h.label.startsWith('跌') || h.label === '平盘' ? 'bg-emerald-500/60' : 'bg-rose-500/70'}`}
                   style={{ height: `${Math.max(4, ((h.count || 0) / maxHist) * 64)}px` }}
                 />
-                <div className="text-[14px] leading-tight text-slate-500">{h.label}</div>
+                <div className="text-[10px] leading-tight text-slate-500">{h.label}</div>
               </div>
             ))}
           </div>
@@ -571,7 +571,7 @@ function StrategySection({ strategies, radar }) {
           <div key={s.label} className="rounded-xl bg-white/5 px-4 py-3">
             <div className="text-xs text-slate-400">{s.label}</div>
             <div className="mt-1 text-2xl font-extrabold text-slate-50">{s.value}</div>
-            <div className="text-[16px] text-slate-500">{s.sub}</div>
+            <div className="text-[11px] text-slate-500">{s.sub}</div>
           </div>
         ))}
       </div>

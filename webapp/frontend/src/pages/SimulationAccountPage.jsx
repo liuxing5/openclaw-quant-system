@@ -71,7 +71,7 @@ function ResetButton({ accountId, onDone }) {
   }
   return (
     <span className="flex items-center gap-2">
-      <span className="text-[16px] text-rose-500">清仓并恢复初始资金？</span>
+      <span className="text-[11px] text-rose-500">清仓并恢复初始资金？</span>
       <Button size="sm" variant="danger" loading={busy} onClick={doReset}>
         确认重置
       </Button>
@@ -259,7 +259,7 @@ export default function SimulationAccountPage() {
           <SectionHeader title="创建第一个模拟账户" subtitle="初始资金默认 100 万，可自定义" />
           <form onSubmit={createAccount} className="mt-3 flex flex-wrap items-end gap-3">
             <label className="block">
-              <span className="mb-1 block text-[16px] text-slate-500">账户名称</span>
+              <span className="mb-1 block text-[11px] text-slate-500">账户名称</span>
               <input
                 value={newAccount.name}
                 onChange={(e) => setNewAccount((n) => ({ ...n, name: e.target.value }))}
@@ -268,7 +268,7 @@ export default function SimulationAccountPage() {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[16px] text-slate-500">初始资金（元）</span>
+              <span className="mb-1 block text-[11px] text-slate-500">初始资金（元）</span>
               <input
                 type="number"
                 value={newAccount.cash}
@@ -309,8 +309,8 @@ export default function SimulationAccountPage() {
                   <EmptyState text="暂无持仓" hint="在右侧下单面板买入第一只股票" />
                 ) : (
                   <div className="mt-2 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-slate-50 text-[16px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-[11px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                         <tr>
                           <th className="px-3 py-2">标的</th>
                           <th className="px-3 py-2 text-right">数量</th>
@@ -326,18 +326,18 @@ export default function SimulationAccountPage() {
                           <tr key={p.id} className="border-t border-slate-100 dark:border-slate-800">
                             <td className="px-3 py-1.5">
                               <span className="font-medium text-slate-700 dark:text-slate-200">{p.stock_name || p.ts_code}</span>
-                              <span className="ml-1 font-mono text-[14px] text-slate-400">{p.ts_code}</span>
+                              <span className="ml-1 font-mono text-[10px] text-slate-400">{p.ts_code}</span>
                             </td>
                             <td className="px-3 py-1.5 text-right tabular-nums">{p.qty}</td>
                             <td className="px-3 py-1.5 text-right tabular-nums">{fmtNum(p.cost, 2)}</td>
                             <td className="px-3 py-1.5 text-right tabular-nums">
                               {fmtNum(p.price, 2)}
-                              <span className={`ml-1 text-[14px] ${pctTone(p.pct_chg)}`}>{fmtPct(p.pct_chg)}</span>
+                              <span className={`ml-1 text-[10px] ${pctTone(p.pct_chg)}`}>{fmtPct(p.pct_chg)}</span>
                             </td>
                             <td className="px-3 py-1.5 text-right tabular-nums">{fmtAmount(p.market_value)}</td>
                             <td className={`px-3 py-1.5 text-right tabular-nums ${pctTone(p.pnl)}`}>
                               {fmtAmount(p.pnl)}
-                              <span className="ml-1 text-[14px]">{fmtPct(p.pnl_pct)}</span>
+                              <span className="ml-1 text-[10px]">{fmtPct(p.pnl_pct)}</span>
                             </td>
                             <td className={`px-3 py-1.5 text-right tabular-nums ${pctTone(p.today_pnl)}`}>{fmtAmount(p.today_pnl)}</td>
                           </tr>
@@ -354,8 +354,8 @@ export default function SimulationAccountPage() {
                   <EmptyState text="暂无委托" hint="下单后这里会显示成交/拒绝原因" />
                 ) : (
                   <div className="mt-2 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-slate-50 text-[16px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-[11px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                         <tr>
                           <th className="px-3 py-2">时间</th>
                           <th className="px-3 py-2">标的</th>
@@ -416,7 +416,7 @@ export default function SimulationAccountPage() {
                 </div>
 
                 <label className="block">
-                  <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">股票代码</span>
+                  <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">股票代码</span>
                   <div className="flex gap-2">
                     <input
                       value={ticket.ts_code}
@@ -441,7 +441,7 @@ export default function SimulationAccountPage() {
                         {fmtNum(quote.price, 2)} {fmtPct(quote.pct_chg)}
                       </span>
                     </div>
-                    <p className="mt-1 text-[14px] text-slate-400">
+                    <p className="mt-1 text-[10px] text-slate-400">
                       来源 {quote.source || 'realtime'} · {quote.status || 'snapshot'}
                       {quote.limit_up_price ? ` · 涨停 ${fmtNum(quote.limit_up_price, 2)}` : ''}
                     </p>
@@ -450,7 +450,7 @@ export default function SimulationAccountPage() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <label className="block">
-                    <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">委托类型</span>
+                    <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">委托类型</span>
                     <Select
                       value={ticket.order_type}
                       onChange={(v) => setTicket((t) => ({ ...t, order_type: v }))}
@@ -462,7 +462,7 @@ export default function SimulationAccountPage() {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">数量（股）</span>
+                    <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">数量（股）</span>
                     <input
                       type="number"
                       step="100"
@@ -476,7 +476,7 @@ export default function SimulationAccountPage() {
 
                 {ticket.order_type === 'limit' ? (
                   <label className="block">
-                    <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">限价（元）</span>
+                    <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">限价（元）</span>
                     <input
                       type="number"
                       step="0.01"
@@ -487,7 +487,7 @@ export default function SimulationAccountPage() {
                   </label>
                 ) : null}
 
-                <dl className="space-y-1 rounded-lg bg-slate-50 px-3 py-2 text-[16px] text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+                <dl className="space-y-1 rounded-lg bg-slate-50 px-3 py-2 text-[11px] text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                   <div className="flex justify-between">
                     <dt>预估成交额</dt>
                     <dd className="tabular-nums text-slate-700 dark:text-slate-200">{amount === null ? '—' : fmtAmount(amount)}</dd>

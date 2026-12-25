@@ -63,7 +63,7 @@ function AlertCard({ alert, busy, onToggle, onDelete }) {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
             {alert.stock_name || alert.ts_code}
-            <span className="ml-1.5 font-mono text-[14px] font-normal text-slate-400">{alert.ts_code}</span>
+            <span className="ml-1.5 font-mono text-[10px] font-normal text-slate-400">{alert.ts_code}</span>
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <Badge tone="blue">{t.label}</Badge>
@@ -95,7 +95,7 @@ function AlertCard({ alert, busy, onToggle, onDelete }) {
         </button>
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-2 text-[16px] text-slate-400 dark:text-slate-500">
+      <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-400 dark:text-slate-500">
         <span className="min-w-0 truncate">
           {alert.last_message ? alert.last_message : `创建于 ${fmtDateTime(alert.created_at)}`}
         </span>
@@ -267,7 +267,7 @@ export default function HoldingsAlertsPage() {
     <PageShell
       title="价格提醒"
       subtitle="个股价格 / 涨跌幅 / 涨跌停 / 破成本价 / 成交额，满足条件即记录触发"
-      actions={<span className="text-[16px] text-slate-400">每 60 秒自动刷新</span>}
+      actions={<span className="text-[11px] text-slate-400">每 60 秒自动刷新</span>}
     >
       <PageHero kind="holdings" />
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
@@ -315,7 +315,7 @@ export default function HoldingsAlertsPage() {
               <Button size="sm" variant="secondary" loading={settingsSaving} onClick={() => saveSettings(settings)}>
                 保存阈值
               </Button>
-              <span className="text-[16px] text-slate-400">关闭时仍保留个股提醒规则</span>
+              <span className="text-[11px] text-slate-400">关闭时仍保留个股提醒规则</span>
             </div>
           </Card>
 
@@ -323,7 +323,7 @@ export default function HoldingsAlertsPage() {
             <SectionHeader title="新建提醒" subtitle="代码支持 600519 / 600519.SH 两种写法" />
             <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_120px_auto]">
               <label className="block">
-                <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">股票代码</span>
+                <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">股票代码</span>
                 <input
                   value={form.ts_code}
                   onChange={(e) => setForm((f) => ({ ...f, ts_code: e.target.value }))}
@@ -332,7 +332,7 @@ export default function HoldingsAlertsPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">提醒类型</span>
+                <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">提醒类型</span>
                 <Select
                   value={form.alert_type}
                   onChange={(v) => setForm((f) => ({ ...f, alert_type: v }))}
@@ -341,7 +341,7 @@ export default function HoldingsAlertsPage() {
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">
+                <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">
                   阈值{needThreshold ? `（${selectedType.unit}）` : '（无需）'}
                 </span>
                 <input

@@ -34,7 +34,7 @@ export default function ForbiddenPage() {
             回到首页
           </Button>
         </div>
-        <p className="mt-4 text-[16px] text-slate-400 dark:text-slate-500">
+        <p className="mt-4 text-[11px] text-slate-400 dark:text-slate-500">
           权限校验由 /permissions/menus 返回的菜单权限码（menu:*）驱动。
         </p>
       </Card>

@@ -132,13 +132,13 @@ function normalizeDetail(raw) {
 function SplitTile({ up, down, sub }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-      <p className="text-[16px] text-slate-500 dark:text-slate-400">涨跌板块</p>
+      <p className="text-[11px] text-slate-500 dark:text-slate-400">涨跌板块</p>
       <p className="mt-1 flex items-baseline gap-1 text-lg font-semibold tabular-nums">
         <span className="text-rose-600 dark:text-rose-400">{num(up) ?? 0}</span>
         <span className="text-sm font-normal text-slate-400">/</span>
         <span className="text-emerald-600 dark:text-emerald-400">{num(down) ?? 0}</span>
       </p>
-      <p className="mt-0.5 text-[16px] text-slate-400 dark:text-slate-500">{sub}</p>
+      <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">{sub}</p>
     </div>
   )
 }
@@ -206,17 +206,17 @@ function TopPanel({ title, subtitle, tone, rows, loading, error, onRetry, counts
                   className="flex w-full items-center gap-2 rounded-md px-1.5 py-1.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   title={`${r.name} ${r.code}`}
                 >
-                  <span className="w-5 shrink-0 text-center text-[16px] tabular-nums text-slate-400">{i + 1}</span>
+                  <span className="w-5 shrink-0 text-center text-[11px] tabular-nums text-slate-400">{i + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-medium text-slate-700 dark:text-slate-200">
                       {r.name}
                     </span>
-                    <span className="block text-[14px] text-slate-400">{counts(r)}</span>
+                    <span className="block text-[10px] text-slate-400">{counts(r)}</span>
                   </span>
                   <span className={`shrink-0 text-xs font-semibold tabular-nums ${pctTone(r.pct_chg)}`}>
                     {fmtPct(r.pct_chg)}
                   </span>
-                  <span className="hidden w-20 shrink-0 text-right text-[16px] tabular-nums text-slate-400 sm:block">
+                  <span className="hidden w-20 shrink-0 text-right text-[11px] tabular-nums text-slate-400 sm:block">
                     {r.net_inflow === null ? '—' : fmtAmount(r.net_inflow)}
                   </span>
                 </button>
@@ -257,9 +257,9 @@ function MatrixTable({ rows, loading, error, onRetry, page, onPage, total, sort,
           {rows.length ? (
             <>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] text-sm">
+                <table className="w-full min-w-[680px] text-xs">
                   <thead>
-                    <tr className="text-left text-[16px] text-slate-400">
+                    <tr className="text-left text-[11px] text-slate-400">
                       <th className="pb-1.5 font-medium">#</th>
                       <th className="pb-1.5 font-medium">{KIND_LABEL}</th>
                       <th className="pb-1.5 text-right font-medium">涨跌幅</th>
@@ -283,7 +283,7 @@ function MatrixTable({ rows, loading, error, onRetry, page, onPage, total, sort,
                         <td className="py-2">
                           <span className="font-medium text-slate-700 dark:text-slate-200">{r.name}</span>
                           {r.leader ? (
-                            <span className="ml-1.5 text-[14px] text-slate-400">领涨 {r.leader}</span>
+                            <span className="ml-1.5 text-[10px] text-slate-400">领涨 {r.leader}</span>
                           ) : null}
                         </td>
                         <td className="py-2 text-right">
@@ -352,7 +352,7 @@ function HistoryCard({ history, days }) {
       tooltip: { ...TIP, trigger: 'axis' },
       legend: {
         data: hasNet ? ['涨跌幅', '主力净流入'] : ['涨跌幅'],
-        textStyle: { color: '#94a3b8', fontSize: 15 },
+        textStyle: { color: '#94a3b8', fontSize: 11 },
         top: 0,
         right: 4,
       },
@@ -360,19 +360,19 @@ function HistoryCard({ history, days }) {
         type: 'category',
         data: rows.map((r) => String(r.trade_date).slice(5)),
         axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
-        axisLabel: { color: '#94a3b8', fontSize: 14 },
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
       },
       yAxis: [
         {
           type: 'value',
-          axisLabel: { color: '#94a3b8', fontSize: 14, formatter: (v) => `${v}%` },
+          axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => `${v}%` },
           splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
         },
         ...(hasNet
           ? [
               {
                 type: 'value',
-                axisLabel: { color: '#94a3b8', fontSize: 14, formatter: (v) => `${(v / 1e8).toFixed(0)}亿` },
+                axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => `${(v / 1e8).toFixed(0)}亿` },
                 splitLine: { show: false },
               },
             ]
@@ -470,9 +470,9 @@ function MembersCard({ rows, total, degraded, loading, error, onRetry, leaderNam
         >
           {rows.length ? (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-sm">
+              <table className="w-full min-w-[640px] text-xs">
                 <thead>
-                  <tr className="text-left text-[16px] text-slate-400">
+                  <tr className="text-left text-[11px] text-slate-400">
                     <th className="pb-1.5 font-medium">#</th>
                     <th className="pb-1.5 font-medium">股票</th>
                     <th className="pb-1.5 text-right font-medium">现价</th>
@@ -494,7 +494,7 @@ function MembersCard({ rows, total, degraded, loading, error, onRetry, leaderNam
                       <td className="py-2 tabular-nums text-slate-400">{i + 1}</td>
                       <td className="py-2">
                         <span className="font-medium text-slate-700 dark:text-slate-200">{r.name}</span>
-                        <span className="ml-1.5 text-[14px] tabular-nums text-slate-400">{baseCode(r.code)}</span>
+                        <span className="ml-1.5 text-[10px] tabular-nums text-slate-400">{baseCode(r.code)}</span>
                         {i === hiIdx ? (
                           <Badge tone="rose" className="ml-1.5">
                             {hiLabel}
@@ -562,7 +562,7 @@ function ListView({ list, topUp, topDown, page, setPage, sort, setSort, onPick }
       title={`${KIND_LABEL}分析`}
       subtitle={`${fmtDate(tradeDate)} · ${fmtNum(total, 0)} 个${KIND_LABEL} · 榜单每 60 秒自动刷新`}
       actions={
-        <span className="hidden text-[16px] text-slate-400 sm:inline">点击任意{KIND_LABEL}查看成分与走势</span>
+        <span className="hidden text-[11px] text-slate-400 sm:inline">点击任意{KIND_LABEL}查看成分与走势</span>
       }
     >
       <div className="space-y-4">
@@ -696,7 +696,7 @@ function DetailView({ code, detail, membersApi, onBack, onPick }) {
                 </div>
                 {showBreadth ? (
                   <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-                    <div className="flex items-center justify-between text-[16px] text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                       <span>板块内涨跌分布</span>
                       <span className="tabular-nums">
                         <b className="text-rose-600 dark:text-rose-400">{sector.up_count ?? '—'} 涨</b>

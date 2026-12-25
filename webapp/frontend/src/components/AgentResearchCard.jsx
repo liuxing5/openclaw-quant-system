@@ -77,10 +77,10 @@ function FusionPanel({ fusion }) {
       <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium leading-6 text-brand-800 dark:bg-brand-500/10 dark:text-brand-200">
         {fusion.one_liner}
       </p>
-      <p className="mt-1 text-[13px] text-slate-400">{fusion.one_liner_basis}</p>
+      <p className="mt-1 text-[9px] text-slate-400">{fusion.one_liner_basis}</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-lg border border-slate-200 p-2.5 dark:border-slate-700">
-          <p className="text-[14px] text-slate-400">雷达六维 {radar ? `· ${radar.trade_date}` : ''}</p>
+          <p className="text-[10px] text-slate-400">雷达六维 {radar ? `· ${radar.trade_date}` : ''}</p>
           {radar ? (
             <>
               <p className="mt-0.5 text-lg font-bold tabular-nums text-slate-800 dark:text-slate-100">
@@ -181,7 +181,7 @@ function MultiModelPanel({ symbol, llmStatus }) {
   return (
     <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[16px] font-semibold text-slate-500 dark:text-slate-400">
+        <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
           多模型交叉会诊（免费 API · 只验证不改分）
           <span className="ml-2 font-normal text-slate-400">
             {configured
@@ -193,11 +193,11 @@ function MultiModelPanel({ symbol, llmStatus }) {
           {state.loading ? '多模型会诊中…' : mm ? '重新会诊' : '启动多模型会诊'}
         </Button>
       </div>
-      {state.error ? <p className="mt-2 text-[14px] text-amber-500">{state.error}</p> : null}
+      {state.error ? <p className="mt-2 text-[10px] text-amber-500">{state.error}</p> : null}
       {mm ? (
         <div className="mt-2">
           {mm.consensus ? (
-            <p className={`text-[16px] font-medium ${mm.consensus.disagreement ? 'text-amber-500' : 'text-emerald-500'}`}>
+            <p className={`text-[11px] font-medium ${mm.consensus.disagreement ? 'text-amber-500' : 'text-emerald-500'}`}>
               {mm.consensus.disagreement ? '⚠ 存在分歧：' : '✓ 方向一致：'}
               偏多 {mm.consensus.counts.bullish} / 中性 {mm.consensus.counts.neutral} / 偏空 {mm.consensus.counts.bearish}
               ，与规则结论一致 {mm.consensus.agree_with_rule}/{mm.consensus.ok_models}。{mm.consensus.note}
@@ -279,7 +279,7 @@ function DrillDown({ d }) {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[13px] text-slate-400">{attr.basis}{attr.summary ? `；${attr.summary.note}` : ''}</p>
+        <p className="mt-2 text-[9px] text-slate-400">{attr.basis}{attr.summary ? `；${attr.summary.note}` : ''}</p>
       </details>
     </div>
   )
@@ -309,24 +309,24 @@ export default function AgentResearchCard({ symbol }) {
       />
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
-          <p className="text-[14px] text-slate-400">综合评分</p>
+          <p className="text-[10px] text-slate-400">综合评分</p>
           <p className={`mt-1 text-2xl font-bold tabular-nums ${d.decision?.score >= 60 ? 'text-rose-500' : d.decision?.score <= 40 ? 'text-emerald-500' : 'text-amber-500'}`}>
             {fmtNum(d.decision?.score, 1)}
           </p>
           <div className="mt-1.5"><Bar pct={d.decision?.score} className={d.decision?.score >= 60 ? 'bg-rose-500' : d.decision?.score <= 40 ? 'bg-emerald-500' : 'bg-amber-500'} /></div>
-          <p className="mt-1 text-[14px] text-slate-400">置信度 {d.decision?.confidence || '—'}{d.decision?.disagreement ? ' · Agent 间有分歧' : ''}</p>
+          <p className="mt-1 text-[10px] text-slate-400">置信度 {d.decision?.confidence || '—'}{d.decision?.disagreement ? ' · Agent 间有分歧' : ''}</p>
         </div>
         <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
-          <p className="text-[14px] text-slate-400">操作建议</p>
+          <p className="text-[10px] text-slate-400">操作建议</p>
           <p className="mt-1 text-sm font-semibold text-slate-700 dark:text-slate-200">{d.decision?.advice || '—'}</p>
         </div>
         <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
-          <p className="text-[14px] text-slate-400">目标 / 止损</p>
+          <p className="text-[10px] text-slate-400">目标 / 止损</p>
           <p className="mt-1 text-sm font-semibold tabular-nums text-rose-500">{fmtNum(d.decision?.target, 2)}</p>
-          <p className="text-[14px] tabular-nums text-emerald-500">止损 {fmtNum(d.decision?.stop, 2)}</p>
+          <p className="text-[10px] tabular-nums text-emerald-500">止损 {fmtNum(d.decision?.stop, 2)}</p>
         </div>
         <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/60">
-          <p className="text-[14px] text-slate-400">{d.decision?.veto ? '风险否决' : '推演强度分（非概率）'}</p>
+          <p className="text-[10px] text-slate-400">{d.decision?.veto ? '风险否决' : '推演强度分（非概率）'}</p>
           <p className="mt-1 text-sm font-semibold tabular-nums text-brand-500">{d.decision?.veto ? '已否决' : `${d.decision?.strength_score ?? d.decision?.probability ?? '—'}`}</p>
           {!d.decision?.veto ? <div className="mt-1.5"><Bar pct={d.decision?.strength_score ?? d.decision?.probability} /></div> : null}
         </div>
@@ -341,33 +341,33 @@ export default function AgentResearchCard({ symbol }) {
 
       <div className="mt-3 grid gap-3 xl:grid-cols-2">
         <div>
-          <p className="text-[16px] font-semibold text-slate-500 dark:text-slate-400">策略技能</p>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">策略技能</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {(d.skills || []).filter((s) => s.matched).map((s) => (
-              <span key={s.skill} className="rounded-full bg-brand-50 px-2 py-1 text-[14px] text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
+              <span key={s.skill} className="rounded-full bg-brand-50 px-2 py-1 text-[10px] text-brand-700 dark:bg-brand-500/10 dark:text-brand-300">
                 {s.name}
               </span>
             ))}
-            {!(d.skills || []).some((s) => s.matched) ? <span className="text-[14px] text-slate-400">没有匹配的策略技能</span> : null}
+            {!(d.skills || []).some((s) => s.matched) ? <span className="text-[10px] text-slate-400">没有匹配的策略技能</span> : null}
           </div>
         </div>
         <div>
-          <p className="text-[16px] font-semibold text-slate-500 dark:text-slate-400">风险标记</p>
+          <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">风险标记</p>
           <div className="mt-1.5 space-y-1">
             {flags.length ? flags.slice(0, 5).map((f, i) => (
-              <p key={i} className={`text-[14px] ${f.severity === 'high' ? 'text-rose-500' : 'text-amber-500'}`}>
+              <p key={i} className={`text-[10px] ${f.severity === 'high' ? 'text-rose-500' : 'text-amber-500'}`}>
                 [{f.category}] {f.description}
               </p>
-            )) : <p className="text-[14px] text-emerald-500">未发现高优先级风险</p>}
+            )) : <p className="text-[10px] text-emerald-500">未发现高优先级风险</p>}
           </div>
         </div>
       </div>
 
       <DrillDown d={d} />
       {d.data_limitations?.length ? (
-        <p className="mt-2 text-[14px] text-amber-500">数据限制：{d.data_limitations.join('；')}</p>
+        <p className="mt-2 text-[10px] text-amber-500">数据限制：{d.data_limitations.join('；')}</p>
       ) : null}
-      <p className="mt-2 text-[13px] text-slate-400">{d.disclaimer} · 生成于 {d.generated_at}</p>
+      <p className="mt-2 text-[9px] text-slate-400">{d.disclaimer} · 生成于 {d.generated_at}</p>
     </Card>
   )
 }

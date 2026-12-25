@@ -5,9 +5,7 @@
 /* ---- 全站设计令牌 v4：Liquid Glass + Aceternity 光效 + 大字排版 ----
  * 深空底 + 极光光晕（青/紫/玫红）+ 玻璃折射卡（镜面高光边 + 鼠标聚光）
  * + 粗野大字报标题气势。红涨绿跌不变。
- * 字号体系（2026-12-26 放大）：正文 16–18px，辅助标签 13–14px，
- * 卡片标题 20px，页面标题 36–44px，关键数字 32px 起。
- * Tailwind 语义字号在此统一放大，全站 text-xs/sm/base… 自动跟随。
+ * 字号已回退原始阶梯（用户 2026-12-26 要求），设计风格待用户选定再换。
  */
 @theme {
   --color-brand-50: oklch(0.9697 0.0124 265.95);
@@ -21,26 +19,6 @@
   --color-brand-800: oklch(0.4216 0.1787 262.7);
   --color-brand-900: oklch(0.3651 0.1509 262.71);
   --color-brand-950: oklch(0.2979 0.1173 262.74);
-  /* 字号阶梯：xs=辅助标签 14 / sm=正文 16 / base=正文大 18 / lg=卡片标题 20
-     xl=小标题 24 / 2xl=关键数字 32 / 3xl+=大标题 */
-  --text-xs: 0.875rem;
-  --text-xs--line-height: 1.45;
-  --text-sm: 1rem;
-  --text-sm--line-height: 1.6;
-  --text-base: 1.125rem;
-  --text-base--line-height: 1.65;
-  --text-lg: 1.25rem;
-  --text-lg--line-height: 1.45;
-  --text-xl: 1.5rem;
-  --text-xl--line-height: 1.35;
-  --text-2xl: 2rem;
-  --text-2xl--line-height: 1.2;
-  --text-3xl: 2.5rem;
-  --text-3xl--line-height: 1.15;
-  --text-4xl: 3rem;
-  --text-4xl--line-height: 1.1;
-  --text-5xl: 3.75rem;
-  --text-5xl--line-height: 1.05;
 }
 
 :root {
@@ -62,11 +40,9 @@
   --violet: #a78bfa;
   --radius: 28px;
   --radius-sm: 16px;
-  --fs-body: 17px;
 }
 
 html, body, #root { min-height: 100%; }
-html { font-size: 17px; }
 
 body {
   margin: 0;
@@ -77,9 +53,7 @@ body {
     linear-gradient(180deg, #070b16 0%, var(--bg) 42%, #04060c 100%);
   background-attachment: fixed;
   color: var(--text);
-  font-size: var(--fs-body);
-  line-height: 1.65;
-  font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -156,11 +130,9 @@ body {
 ::-webkit-scrollbar-thumb { background: rgb(100 116 139 / 0.55); border-radius: 12px; border: 3px solid #05070f; }
 ::-webkit-scrollbar-track { background: transparent; }
 
-/* ---- 表格：正文 16px、宽松行高、玻璃表头 ---- */
-table { font-size: 16px; }
+/* ---- 表格：玻璃表头 ---- */
 table th {
   color: var(--text-3);
-  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.02em;
   padding-top: 0.8rem;
@@ -170,11 +142,7 @@ table td { padding-top: 0.7rem; padding-bottom: 0.7rem; line-height: 1.55; }
 tbody tr { transition: background-color 0.15s ease; }
 tbody tr:hover { background-color: rgb(125 211 252 / 0.05); }
 
-/* ---- 表单控件：16px 起（防 iOS 聚焦缩放）+ 玻璃质感 ---- */
-input, select, textarea {
-  color-scheme: dark;
-  font-size: 16px;
-}
+input, select, textarea { color-scheme: dark; }
 input:not([type="checkbox"]):not([type="radio"]), select, textarea {
   border-radius: 14px;
 }
@@ -184,12 +152,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 }
 ::placeholder { color: #7e8da9; }
 
-/* 手机单列：大字号下防横向溢出，宽表在自身容器内滚动 */
+/* 手机单列防横向溢出 */
 img, svg, canvas { max-width: 100%; }
-@media (max-width: 767px) {
-  html { font-size: 16.5px; }
-  table { font-size: 15.5px; }
-}
 
 /* ---- 内页浅色残留统一层 ----
  * 历史页面混有浅色工具类（bg-white / border-slate-200 / text-slate-900 等），

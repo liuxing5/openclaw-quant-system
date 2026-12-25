@@ -79,7 +79,7 @@ export default function Layout({ children }) {
                 <Logo size={34} />
               </span>
               <span className="leading-none">
-                <span className="display-title block text-[34px] font-black leading-[1.05] md:text-[42px]">投研平台</span>
+                <span className="display-title block text-xl font-extrabold leading-tight">投研平台</span>
                 <span className="mt-1 block text-[13px] font-semibold tracking-[0.34em] text-sky-300/90">QUANT RESEARCH</span>
               </span>
             </NavLink>

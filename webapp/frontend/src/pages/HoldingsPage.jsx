@@ -123,11 +123,11 @@ function SymbolSearch({ onPick, placeholder = '输入代码或名称搜索，如
       />
       {open && key ? (
         <div className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-1.5 text-[16px] text-slate-400 dark:border-slate-800">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-1.5 text-[11px] text-slate-400 dark:border-slate-800">
             <span>{loading ? '搜索中…' : `找到 ${rows.length} 个结果`}</span>
             <span>点击{pickLabel}</span>
           </div>
-          {err ? <p className="px-3 py-2 text-[16px] text-rose-500">搜索失败：{errText(err)}</p> : null}
+          {err ? <p className="px-3 py-2 text-[11px] text-rose-500">搜索失败：{errText(err)}</p> : null}
           {!err && !loading && rows.length === 0 ? (
             <p className="px-3 py-2 text-xs text-slate-400">没有匹配「{key}」的股票</p>
           ) : null}
@@ -146,9 +146,9 @@ function SymbolSearch({ onPick, placeholder = '输入代码或名称搜索，如
                   >
                     <Badge tone="blue">{marketTag(code)}</Badge>
                     <span className="font-medium text-slate-700 dark:text-slate-200">{name}</span>
-                    <span className="tabular-nums text-[16px] text-slate-400">{code}</span>
+                    <span className="tabular-nums text-[11px] text-slate-400">{code}</span>
                     {r.is_st ? <Badge tone="amber">ST</Badge> : null}
-                    <span className="ml-auto text-[16px] font-medium text-brand-600 dark:text-brand-400">
+                    <span className="ml-auto text-[11px] font-medium text-brand-600 dark:text-brand-400">
                       {busyCode === code ? '处理中…' : pickLabel}
                     </span>
                   </button>
@@ -170,9 +170,9 @@ const INPUT_CLS =
 function Field({ label, children, hint }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">{label}</span>
+      <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">{label}</span>
       {children}
-      {hint ? <span className="mt-1 block text-[14px] text-slate-400">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-[10px] text-slate-400">{hint}</span> : null}
     </label>
   )
 }
@@ -446,9 +446,9 @@ export default function HoldingsPage() {
             emptyHint="点击上方「添加持仓」，搜索股票后录入第一笔持仓。"
           >
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[960px] text-sm tabular-nums">
+              <table className="w-full min-w-[960px] text-xs tabular-nums">
                 <thead>
-                  <tr className="text-left text-[16px] text-slate-400">
+                  <tr className="text-left text-[11px] text-slate-400">
                     <th className="pb-1.5 font-medium">代码</th>
                     <th className="pb-1.5 font-medium">名称</th>
                     <th className="pb-1.5 text-right font-medium">持仓量</th>
@@ -645,7 +645,7 @@ export default function HoldingsPage() {
 function StatTileLite({ label, value, sub = null, tone = null }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/50">
-      <p className="text-[16px] text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p>
       <p
         className={`mt-1 text-lg font-semibold tabular-nums ${
           tone || 'text-slate-900 dark:text-slate-100'
@@ -653,7 +653,7 @@ function StatTileLite({ label, value, sub = null, tone = null }) {
       >
         {value}
       </p>
-      {sub ? <p className="mt-0.5 text-[16px] text-slate-400 dark:text-slate-500">{sub}</p> : null}
+      {sub ? <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">{sub}</p> : null}
     </div>
   )
 }

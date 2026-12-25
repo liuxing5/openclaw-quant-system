@@ -68,7 +68,7 @@ export default function MembershipModal({ embedded = false, onClose, onRefresh, 
                 }`}
               >
                 {p.hot ? (
-                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-2 py-0.5 text-[14px] font-semibold text-slate-900">
+                  <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-semibold text-slate-900">
                     推荐
                   </span>
                 ) : null}
@@ -83,7 +83,7 @@ export default function MembershipModal({ embedded = false, onClose, onRefresh, 
           <p className="text-sm font-medium text-white">
             <span className="mr-1">💬</span>请添加客服 QQ：<b className="text-emerald-300">122273233</b> 进行开通
           </p>
-          <p className="mt-1 text-[16px] text-slate-400">支持微信 / 支付宝转账，管理员确认后为您开通</p>
+          <p className="mt-1 text-[11px] text-slate-400">支持微信 / 支付宝转账，管理员确认后为您开通</p>
         </div>
 
         <Button className="mt-4 w-full !bg-emerald-500 !text-slate-950 hover:!bg-emerald-400" onClick={copy}>
@@ -95,7 +95,7 @@ export default function MembershipModal({ embedded = false, onClose, onRefresh, 
             type="button"
             onClick={refresh}
             disabled={refreshing || !onRefresh}
-            className="text-[16px] text-slate-400 underline-offset-2 hover:text-slate-200 hover:underline disabled:opacity-40"
+            className="text-[11px] text-slate-400 underline-offset-2 hover:text-slate-200 hover:underline disabled:opacity-40"
           >
             {refreshing ? '正在检查…' : '已付款？刷新会员状态'}
           </button>

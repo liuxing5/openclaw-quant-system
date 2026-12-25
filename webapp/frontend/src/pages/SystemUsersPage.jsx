@@ -125,9 +125,9 @@ export default function SystemUsersPage() {
             emptyHint={query ? '换个关键字或清空搜索框' : '注册或初始化账号后会出现在这里'}
           >
             <div className="overflow-x-auto thin-scroll">
-              <table className="w-full min-w-[720px] text-sm">
+              <table className="w-full min-w-[720px] text-xs">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                  <tr className="text-left text-[16px] text-slate-400">
+                  <tr className="text-left text-[11px] text-slate-400">
                     <th className="pb-1.5 font-medium">用户名</th>
                     <th className="pb-1.5 font-medium">邮箱</th>
                     <th className="pb-1.5 font-medium">角色</th>

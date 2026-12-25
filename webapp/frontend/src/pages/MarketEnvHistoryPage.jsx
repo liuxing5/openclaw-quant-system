@@ -38,11 +38,11 @@ function ScoreAmountChart({ rows }) {
           return `${date}<br/>情绪得分 <b>${score ?? '—'}</b><br/>成交额 <b>${fmtAmount(amount)}</b>`
         },
       },
-      legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 14 } },
+      legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 10 } },
       xAxis: {
         type: 'category',
         data: rows.map((r) => String(r.trade_date).slice(5)),
-        axisLabel: { color: '#94a3b8', fontSize: 14 },
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
         axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
       },
       yAxis: [
@@ -51,15 +51,15 @@ function ScoreAmountChart({ rows }) {
           name: '得分',
           min: 0,
           max: 100,
-          nameTextStyle: { color: '#94a3b8', fontSize: 14 },
-          axisLabel: { color: '#94a3b8', fontSize: 14 },
+          nameTextStyle: { color: '#94a3b8', fontSize: 10 },
+          axisLabel: { color: '#94a3b8', fontSize: 10 },
           splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
         },
         {
           type: 'value',
           name: '成交额',
-          nameTextStyle: { color: '#94a3b8', fontSize: 14 },
-          axisLabel: { color: '#94a3b8', fontSize: 14, formatter: (v) => fmtAmount(v) },
+          nameTextStyle: { color: '#94a3b8', fontSize: 10 },
+          axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => fmtAmount(v) },
           splitLine: { show: false },
         },
       ],
@@ -96,16 +96,16 @@ function BreadthChart({ rows }) {
     () => ({
       grid: { left: 44, right: 16, top: 30, bottom: 28 },
       tooltip: { ...TIP, trigger: 'axis' },
-      legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 14 } },
+      legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 10 } },
       xAxis: {
         type: 'category',
         data: rows.map((r) => String(r.trade_date).slice(5)),
-        axisLabel: { color: '#94a3b8', fontSize: 14 },
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
         axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
       },
       yAxis: {
         type: 'value',
-        axisLabel: { color: '#94a3b8', fontSize: 14 },
+        axisLabel: { color: '#94a3b8', fontSize: 10 },
         splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
       },
       series: [
@@ -213,7 +213,7 @@ export default function MarketEnvHistoryPage() {
             />
             <ScoreAmountChart rows={rows} />
             {data.meta?.note ? (
-              <p className="mt-1 text-[16px] text-slate-400 dark:text-slate-500">{data.meta.note}</p>
+              <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">{data.meta.note}</p>
             ) : null}
           </Card>
 
@@ -225,8 +225,8 @@ export default function MarketEnvHistoryPage() {
           <Card>
             <SectionHeader title="交易日明细" subtitle="按时间倒序 · 可核对每个交易日的广度、涨停与情绪" />
             <div className="mt-2 max-h-96 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
-              <table className="w-full text-left text-sm">
-                <thead className="sticky top-0 bg-slate-50 text-[16px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+              <table className="w-full text-left text-xs">
+                <thead className="sticky top-0 bg-slate-50 text-[11px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                   <tr>
                     <th className="px-3 py-2">交易日</th>
                     <th className="px-3 py-2 text-right">上涨</th>

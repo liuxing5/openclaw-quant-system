@@ -64,7 +64,7 @@ export default function AuthPage({ mode = 'login' }) {
           <form onSubmit={submit} className="mt-5 space-y-3">
             {isRegister ? (
               <label className="block">
-                <span className="mb-1 block text-[16px] text-slate-400">昵称（可选）</span>
+                <span className="mb-1 block text-[11px] text-slate-400">昵称（可选）</span>
                 <input
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
@@ -74,7 +74,7 @@ export default function AuthPage({ mode = 'login' }) {
               </label>
             ) : null}
             <label className="block">
-              <span className="mb-1 block text-[16px] text-slate-400">邮箱</span>
+              <span className="mb-1 block text-[11px] text-slate-400">邮箱</span>
               <input
                 type="email"
                 required
@@ -85,7 +85,7 @@ export default function AuthPage({ mode = 'login' }) {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[16px] text-slate-400">密码</span>
+              <span className="mb-1 block text-[11px] text-slate-400">密码</span>
               <input
                 type="password"
                 required
@@ -130,7 +130,7 @@ export default function AuthPage({ mode = 'login' }) {
               {isRegister ? '去登录' : '注册免费试用'}
             </Link>
           </div>
-          <p className="mt-4 border-t border-white/10 pt-3 text-center text-[14px] text-slate-500">
+          <p className="mt-4 border-t border-white/10 pt-3 text-center text-[10px] text-slate-500">
             本平台仅提供数据辅助分析，不构成投资建议 · 客服 QQ 122273233
           </p>
         </div>
