@@ -22,7 +22,7 @@ import json
 import time
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from ..cache import ttl_cache
 from ..db import query
@@ -69,7 +69,21 @@ def today() -> date:
 
 
 def available() -> bool:
-    return (live_snapshot.get_snapshot().get("count") or 0) >= 4000
+    """快照可用且行情日期=北京今日才算实时。
+
+    盘前/节假日腾讯返回的仍是上一交易日收盘（quote_date 为昨日），
+    此时必须回退 T-1 日线口径，不能把昨收标成今日实时。
+    """
+    snap = live_snapshot.get_snapshot()
+    if (snap.get("count") or 0) < 4000:
+        return False
+    quote_date = snap.get("quote_date")
+    if not quote_date:
+        # 旧快照无 quote_date：退回时间窗判定，09:25 前不算实时
+        now = datetime.now(timezone(timedelta(hours=8)))
+        return now.weekday() < 5 and (now.hour, now.minute) >= (9, 25)
+    today_bj = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
+    return quote_date == today_bj
 
 
 def _items() -> list[dict]:

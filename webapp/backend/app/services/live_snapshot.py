@@ -164,9 +164,13 @@ def snapshot() -> dict:
             except Exception:  # noqa: BLE001
                 failed += 1
 
-    as_of = datetime.now().isoformat(timespec="seconds")
+    # as_of 用行情自身时间戳（腾讯字段30）的最大值，而非抓取时刻：
+    # 盘前/节假日抓到的仍是上一交易日收盘，靠它判定数据日期
+    quote_times = [v["as_of"] for v in items.values() if v.get("as_of")]
+    as_of = max(quote_times) if quote_times else datetime.now().isoformat(timespec="seconds")
     return {
         "items": list(items.values()),
+        "quote_date": as_of[:10] if quote_times else None,
         "count": len(items),
         "as_of": as_of,
         "source": "tencent",

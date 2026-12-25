@@ -304,6 +304,45 @@ _DDL = [
     """
     CREATE INDEX IF NOT EXISTS idx_radar_cand_watch ON app_radar_candidates (trade_date, stage, in_watch)
     """,
+    # 校准样本：每日 final 合格池(>=55)全量 + D级确定性抽样150只，
+    # 供评级区分度/IC/校准曲线积累对照组（Top30候选表无C/D对照）。
+    """
+    CREATE TABLE IF NOT EXISTS app_radar_calibration_samples (
+        trade_date     date NOT NULL,
+        ts_code        varchar(16) NOT NULL,
+        rk             int,
+        close          double precision,
+        total_score    double precision,
+        grade          varchar(2),
+        sector_score   double precision,
+        rs_score       double precision,
+        vol_score      double precision,
+        mom_score      double precision,
+        trend_score    double precision,
+        price_score    double precision,
+        deduction      double precision,
+        hit_count      int,
+        sample_group   varchar(16) NOT NULL DEFAULT 'qualified',
+        rule_version   varchar(32) NOT NULL DEFAULT 'score-v1',
+        market_state   varchar(16),
+        market_score   double precision,
+        entry_status   varchar(16),
+        entry_date     date,
+        entry_price    double precision,
+        entry_limit_up int,
+        d1_ret         double precision,
+        d2_ret         double precision,
+        d3_ret         double precision,
+        max_up_3d      double precision,
+        max_dd_3d      double precision,
+        exit_deferred  boolean DEFAULT false,
+        updated_at     timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (trade_date, ts_code)
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_radar_cal_grade ON app_radar_calibration_samples (grade, trade_date DESC)
+    """,
     """
     CREATE TABLE IF NOT EXISTS app_radar_backtests (
         id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),

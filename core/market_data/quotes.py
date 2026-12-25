@@ -55,6 +55,30 @@ def _derive_pre_close(close, pct_chg):
         return None
 
 
+def _volume_shares(volume, amount, price):
+    """把成交量统一成股。
+
+    东财快照成交量单位=手，新浪/BaoStock=股，且新浪中文快照与东财
+    同走中文列分支、无法靠列名区分。故按 amount/(volume*price) 比值
+    自适应判定：≈100 为手（×100），≈1 为股（原样）；比值异常时
+    按股原样返回并靠下游 vwap 断言暴露，不猜。
+    """
+    try:
+        if volume is None or pd.isna(volume):
+            return None
+        vol = int(volume)
+        if vol <= 0:
+            return vol
+        amt = float(amount) if amount is not None and not pd.isna(amount) else 0.0
+        px = float(price) if price is not None and not pd.isna(price) else 0.0
+        if amt > 0 and px > 0:
+            ratio = amt / (vol * px)
+            if ratio > 20:  # 手：真实比值≈100
+                return vol * 100
+        return vol
+    except Exception:
+        return None
+
 def ensure_market_tables():
     sql = """
     CREATE TABLE IF NOT EXISTS daily_quotes (
@@ -173,9 +197,9 @@ def fetch_with_akshare_full():
         # 清理代码：去掉 sh./sz. 前缀，只保留数字
         code = re.sub(r'[^0-9]', '', raw_code).zfill(6)
         if debug_count < 5:
-            logger.debug(f"代码解析: raw={raw_code!r} cleaned={code!r} valid={code.startswith(('6', '688', '000', '001', '002', '003', '300', '301'))}")
+            logger.debug(f"代码解析: raw={raw_code!r} cleaned={code!r} valid={code.startswith(('6', '688', '000', '001', '002', '003', '300', '301', '302', '303'))}")
             debug_count += 1
-        if not code or not (code.startswith(('6', '688', '000', '001', '002', '003', '300', '301'))):
+        if not code or not (code.startswith(('6', '688', '000', '001', '002', '003', '300', '301', '302', '303'))):
             skipped_prefix += 1
             continue
         ts = pure_to_ts_code(code)
@@ -188,7 +212,7 @@ def fetch_with_akshare_full():
             rows.append((
                 ts, today,
                 r.get('今开'), r.get('最高'), r.get('最低'), latest,
-                int(r['成交量']) if pd.notna(r.get('成交量')) else None,
+                _volume_shares(r.get('成交量'), r.get('成交额'), latest),
                 r.get('成交额'),
                 r.get('涨跌幅'), r.get('换手率'),
                 _derive_pre_close(latest, r.get('涨跌幅')),

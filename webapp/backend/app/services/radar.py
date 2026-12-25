@@ -85,6 +85,9 @@ MODEL_LABELS = {"A": "突破型", "B": "趋势回踩型", "C": "放量启动型"
 # 每日最终观察池固定名额（与前端「最终观察池」展示一致）
 WATCH_POOL_SIZE = 10
 
+# 六维评分规则版本：权重/阈值/扣分任一变更必须升版，校准样本按版隔离
+SCORE_RULE_VERSION = "score-v1-20261225"
+
 GRADE_LABELS = {
     "S": "重点观察",
     "A": "优先观察",
@@ -1046,6 +1049,56 @@ def _scan_raw(day: date, limit: int = 30, snap_stage: str | None = None) -> dict
     return res
 
 
+
+def _persist_calibration_samples(d: date, env: dict, snap_stage: str | None) -> int:
+    """落库校准样本：合格池(>=55分，含S/A/B/C)全量 + D级确定性抽样150只。
+
+    此前只落Top30候选，C/D事后表现无记录，评级区分度/IC/校准缺对照组。
+    抽样用 md5(ts_code||日期) 排序，同日重扫结果一致（确定性）。
+    失败只打印不阻断扫描主链路，但会在日志留痕。
+    """
+    params = dict(env.get("params") or {})
+    params.update({"d": d, "snap_stage": snap_stage})
+    sql = (
+        "WITH " + rs.scan_cte() + ", sampled AS ("
+        " SELECT r.*, ROW_NUMBER() OVER (PARTITION BY r.grade "
+        "   ORDER BY md5(r.ts_code || %(d)s::text)) AS srn FROM ranked r)"
+        " SELECT rk, ts_code, close, total_score, grade, sector_score, rs_score,"
+        " vol_score, mom_score, trend_score, price_score, deduction, hit_count,"
+        " CASE WHEN total_score >= 55 THEN 'qualified' ELSE 'd_sample' END AS sample_group"
+        " FROM sampled WHERE total_score >= 55 OR (grade = 'D' AND srn <= 150)"
+        " ORDER BY rk"
+    )
+    rows = [dict(r) for r in query(sql, params)]
+    if not rows:
+        return 0
+    execute("DELETE FROM app_radar_calibration_samples WHERE trade_date = %s", (d,))
+    vals = [
+        (d, r["ts_code"], r.get("rk"), r.get("close"), r.get("total_score"), r.get("grade"),
+         r.get("sector_score"), r.get("rs_score"), r.get("vol_score"), r.get("mom_score"),
+         r.get("trend_score"), r.get("price_score"), r.get("deduction"), r.get("hit_count"),
+         r.get("sample_group"), SCORE_RULE_VERSION, env.get("state"), env.get("score"))
+        for r in rows
+    ]
+    _batch(
+        "INSERT INTO app_radar_calibration_samples "
+        "(trade_date, ts_code, rk, close, total_score, grade, sector_score, rs_score, "
+        " vol_score, mom_score, trend_score, price_score, deduction, hit_count, "
+        " sample_group, rule_version, market_state, market_score) VALUES %s "
+        "ON CONFLICT (trade_date, ts_code) DO UPDATE SET "
+        " rk=EXCLUDED.rk, close=EXCLUDED.close, total_score=EXCLUDED.total_score, "
+        " grade=EXCLUDED.grade, sector_score=EXCLUDED.sector_score, rs_score=EXCLUDED.rs_score, "
+        " vol_score=EXCLUDED.vol_score, mom_score=EXCLUDED.mom_score, "
+        " trend_score=EXCLUDED.trend_score, price_score=EXCLUDED.price_score, "
+        " deduction=EXCLUDED.deduction, hit_count=EXCLUDED.hit_count, "
+        " sample_group=EXCLUDED.sample_group, rule_version=EXCLUDED.rule_version, "
+        " market_state=EXCLUDED.market_state, market_score=EXCLUDED.market_score, "
+        " updated_at=now()",
+        vals,
+    )
+    return len(vals)
+
+
 def run_scan(
     day: date | str | None = None,
     stage: str = "final",
@@ -1153,6 +1206,12 @@ def run_scan(
             ),
         )
 
+    if persist and stage == "final":
+        try:
+            _persist_calibration_samples(d, env, snap_stage)
+        except Exception as exc:  # noqa: BLE001 校准落库失败不阻断榜单，但留痕
+            print(f"[radar] calibration samples persist failed {d}: {exc!r}", flush=True)
+
     return {
         "trade_date": d.isoformat(),
         "stage": stage,
@@ -1226,24 +1285,25 @@ def update_forward(days: int = 15, cost: float = 0.0025) -> dict:
     规则与回测同口径：
       * T+1 开盘价入场；T+1 停牌 / 无行情 → 不可入场；
       * T+1 开盘即涨停 → 买不进（entry_status=开盘涨停）；
-      * 持有到 T+1/T+2/T+3 收盘；若当日跌停则顺延到下一交易日开盘卖出；
+      * d1/d2/d3=T+2/T+3/T+4 收盘（T+1合规）；退出日跌停逐日顺延到首个非跌停日开盘；
       * 双边交易成本 cost（默认 0.25%）。
     """
     latest = latest_trade_date()
     if not latest:
         return {"updated": 0}
     since = latest - timedelta(days=days * 2 + 10)
-    pending = [
-        dict(r)
-        for r in query(
-            "SELECT trade_date, stage, ts_code, close, payload->>'name' AS name "
-            "FROM app_radar_candidates "
-            "WHERE trade_date >= %s AND stage = 'final' "
-            "  AND (entry_status IS NULL OR (entry_status = 'ok' AND d3_ret IS NULL)) "
-            "ORDER BY trade_date, ts_code",
-            (since,),
-        )
-    ]
+    pending_rows = query(
+        "SELECT trade_date, 'final' AS stage, ts_code, close FROM app_radar_candidates "
+        "WHERE trade_date >= %s AND stage = 'final' "
+        "  AND (entry_status IS NULL OR (entry_status = 'ok' AND d3_ret IS NULL)) "
+        "UNION "
+        "SELECT trade_date, 'final' AS stage, ts_code, close FROM app_radar_calibration_samples "
+        "WHERE trade_date >= %s "
+        "  AND (entry_status IS NULL OR (entry_status = 'ok' AND d3_ret IS NULL)) "
+        "ORDER BY trade_date, ts_code",
+        (since, since),
+    )
+    pending = [dict(r) for r in pending_rows]
     if not pending:
         return {"updated": 0, "pending": 0}
 
@@ -1313,6 +1373,20 @@ def update_forward(days: int = 15, cost: float = 0.0025) -> dict:
             "FROM (VALUES %s) AS v(entry_status, entry_date, entry_price, entry_limit_up, "
             " d1_ret, d2_ret, d3_ret, max_up_3d, max_dd_3d, exit_deferred, trade_date, stage, ts_code) "
             "WHERE c.trade_date = v.trade_date::date AND c.stage = v.stage::text AND c.ts_code = v.ts_code::text",
+            updates,
+            page_size=50,
+        )
+        _batch(
+            "UPDATE app_radar_calibration_samples AS c SET "
+            " entry_status = v.entry_status::text, entry_date = v.entry_date::date, "
+            " entry_price = v.entry_price::double precision, entry_limit_up = v.entry_limit_up::int, "
+            " d1_ret = v.d1_ret::double precision, d2_ret = v.d2_ret::double precision, "
+            " d3_ret = v.d3_ret::double precision, max_up_3d = v.max_up_3d::double precision, "
+            " max_dd_3d = v.max_dd_3d::double precision, exit_deferred = v.exit_deferred::boolean, "
+            " updated_at = now() "
+            "FROM (VALUES %s) AS v(entry_status, entry_date, entry_price, entry_limit_up, "
+            " d1_ret, d2_ret, d3_ret, max_up_3d, max_dd_3d, exit_deferred, trade_date, stage, ts_code) "
+            "WHERE c.trade_date = v.trade_date::date AND c.ts_code = v.ts_code::text",
             updates,
             page_size=50,
         )

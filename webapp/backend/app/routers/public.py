@@ -114,10 +114,16 @@ def _history() -> dict | None:
     keys = (
         "trade_date", "market_state", "market_score", "scanned_cnt",
         "qualified_cnt", "watch_n", "tradable_n",
-        "avg_d1", "avg_d2", "avg_d3", "win1", "win3",
+        "avg_d1", "avg_d2", "avg_d3", "win1", "win3", "n_d1", "n_d2", "n_d3",
         "avg_max_up", "avg_max_dd",
     )
-    return {"items": [{k: it.get(k) for k in keys} for it in items]}
+    return {
+        "items": [{k: it.get(k) for k in keys} for it in items],
+        # 事后表现口径：样本量随行给出，避免只看均值/胜率误读
+        "methodology": "T+1开盘入场，d1/d2/d3=T+2/T+3/T+4收盘（T+1合规），"
+                       "已扣双边0.25%成本；开盘涨停/停牌不可入场不进分母；"
+                       "scanned_cnt为通过流动性等过滤的评分池，非全市场",
+    }
 
 
 def _strategies() -> dict | None:
