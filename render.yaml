@@ -15,6 +15,14 @@ services:
         generateValue: true
       - key: MEMBERSHIP_ADMIN_KEY
         sync: false
+      # 多模型交叉会诊免费 API Key（可选）：在 Render 后台手动填值，
+      # sync:false 表示不写进仓库；未配置时自动降级为规则会诊并明示。
+      - key: GROQ_API_KEY
+        sync: false
+      - key: COHERE_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
       - key: WEBAPP_DB_POOL
         value: "4"
       - key: TZ

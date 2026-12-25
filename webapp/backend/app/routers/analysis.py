@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException
 
 from ..db import query
 from ..services import ai_research
+from ..services import llm_consult
 from ..services import minute
 from ..services import strategy_skills
 from ..services import stock_analysis as svc
@@ -40,9 +41,20 @@ def get_ai_skill(name: str):
     raise HTTPException(status_code=404, detail="策略技能不存在")
 
 
+@router.get("/ai/llm-status")
+def llm_status():
+    """多模型会诊配置状态（只报是否配置/模型/今日用量，绝不回显 Key）。"""
+    return llm_consult.provider_status()
+
+
 @router.get("/stock-analysis/{code}/research")
-def multi_agent_research(code: str):
-    data = ai_research.research(code)
+def multi_agent_research(code: str, llm: int = 0):
+    """规则会诊（默认）+ 融合解读/证据链/事后归因；llm=1 时并行多模型交叉会诊。
+
+    多模型只作交叉验证不改分；未配置 Key 或调用失败时在 multi_model 里
+    明示降级原因，规则结论照常返回。
+    """
+    data = ai_research.research(code, include_llm=bool(llm))
     if not data:
         raise HTTPException(status_code=404, detail="该标的日线数据不足，无法会诊")
     return data

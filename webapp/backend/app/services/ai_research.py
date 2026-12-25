@@ -12,11 +12,14 @@
 """
 from __future__ import annotations
 
+import json
 import math
-from datetime import date, datetime, timedelta
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
 
 from ..db import query
-from . import realtime, stock_analysis, strategy_skills
+from . import blogger, llm_consult, realtime, stock_analysis, strategy_skills
 
 BUY_WORDS = ("买入", "增持", "推荐", "看多", "强烈推荐", "目标价", "上调评级", "中标", "订单", "预增")
 SELL_WORDS = ("卖出", "减持", "看空", "下调评级", "预亏", "亏损", "立案", "处罚", "解禁", "诉讼", "退市", "风险提示")
@@ -224,7 +227,242 @@ def _skills(daily, basic, fund, proj, intel, risk):
     return out
 
 
-def research(code: str) -> dict | None:
+# ---------------------------------------------------------------------------
+# 融合解读：雷达六维 + 博主共振权重 + 资金流估算 + 市场情绪
+# ---------------------------------------------------------------------------
+def _radar_snapshot(ts_code: str) -> dict | None:
+    try:
+        rows = query(
+            "SELECT trade_date, rk, total_score, grade, payload, entry_status, "
+            "d1_ret, d3_ret, max_up_3d, max_dd_3d FROM app_radar_candidates "
+            "WHERE ts_code = %s AND stage = 'final' ORDER BY trade_date DESC LIMIT 1",
+            (ts_code,),
+        )
+    except Exception:  # noqa: BLE001 雷达表不可用时明示暂无，不拖垮会诊
+        return None
+    if not rows:
+        return None
+    r = rows[0]
+    payload = r.get("payload") or {}
+    return {
+        "trade_date": str(r["trade_date"])[:10], "rank": r.get("rk"),
+        "score": _f(r.get("total_score")), "grade": r.get("grade"),
+        "grade_label": payload.get("grade_label"),
+        "dims": payload.get("dims") or [],
+        "risk_notes": (payload.get("risk_notes") or [])[:3],
+        "entry_status": r.get("entry_status"),
+        "d1_ret": _f(r.get("d1_ret")), "d3_ret": _f(r.get("d3_ret")),
+    }
+
+
+def _blogger_resonance(ts_code: str) -> dict:
+    """只回聚合权重不回博主明细（明细为登录后内部版，见 cockpit）。"""
+    code6 = ts_code.split(".")[0]
+    try:
+        data = blogger.for_stock(code6)
+    except Exception:  # noqa: BLE001
+        data = {"asof": None, "actions": []}
+    actions = data.get("actions") or []
+
+    def weighted(side):
+        seen: dict[str, float] = {}
+        for a in actions:
+            if a.get("side") == side:
+                seen[a.get("group") or a.get("key")] = max(
+                    seen.get(a.get("group") or a.get("key"), 0), _f(a.get("weight"), 0) or 0)
+        return len(seen), round(sum(seen.values()), 2)
+
+    buy_n, buy_w = weighted("buy")
+    sell_n, sell_w = weighted("sell")
+    timing = {}
+    for a in actions:
+        timing[a.get("timing") or "unknown"] = timing.get(a.get("timing") or "unknown", 0) + 1
+    return {
+        "asof": data.get("asof"), "actions": len(actions),
+        "buy_groups": buy_n, "buy_weight": buy_w,
+        "sell_groups": sell_n, "sell_weight": sell_w,
+        "timing": timing,
+        "note": ("权重为一期审计临时值（2026-12-25）：未核实游资名降权 0.2、双号合并、零动作不计；"
+                 "盘后晒单不代表事前信号；此处仅聚合，明细登录后在驾驶舱查看")
+        if actions else "该股暂无博主动作记录（雷达同步未覆盖或近期无动作）",
+    }
+
+
+def _money_flow(ts_code: str) -> dict:
+    """个股主力流入/流出（新浪算法估算口径，明示非真实账户数据）。"""
+    code6, _, suffix = ts_code.partition(".")
+    symbol = ("sh" if suffix == "SH" else "sz" if suffix == "SZ" else "") + code6
+    note = "主力流入/流出为新浪算法估算（超大单+大单+中单），不是真实账户数据"
+    if not symbol.startswith(("sh", "sz")):
+        return {"available": False, "note": f"北交所标的暂无该口径资金流；{note}"}
+    try:
+        q = urllib.parse.urlencode({"daima": symbol})
+        req = urllib.request.Request(
+            "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+            "MoneyFlow.ssi_ssfx_flzjtj?" + q,
+            headers={"User-Agent": "Mozilla/5.0", "Referer": "https://finance.sina.com.cn/"})
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            r = json.loads(resp.read().decode("utf-8", "replace"))
+        if not isinstance(r, dict) or not r:
+            raise ValueError("empty")
+        tiers = {}
+        for k, label in (("r0", "超大单"), ("r1", "大单"), ("r2", "中单"), ("r3", "小单")):
+            tiers[label] = {"in": _f(r.get(k + "_in")), "out": _f(r.get(k + "_out"))}
+        main_in = sum(v["in"] or 0 for lab, v in tiers.items() if lab != "小单")
+        main_out = sum(v["out"] or 0 for lab, v in tiers.items() if lab != "小单")
+        return {"available": True, "source": "sina-moneyflow-estimate",
+                "as_of": (datetime.now(timezone.utc) + timedelta(hours=8)).isoformat(timespec="seconds"),
+                "net_inflow": _f(r.get("netamount")),
+                "in_amount": main_in, "out_amount": main_out, "tiers": tiers,
+                "note": note}
+    except Exception:  # noqa: BLE001
+        return {"available": False, "note": f"资金流接口暂不可用，已明示缺失不编造；{note}"}
+
+
+def _sentiment() -> dict:
+    try:
+        from . import live_market
+        s = live_market.sentiment() or {}
+    except Exception:  # noqa: BLE001
+        s = {}
+    if not s:
+        return {"available": False, "note": "市场情绪暂不可用"}
+    return {"available": True, "score": s.get("score"), "level": s.get("level"),
+            "hint": s.get("hint"), "trade_date": s.get("trade_date"),
+            "as_of": s.get("as_of"),
+            "dims": [{"label": d.get("label"), "value": d.get("value")} for d in s.get("dims") or []]}
+
+
+def _fusion(ts_code, decision_type, tech, risk) -> dict:
+    radar = _radar_snapshot(ts_code)
+    resonance = _blogger_resonance(ts_code)
+    flow = _money_flow(ts_code)
+    senti = _sentiment()
+    # 一句话小白解读：纯规则拼装（降级路径永远可用），每句都落到真实字段
+    parts = []
+    if radar and radar.get("score") is not None:
+        parts.append(f"雷达给它 {radar['score']:.0f} 分（{radar.get('grade') or ''}级，{radar['trade_date']}）")
+    else:
+        parts.append("它还没进雷达候选池")
+    parts.append({"buy": "技术面偏多", "sell": "技术面偏空"}.get(tech["signal"], "技术面中性"))
+    if resonance["actions"]:
+        if resonance["buy_weight"] > resonance["sell_weight"]:
+            parts.append(f"跟踪博主买入共振权重 {resonance['buy_weight']} 高于卖出 {resonance['sell_weight']}")
+        elif resonance["sell_weight"] > resonance["buy_weight"]:
+            parts.append(f"跟踪博主卖出共振权重 {resonance['sell_weight']} 高于买入 {resonance['buy_weight']}")
+        else:
+            parts.append("跟踪博主买卖共振打平")
+    else:
+        parts.append("暂无博主动作")
+    if flow.get("available") and flow.get("net_inflow") is not None:
+        yi = flow["net_inflow"] / 1e8
+        parts.append(f"主力资金估算{'净流入' if yi >= 0 else '净流出'} {abs(yi):.2f} 亿")
+    if senti.get("available"):
+        parts.append(f"全市场情绪「{senti.get('level')}」{senti.get('score')} 分")
+    if risk.get("veto"):
+        parts.append("但有高优先级风险否决，先别碰")
+    one_liner = "；".join(parts) + "。"
+    return {"radar": radar, "blogger_resonance": resonance, "money_flow": flow,
+            "sentiment": senti, "one_liner": one_liner,
+            "one_liner_basis": "规则拼装（雷达分/技术信号/博主共振权重/资金流估算/情绪分），非 LLM 生成"}
+
+
+# ---------------------------------------------------------------------------
+# 事后复盘归因：雷达历史快照（事前预测）vs 真实前瞻收益
+# ---------------------------------------------------------------------------
+def _attribution(ts_code: str) -> dict:
+    try:
+        rows = query(
+            "SELECT trade_date, rk, total_score, grade, entry_status, entry_price, "
+            "d1_ret, d3_ret, max_up_3d, max_dd_3d FROM app_radar_candidates "
+            "WHERE ts_code = %s AND stage = 'final' ORDER BY trade_date DESC LIMIT 15",
+            (ts_code,),
+        )
+    except Exception:  # noqa: BLE001
+        rows = []
+    items = []
+    for r in rows or []:
+        d3, dd, up = _f(r.get("d3_ret")), _f(r.get("max_dd_3d")), _f(r.get("max_up_3d"))
+        score = _f(r.get("total_score"))
+        tags = []
+        if r.get("entry_status") and r["entry_status"] != "ok":
+            tags.append(f"不可入场（{r['entry_status']}），预测未兑现为可交易机会")
+        elif d3 is None:
+            tags.append("前瞻收益未到期，暂不归因")
+        else:
+            if d3 > 0.03:
+                tags.append("趋势延续兑现")
+            elif d3 < -0.03:
+                tags.append("高分失效" if (score or 0) >= 75 else "入选后走弱")
+            else:
+                tags.append("横盘未兑现")
+            if dd is not None and dd < -0.05:
+                tags.append("3 日内最大回撤超 5%，追高风险兑现")
+            if up is not None and up > 0.05 and d3 <= 0:
+                tags.append("冲高未守住（最高浮盈超 5% 后回落）")
+        items.append({
+            "trade_date": str(r["trade_date"])[:10], "rank": r.get("rk"),
+            "score": score, "grade": r.get("grade"),
+            "entry_status": r.get("entry_status"),
+            "d1_ret": _f(r.get("d1_ret")), "d3_ret": d3,
+            "max_up_3d": up, "max_dd_3d": dd, "tags": tags,
+        })
+    done = [i for i in items if i["d3_ret"] is not None and i["entry_status"] == "ok"]
+    summary = None
+    if done:
+        summary = {
+            "n": len(done),
+            "win3": round(sum(1 for i in done if i["d3_ret"] > 0) / len(done), 3),
+            "avg_d3_ret": round(sum(i["d3_ret"] for i in done) / len(done), 4),
+            "note": "样本为该股近 15 次雷达入选且可入场记录；样本小，只作归因参考，不代表策略胜率",
+        }
+    return {"items": items, "summary": summary,
+            "basis": "事前预测=雷达定稿快照评分；实际=T+1 开盘入场后收益（扣 0.25% 双边成本，与回测同口径）",
+            "note": None if items else "该股无雷达历史快照，暂无可归因的事前预测记录"}
+
+
+def _evidence_chain(proj, tech, intel, risk, daily, fund, announcements, recs, live) -> list[dict]:
+    """每条结论引用真实字段 + 时间戳，点开可核对。"""
+    last_date = str(daily[-1].get("trade_date"))[:10] if daily else None
+    levels = proj.get("levels") or {}
+    chain = [
+        {"claim": f"技术面{ {'buy': '偏多', 'sell': '偏空'}.get(tech['signal'], '中性') }",
+         "field": "trend_score / volume_ratio / MA5·MA10·MA20",
+         "value": f"趋势分 {tech['score']}，量比 {proj.get('volume_ratio')}，"
+                  f"MA5 {levels.get('ma5')} / MA10 {levels.get('ma10')} / MA20 {levels.get('ma20')}",
+         "as_of": proj.get("volume_date") or last_date, "source": "daily_quotes 日线计算"},
+        {"claim": f"推演强度分 {proj.get('strength_score')}（非概率）",
+         "field": "strength_score / target / stop",
+         "value": f"目标 {proj.get('target')}，止损 {proj.get('stop')}，ATR14 {proj.get('atr14')}",
+         "as_of": proj.get("trade_date"), "source": "stock_analysis 量价推演"},
+    ]
+    if live.get("price"):
+        chain.append({"claim": "现价为实时价", "field": "realtime.price",
+                      "value": str(live.get("price")), "as_of": live.get("as_of"),
+                      "source": "实时行情快照"})
+    for a in (announcements or [])[:3]:
+        chain.append({"claim": "公告证据", "field": "stock_announcements.title",
+                      "value": str(a.get("title") or "")[:100],
+                      "as_of": str(a.get("publish_date") or "")[:10] or None,
+                      "source": a.get("category") or "公告"})
+    for r in (recs or [])[:3]:
+        chain.append({"claim": "研报/推荐信号", "field": "extracted_recommendations.logic_summary",
+                      "value": str(r.get("logic_summary") or "")[:100],
+                      "as_of": str(r.get("pub_time") or "")[:19] or None,
+                      "source": r.get("source_name") or "推荐信号"})
+    if fund:
+        chain.append({"claim": "财务风险检查", "field": "net_profit / debt_ratio / pe_ratio / pb_ratio",
+                      "value": f"净利润 {fund.get('net_profit')}，负债率 {fund.get('debt_ratio')}，"
+                               f"PE {fund.get('pe_ratio')}，PB {fund.get('pb_ratio')}",
+                      "as_of": str(fund.get("report_date") or "")[:10] or None,
+                      "source": "stock_fundamentals 最近报告期"})
+    for f in (risk.get("flags") or [])[:3]:
+        chain.append({"claim": f"风险标记[{f['category']}]", "field": "risk_flags",
+                      "value": f["description"], "as_of": last_date, "source": "风险规则"})
+    return chain
+
+
+def research(code: str, include_llm: bool = False) -> dict | None:
     ts_code = stock_analysis._norm(code)
     proj = stock_analysis.projection(ts_code)
     if not proj:
@@ -295,6 +533,46 @@ def research(code: str) -> dict | None:
         limitations.append("近期无新闻/研报/公告证据")
     if not live.get("price"):
         limitations.append("实时价不可用，使用最新收盘价")
+    fusion = _fusion(ts_code, decision, tech, risk)
+    attribution = _attribution(ts_code)
+    evidence_chain = _evidence_chain(proj, tech, intel, risk, daily, fund,
+                                     announcements, recs, live)
+    multi_model = None
+    if include_llm:
+        # 只发公开行情快照：评分/量价/融合字段/公告标题，不含持仓与个人信息
+        radar = fusion.get("radar") or {}
+        flow = fusion.get("money_flow") or {}
+        senti = fusion.get("sentiment") or {}
+        snapshot = {
+            "ts_code": ts_code, "name": live.get("name") or proj.get("name"),
+            "trade_date": proj.get("trade_date"), "price": proj.get("price"),
+            "pct_chg": proj.get("pct_chg"),
+            "rule_decision": decision, "rule_score": round(tech_score, 1),
+            "weights": "技术35/信息25/风险20/技能20",
+            "agents": [{"label": a["label"], "signal": a["signal"],
+                        "confidence": a["confidence"], "reasons": a["reasons"]}
+                       for a in (tech, intel, risk)],
+            "trend_score": proj.get("trend_score"),
+            "volume_ratio": proj.get("volume_ratio"),
+            "strength_score_non_probability": proj.get("strength_score"),
+            "scenarios": proj.get("scenarios"),
+            "target": proj.get("target"), "stop": proj.get("stop"),
+            "radar": {"score": radar.get("score"), "grade": radar.get("grade"),
+                      "trade_date": radar.get("trade_date"),
+                      "dims": [{"label": d.get("label"), "score": d.get("score"),
+                                "max": d.get("max")} for d in radar.get("dims") or []]}
+            if radar else None,
+            "blogger_resonance_weights": {
+                "buy": fusion["blogger_resonance"]["buy_weight"],
+                "sell": fusion["blogger_resonance"]["sell_weight"]},
+            "money_flow_estimate_net_yuan": flow.get("net_inflow") if flow.get("available") else None,
+            "market_sentiment": {"score": senti.get("score"), "level": senti.get("level")}
+            if senti.get("available") else None,
+            "announcement_titles": [a.get("title") for a in announcements[:3]],
+            "risk_flags": [f["description"] for f in risk.get("flags") or []],
+            "data_limitations": limitations,
+        }
+        multi_model = llm_consult.consult(snapshot, decision)
     return {
         "ts_code": ts_code,
         "name": live.get("name") or proj.get("name") or ts_code,
@@ -321,5 +599,10 @@ def research(code: str) -> dict | None:
             "announcements": [a.get("title") for a in announcements[:3] if a.get("title")],
         },
         "data_limitations": limitations,
-        "disclaimer": "多 Agent 规则会诊，仅用于研究，不构成投资建议。",
+        "fusion": fusion,
+        "attribution": attribution,
+        "evidence_chain": evidence_chain,
+        "multi_model": multi_model,
+        "llm_status": llm_consult.provider_status(),
+        "disclaimer": "多 Agent 规则会诊 + 可选多模型交叉验证，仅用于研究，不构成投资建议。",
     }
