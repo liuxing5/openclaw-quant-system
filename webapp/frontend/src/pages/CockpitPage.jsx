@@ -6,7 +6,7 @@ import { fmtAmount, fmtPct } from '../lib/format.js'
  * 数据 /api/v1/cockpit/frame，60 秒刷新；失败保留上帧并明示时间，不白屏不编造。 */
 
 const TIPS = {
-  flow: '主力净流入 = 大单买入 − 大单卖出（东财算法估算，不是真实账户数据），≈大资金态度',
+  flow: '主力净流入 = 大单买入 − 大单卖出（新浪算法估算，不是真实账户数据），≈大资金态度',
   seal: '封板率 = 触及涨停后封住的比例，越高说明追涨资金越坚决',
   streak: '连板 = 连续涨停天数，最高板代表短线资金的风险偏好',
   volume: '量能 = 今日成交额折算全天后与 20 日均额的比值，>1 放量、<1 缩量',
@@ -17,7 +17,7 @@ const Tip = ({ k }) => (
 const tone = (v) => (v == null || v === 0 ? 'text-slate-400' : v > 0 ? 'text-rose-400' : 'text-emerald-400')
 const LIGHT = { green: '#34d399', yellow: '#fbbf24', red: '#f87171' }
 
-function ParticleFlow({ flows, animate }) {
+function ParticleFlow({ flows, animate, onPick }) {
   const ref = useRef(null)
   const dataRef = useRef(flows)
   dataRef.current = flows
@@ -98,6 +98,20 @@ function ParticleFlow({ flows, animate }) {
   return <canvas ref={ref} className="block w-full" role="img" aria-label="板块资金流向粒子图" />
 }
 
+function MiniLine({ pts, label }) {
+  const w = 600; const h = 90
+  const min = Math.min(...pts); const max = Math.max(...pts); const span = max - min || 1
+  const d = pts.map((v, i) => `${(i / (pts.length - 1)) * w},${h - 6 - ((v - min) / span) * (h - 12)}`).join(' ')
+  return (
+    <div className="mt-3">
+      <div className="text-xs text-slate-400">{label}（{min.toFixed(2)} ~ {max.toFixed(2)}）</div>
+      <svg viewBox={`0 0 ${w} ${h}`} className="mt-1 w-full" role="img" aria-label={label}>
+        <polyline points={d} fill="none" stroke="#fb7185" strokeWidth="1.6" />
+      </svg>
+    </div>
+  )
+}
+
 export default function CockpitPage() {
   const [frame, setFrame] = useState(null)
   const [error, setError] = useState(null)
@@ -105,6 +119,19 @@ export default function CockpitPage() {
   const [animate, setAnimate] = useState(true)
   const [showTable, setShowTable] = useState(false)
   const [openLight, setOpenLight] = useState(null)
+  const [sector, setSector] = useState(null) // {code,name,...}
+  const [sectorData, setSectorData] = useState(null)
+  const [stock, setStock] = useState(null) // {symbol,name}
+  const [stockData, setStockData] = useState(null)
+  const [drillErr, setDrillErr] = useState(null)
+  const pickSector = async (f) => {
+    setSector(f); setStock(null); setStockData(null); setSectorData(null); setDrillErr(null)
+    try { setSectorData(await api.get(`/cockpit/sector/${f.code}`)) } catch (e) { setDrillErr(e.message || '板块个股加载失败') }
+  }
+  const pickStock = async (st) => {
+    setStock(st); setStockData(null); setDrillErr(null)
+    try { setStockData(await api.get(`/cockpit/stock/${st.symbol}`)) } catch (e) { setDrillErr(e.message || '个股详情加载失败') }
+  }
 
   useEffect(() => {
     let alive = true
@@ -170,18 +197,31 @@ export default function CockpitPage() {
         <h2 className="text-base font-medium text-slate-100">钱往哪走：全市场 → 板块<Tip k="flow" /></h2>
         <p className="mt-1 text-xs text-slate-400">{frame?.flow_note}；红=净流入、绿=净流出，线越粗金额越大。</p>
         {!flows.length && <p className="py-8 text-center text-slate-400">板块资金流暂无，稍后自动重试。</p>}
-        {flows.length > 0 && !showTable && <ParticleFlow flows={flows} animate={animate} />}
+        {flows.length > 0 && !showTable && <ParticleFlow flows={flows} animate={animate} onPick={pickSector} />}
+        {flows.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {flows.map((f) => (
+              <button key={f.code} onClick={() => pickSector(f)}
+                className={`rounded-lg px-2 py-1 text-xs ${sector?.code === f.code ? 'bg-rose-500/30 text-slate-50' : 'glass text-slate-300'}`}>
+                {f.name} {f.net_inflow >= 0 ? '净流入' : '净流出'} {fmtAmount(Math.abs(f.net_inflow))}
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="mt-1 text-xs text-slate-500">点板块看里面哪只股票在进钱、哪只在出钱。</p>
         {flows.length > 0 && showTable && (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-slate-400"><th className="py-1">板块</th><th>涨跌幅</th><th>主力净流入（估算）</th><th>涨/跌家数</th></tr></thead>
+              <thead><tr className="text-left text-slate-400"><th className="py-1">板块（点开下钻）</th><th>涨跌幅</th><th>流入</th><th>流出</th><th>净流入（估算）</th><th>领涨股</th></tr></thead>
               <tbody>
                 {flows.map((f) => (
-                  <tr key={f.code} className="border-t border-white/5">
+                  <tr key={f.code} className="cursor-pointer border-t border-white/5 hover:bg-white/5" onClick={() => pickSector(f)}>
                     <td className="py-1.5 text-slate-200">{f.name}</td>
                     <td className={tone(f.pct_chg)}>{fmtPct(f.pct_chg)}</td>
+                    <td className="text-rose-300">{fmtAmount(f.in_amount)}</td>
+                    <td className="text-emerald-300">{fmtAmount(f.out_amount)}</td>
                     <td className={tone(f.net_inflow)}>{fmtAmount(f.net_inflow)}</td>
-                    <td className="text-slate-400">{f.up_count ?? '—'}/{f.down_count ?? '—'}</td>
+                    <td className="text-slate-300">{f.lead_stock_name || '—'} {f.lead_pct_chg != null ? fmtPct(f.lead_pct_chg) : ''}</td>
                   </tr>
                 ))}
               </tbody>
@@ -189,6 +229,78 @@ export default function CockpitPage() {
           </div>
         )}
       </section>
+
+
+      {sector && (
+        <section className="glass rounded-2xl p-5">
+          <h2 className="text-base font-medium text-slate-100">{sector.name}：钱细到个股</h2>
+          {beginner && <p className="mt-1 text-sm leading-relaxed text-slate-300">
+            这个板块今天主力流入 {fmtAmount(sector.in_amount)}、流出 {fmtAmount(sector.out_amount)}，
+            净{sector.net_inflow >= 0 ? '流入' : '流出'} {fmtAmount(Math.abs(sector.net_inflow))}（估算）；
+            板块平均{sector.pct_chg >= 0 ? '涨' : '跌'} {fmtPct(sector.pct_chg)}，领涨是 {sector.lead_stock_name || '暂无'}。
+            下面左边是进钱最多的股票，右边是出钱最多的，点任意一只看详情。
+          </p>}
+          {drillErr && <p className="mt-2 text-sm text-amber-300">{drillErr}，稍后重试。</p>}
+          {!sectorData && !drillErr && <p className="py-6 text-slate-400">加载板块个股中…</p>}
+          {sectorData && !sectorData.ok && <p className="py-6 text-slate-400">该板块个股资金流暂无。</p>}
+          {sectorData?.ok && (
+            <div className="mt-3 grid gap-4 md:grid-cols-2">
+              {[['主力净流入 Top', sectorData.inflow], ['主力净流出 Top', sectorData.outflow]].map(([title, list]) => (
+                <div key={title}>
+                  <h3 className="text-sm text-slate-300">{title}</h3>
+                  <ul className="mt-1 divide-y divide-white/5 text-sm">
+                    {list.map((st) => (
+                      <li key={st.symbol}>
+                        <button className="flex w-full items-center gap-2 py-1.5 text-left hover:bg-white/5" onClick={() => pickStock(st)}>
+                          <span className="min-w-0 flex-1 truncate text-slate-200">{st.name} <span className="text-xs text-slate-500">{st.code}</span></span>
+                          <span className={tone(st.pct_chg)}>{fmtPct(st.pct_chg)}</span>
+                          <span className="text-xs text-rose-300">入{fmtAmount(st.in_amount)}</span>
+                          <span className="text-xs text-emerald-300">出{fmtAmount(st.out_amount)}</span>
+                          <span className={tone(st.net_inflow)}>{fmtAmount(st.net_inflow)}</span>
+                        </button>
+                      </li>
+                    ))}
+                    {!list.length && <li className="py-2 text-slate-400">暂无</li>}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="mt-2 text-xs text-slate-500">{sectorData?.note || ''} 数据时间 {sectorData?.generated_at || ''}</p>
+        </section>
+      )}
+
+      {stock && (
+        <section className="glass rounded-2xl p-5">
+          <h2 className="text-base font-medium text-slate-100">{stock.name} {stock.code} 详情</h2>
+          {!stockData && !drillErr && <p className="py-6 text-slate-400">加载个股详情中…</p>}
+          {stockData?.flow && beginner && <p className="mt-1 text-sm leading-relaxed text-slate-300">
+            今天主力流入 {fmtAmount(stockData.flow.in_amount)}、流出 {fmtAmount(stockData.flow.out_amount)}，
+            净{stockData.flow.net_inflow >= 0 ? '流入' : '流出'} {fmtAmount(Math.abs(stockData.flow.net_inflow))}（估算），
+            股价{stockData.flow.pct_chg >= 0 ? '涨' : '跌'} {fmtPct(stockData.flow.pct_chg)}。
+            {sector ? `它占${sector.name}板块净额的 ${sector.net_inflow ? Math.abs(stockData.flow.net_inflow / sector.net_inflow * 100).toFixed(0) : '—'}%。` : ''}
+            {stockData.blogger_note}。
+          </p>}
+          {stockData?.minute?.length > 1 && <MiniLine pts={stockData.minute.map((m) => m.price)} label="分时价格（腾讯）" />}
+          {stockData && !(stockData.minute?.length > 1) && <p className="mt-2 text-sm text-slate-400">分时数据暂无。</p>}
+          {stockData?.flow?.tiers && (
+            <div className="mt-3 overflow-x-auto"><table className="w-full text-sm">
+              <thead><tr className="text-left text-slate-400"><th className="py-1">单子大小</th><th>流入</th><th>流出</th><th>净额</th></tr></thead>
+              <tbody>{Object.entries(stockData.flow.tiers).map(([k, v]) => (
+                <tr key={k} className="border-t border-white/5">
+                  <td className="py-1.5 text-slate-200">{k}</td>
+                  <td className="text-rose-300">{fmtAmount(v.in)}</td>
+                  <td className="text-emerald-300">{fmtAmount(v.out)}</td>
+                  <td className={tone((v.in || 0) - (v.out || 0))}>{fmtAmount((v.in || 0) - (v.out || 0))}</td>
+                </tr>))}</tbody>
+            </table></div>
+          )}
+          {stockData?.flow_curve?.length > 1
+            ? <MiniLine pts={stockData.flow_curve.map((c) => c.net / 1e8)} label="主力净额采样曲线（亿）" />
+            : <p className="mt-2 text-xs text-slate-500">{stockData?.flow_curve_note || ''}</p>}
+          <p className="mt-2 text-xs text-slate-500">{stockData?.note || ''} 数据时间 {stockData?.generated_at || ''}</p>
+        </section>
+      )}
 
       <div className="grid gap-4 md:grid-cols-3">
         <section className="glass rounded-2xl p-5">

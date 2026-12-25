@@ -51,9 +51,15 @@ def _sina_sector_flows() -> list[dict]:
                 pct = round(float(r.get("avg_changeratio") or 0) * 100, 2)
             except (TypeError, ValueError):
                 continue
+            def _f(k):
+                try: return float(r.get(k))
+                except (TypeError, ValueError): return None
             out.append({"code": r.get("category"), "name": name, "pct_chg": pct,
-                        "net_inflow": net, "up_count": None, "down_count": None,
-                        "lead_stock_name": r.get("ts_name") or ""})
+                        "net_inflow": net, "in_amount": _f("inamount"), "out_amount": _f("outamount"),
+                        "up_count": None, "down_count": None,
+                        "lead_stock_name": r.get("ts_name") or "",
+                        "lead_stock_symbol": r.get("ts_symbol") or "",
+                        "lead_pct_chg": round((_f("ts_changeratio") or 0) * 100, 2)})
     if not out:
         raise ValueError("sina sector flow empty")
     return out
@@ -197,3 +203,110 @@ def frame() -> dict:
         "degraded": degraded,
         "flow_note": "主力净流入为新浪算法估算（大单买入−大单卖出），不是真实账户数据",
     }
+
+
+# ---- 二期：板块→个股下钻（新浪 MoneyFlow，估算口径，流入/流出拆分） ----
+import re as _re
+import time as _time
+
+_SINA_H = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+           "Referer": "https://finance.sina.com.cn/"}
+_SAMPLES: dict[str, list[dict]] = {}  # 个股主力净额采样曲线（自首次查看起，进程内）
+
+
+def _get(url: str):
+    req = urllib.request.Request(url, headers=_SINA_H)
+    with urllib.request.urlopen(req, timeout=12) as resp:
+        return json.loads(resp.read().decode("utf-8", "replace") or "[]")
+
+
+def _fv(r, k):
+    try:
+        x = float(r.get(k)); return x if x == x else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _stock_row(r: dict) -> dict | None:
+    sym = str(r.get("symbol") or "")
+    if not _re.fullmatch(r"(sh|sz)\d{6}", sym):
+        return None
+    return {"symbol": sym, "code": sym[2:], "name": r.get("name") or sym,
+            "price": _fv(r, "trade"), "pct_chg": round((_fv(r, "changeratio") or 0) * 100, 2),
+            "amount": _fv(r, "amount"), "in_amount": _fv(r, "inamount"),
+            "out_amount": _fv(r, "outamount"), "net_inflow": _fv(r, "netamount"),
+            "super_net": _fv(r, "r0_net"), "net_ratio": round((_fv(r, "ratioamount") or 0) * 100, 2)}
+
+
+@ttl_cache(60)
+def sector_stocks(code: str) -> dict:
+    """板块内个股主力流入/流出排行。code=新浪行业 category（如 new_jrhy）。"""
+    if not _re.fullmatch(r"[a-z0-9_]{2,32}", code or ""):
+        return {"ok": False, "error": "板块代码不合法", "inflow": [], "outflow": []}
+    base = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+            "MoneyFlow.ssl_bkzj_ssggzj?")
+    def fetch(asc):
+        q = urllib.parse.urlencode({"page": "1", "num": "15", "sort": "netamount",
+                                    "asc": str(asc), "bankuai": code, "shangzhang": ""})
+        rows = _get(base + q)
+        return [x for x in (_stock_row(r) for r in rows if isinstance(rows, list)) if x]
+    inflow = _safe(lambda: fetch(0)) or []
+    outflow = _safe(lambda: fetch(1)) or []
+    inflow = [x for x in inflow if (x["net_inflow"] or 0) > 0]
+    outflow = [x for x in outflow if (x["net_inflow"] or 0) < 0]
+    return {"ok": bool(inflow or outflow), "code": code, "inflow": inflow, "outflow": outflow,
+            "generated_at": datetime.now().isoformat(timespec="seconds"),
+            "note": "主力流入/流出为新浪算法估算（大单口径），不是真实账户数据"}
+
+
+@ttl_cache(60)
+def stock_detail(symbol: str) -> dict:
+    """个股详情：分时（腾讯）+ 主力流入/流出拆分（新浪）+ 采样曲线。博主买卖点未接入如实标注。"""
+    if not _re.fullmatch(r"(sh|sz)\d{6}", symbol or ""):
+        return {"ok": False, "error": "股票代码不合法"}
+    def flow():
+        q = urllib.parse.urlencode({"daima": symbol})
+        r = _get("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+                 "MoneyFlow.ssi_ssfx_flzjtj?" + q)
+        if not isinstance(r, dict) or not r:
+            return None
+        tiers = {}
+        for k, label in (("r0", "超大单"), ("r1", "大单"), ("r2", "中单"), ("r3", "小单")):
+            tiers[label] = {"in": _fv(r, k + "_in"), "out": _fv(r, k + "_out")}
+        main_in = sum(v["in"] or 0 for v in tiers.values() if v is not tiers["小单"])
+        main_out = sum(v["out"] or 0 for v in tiers.values() if v is not tiers["小单"])
+        return {"name": r.get("name"), "price": _fv(r, "trade"),
+                "pct_chg": round((_fv(r, "changeratio") or 0) * 100, 2),
+                "net_inflow": _fv(r, "netamount"), "in_amount": main_in, "out_amount": main_out,
+                "tiers": tiers}
+    def minute():
+        req = urllib.request.Request(
+            f"https://web.ifzq.gtimg.cn/appstock/app/minute/query?code={symbol}",
+            headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            d = json.loads(resp.read().decode("utf-8", "replace"))
+        rows = (((d.get("data") or {}).get(symbol) or {}).get("data") or {}).get("data") or []
+        pts = []
+        for row in rows:
+            parts = str(row).split()
+            if len(parts) >= 2:
+                try: pts.append({"t": parts[0], "price": float(parts[1])})
+                except ValueError: pass
+        return pts
+    fl = _safe(flow)
+    pts = _safe(minute) or []
+    now = datetime.now()
+    curve = []
+    if fl and fl.get("net_inflow") is not None:
+        buf = _SAMPLES.setdefault(symbol, [])
+        if not buf or _time.time() - buf[-1]["ts"] >= 50:
+            buf.append({"ts": _time.time(), "t": now.strftime("%H:%M"),
+                        "net": fl["net_inflow"]})
+            del buf[:-240]
+        curve = [{"t": b["t"], "net": b["net"]} for b in buf]
+    return {"ok": bool(fl or pts), "symbol": symbol, "flow": fl, "minute": pts,
+            "flow_curve": curve,
+            "flow_curve_note": "免费源不提供历史分钟资金流曲线；此曲线为本站自首次查看起每分钟采样累计净额" if len(curve) < 2 else "本站每分钟采样累计净额（自首次查看起）",
+            "blogger_note": "博主买卖点数据在本地雷达，未接入本站，暂无",
+            "generated_at": now.isoformat(timespec="seconds"),
+            "note": "主力流入/流出为新浪算法估算（超大单+大单+中单），不是真实账户数据"}
