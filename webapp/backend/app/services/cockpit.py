@@ -260,8 +260,8 @@ def sector_stocks(code: str) -> dict:
 
 
 @ttl_cache(60)
-def stock_detail(symbol: str) -> dict:
-    """个股详情：分时（腾讯）+ 主力流入/流出拆分（新浪）+ 采样曲线。博主买卖点未接入如实标注。"""
+def stock_detail(symbol: str, blogger_data: dict | None = None) -> dict:
+    """个股详情：分时（腾讯）+ 主力流入/流出拆分（新浪）+ 采样曲线 + 博主动作（登录后）。"""
     if not _re.fullmatch(r"(sh|sz)\d{6}", symbol or ""):
         return {"ok": False, "error": "股票代码不合法"}
     def flow():
@@ -307,6 +307,8 @@ def stock_detail(symbol: str) -> dict:
     return {"ok": bool(fl or pts), "symbol": symbol, "flow": fl, "minute": pts,
             "flow_curve": curve,
             "flow_curve_note": "免费源不提供历史分钟资金流曲线；此曲线为本站自首次查看起每分钟采样累计净额" if len(curve) < 2 else "本站每分钟采样累计净额（自首次查看起）",
-            "blogger_note": "博主买卖点数据在本地雷达，未接入本站，暂无",
+            "bloggers": blogger_data,
+            "blogger_note": ("博主动作见下方（审计权重标注）" if blogger_data and blogger_data.get("actions")
+                             else "该股暂无博主动作记录" if blogger_data else "博主明细需登录后查看"),
             "generated_at": now.isoformat(timespec="seconds"),
             "note": "主力流入/流出为新浪算法估算（超大单+大单+中单），不是真实账户数据"}

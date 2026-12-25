@@ -17,7 +17,7 @@ const Tip = ({ k }) => (
 const tone = (v) => (v == null || v === 0 ? 'text-slate-400' : v > 0 ? 'text-rose-400' : 'text-emerald-400')
 const LIGHT = { green: '#34d399', yellow: '#fbbf24', red: '#f87171' }
 
-function ParticleFlow({ flows, animate, onPick }) {
+function ParticleFlow({ flows, animate, onPick, leftLabel = '全市场', height = 360, capDesktop = 600 }) {
   const ref = useRef(null)
   const dataRef = useRef(flows)
   dataRef.current = flows
@@ -30,9 +30,9 @@ function ParticleFlow({ flows, animate, onPick }) {
     const resize = () => {
       const r = canvas.parentElement.getBoundingClientRect()
       canvas.width = Math.max(320, r.width) * devicePixelRatio
-      canvas.height = 360 * devicePixelRatio
+      canvas.height = height * devicePixelRatio
       canvas.style.width = '100%'
-      canvas.style.height = '360px'
+      canvas.style.height = `${height}px`
     }
     resize()
     window.addEventListener('resize', resize)
@@ -40,7 +40,7 @@ function ParticleFlow({ flows, animate, onPick }) {
       const list = dataRef.current.slice(0, 18)
       if (!list.length) return
       const maxAbs = Math.max(...list.map((f) => Math.abs(f.net_inflow)), 1)
-      const cap = w / devicePixelRatio < 640 ? 300 : 600
+      const cap = w / devicePixelRatio < 640 ? Math.min(300, capDesktop) : capDesktop
       particles = []
       list.forEach((f, i) => {
         const n = Math.max(2, Math.round((Math.abs(f.net_inflow) / maxAbs) * 40))
@@ -65,7 +65,7 @@ function ParticleFlow({ flows, animate, onPick }) {
       ctx.fillStyle = 'rgba(148,163,184,.9)'
       ctx.beginPath(); ctx.arc(56 * devicePixelRatio, h / 2, 26 * devicePixelRatio, 0, 7); ctx.fill()
       ctx.fillStyle = '#0b1220'; ctx.textAlign = 'center'
-      ctx.fillText('全市场', 56 * devicePixelRatio, h / 2 + 4 * devicePixelRatio)
+      ctx.fillText(leftLabel, 56 * devicePixelRatio, h / 2 + 4 * devicePixelRatio)
       list.forEach((f, i) => {
         const y = ((i + 0.5) / list.length) * h
         const x = w - 150 * devicePixelRatio
@@ -95,7 +95,14 @@ function ParticleFlow({ flows, animate, onPick }) {
     const iv = animate ? setInterval(() => { particles = [] }, 60000) : null
     return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); if (iv) clearInterval(iv) }
   }, [animate, flows])
-  return <canvas ref={ref} className="block w-full" role="img" aria-label="板块资金流向粒子图" />
+  const click = (e) => {
+    if (!onPick) return
+    const r = e.currentTarget.getBoundingClientRect()
+    const list = dataRef.current.slice(0, 18)
+    const idx = Math.floor(((e.clientY - r.top) / r.height) * list.length)
+    if (list[idx]) onPick(list[idx])
+  }
+  return <canvas ref={ref} onClick={click} className="block w-full cursor-pointer" role="img" aria-label="资金流向粒子图" />
 }
 
 function MiniLine({ pts, label }) {
@@ -124,6 +131,7 @@ export default function CockpitPage() {
   const [stock, setStock] = useState(null) // {symbol,name}
   const [stockData, setStockData] = useState(null)
   const [drillErr, setDrillErr] = useState(null)
+  const [bloggers, setBloggers] = useState(null)
   const pickSector = async (f) => {
     setSector(f); setStock(null); setStockData(null); setSectorData(null); setDrillErr(null)
     try { setSectorData(await api.get(`/cockpit/sector/${f.code}`)) } catch (e) { setDrillErr(e.message || '板块个股加载失败') }
@@ -145,6 +153,7 @@ export default function CockpitPage() {
       }
     }
     load()
+    api.get('/cockpit/bloggers').then((d) => { if (alive) setBloggers(d) }).catch(() => {})
     const iv = setInterval(load, 60000)
     return () => { alive = false; clearInterval(iv) }
   }, [])
@@ -243,6 +252,12 @@ export default function CockpitPage() {
           {drillErr && <p className="mt-2 text-sm text-amber-300">{drillErr}，稍后重试。</p>}
           {!sectorData && !drillErr && <p className="py-6 text-slate-400">加载板块个股中…</p>}
           {sectorData && !sectorData.ok && <p className="py-6 text-slate-400">该板块个股资金流暂无。</p>}
+          {sectorData?.ok && !showTable && (
+            <ParticleFlow
+              flows={[...sectorData.inflow.slice(0, 8), ...sectorData.outflow.slice(0, 8)]}
+              animate={animate} onPick={pickStock} leftLabel={sector.name.slice(0, 4)}
+              height={320} capDesktop={400} />
+          )}
           {sectorData?.ok && (
             <div className="mt-3 grid gap-4 md:grid-cols-2">
               {[['主力净流入 Top', sectorData.inflow], ['主力净流出 Top', sectorData.outflow]].map(([title, list]) => (
@@ -295,12 +310,51 @@ export default function CockpitPage() {
                 </tr>))}</tbody>
             </table></div>
           )}
+          {stockData?.bloggers?.actions?.length > 0 && (
+            <div className="mt-3">
+              <h3 className="text-sm text-slate-300">博主动作（雷达同步 {stockData.bloggers.asof || ''}）</h3>
+              <ul className="mt-1 divide-y divide-white/5 text-sm">
+                {stockData.bloggers.actions.map((a, i) => (
+                  <li key={i} className="flex flex-wrap gap-x-2 py-1.5">
+                    <span className={a.side === 'buy' ? 'text-rose-300' : 'text-emerald-300'}>{a.side === 'buy' ? '买入' : '卖出'}</span>
+                    <span className="text-slate-200">{a.display_name}</span>
+                    <span className="text-xs text-slate-500">权重{a.weight} · {a.date} {a.timing === 'postclose' ? '盘后晒单' : a.timing === 'pre' ? '盘前发帖' : '盘中发帖'}{a.t_est ? ' · 时间估算' : ''}{a.source ? ` · ${a.source}` : ''}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {stockData?.flow_curve?.length > 1
             ? <MiniLine pts={stockData.flow_curve.map((c) => c.net / 1e8)} label="主力净额采样曲线（亿）" />
             : <p className="mt-2 text-xs text-slate-500">{stockData?.flow_curve_note || ''}</p>}
           <p className="mt-2 text-xs text-slate-500">{stockData?.note || ''} 数据时间 {stockData?.generated_at || ''}</p>
         </section>
       )}
+
+      <section className="glass rounded-2xl p-5">
+        <h2 className="text-base font-medium text-slate-100">博主共振（24 账号动作 · 一期审计权重）</h2>
+        {bloggers?.ok ? (
+          <>
+            <p className="mt-1 text-xs text-slate-400">数据时间 {bloggers.asof} · 交易日 {bloggers.trade_date}；加权强度已对游资名未核实降权、双号合并，盘后晒单不算事前信号。</p>
+            <ul className="mt-2 divide-y divide-white/5 text-sm">
+              {bloggers.rows.map((r) => (
+                <li key={r.code} className="py-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-slate-100">{r.name} <span className="text-xs text-slate-500">{r.code}</span></span>
+                    <span className="text-rose-300">买 {r.buy_n} 人 / 加权 {r.buy_weight}</span>
+                    <span className="text-emerald-300">卖 {r.sell_n} 人 / 加权 {r.sell_weight}</span>
+                    {r.suspect_cluster && <span className="text-xs text-amber-300">含疑似同源账号，未核实</span>}
+                  </div>
+                  <div className="mt-0.5 text-xs text-slate-500">
+                    {r.actions.map((a) => `${a.display_name}${a.side === 'buy' ? '买' : '卖'}（${a.timing === 'postclose' ? '盘后晒单' : a.timing === 'pre' ? '盘前' : '盘中'}${a.t_est ? '·估时' : ''}）`).join('、')}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-slate-500">{bloggers.note}</p>
+          </>
+        ) : <p className="py-4 text-sm text-slate-400">{bloggers?.note || '博主动作加载中…'}</p>}
+      </section>
 
       <div className="grid gap-4 md:grid-cols-3">
         <section className="glass rounded-2xl p-5">
