@@ -24,6 +24,7 @@ from .routers import (
     analytics,
     anomaly,
     auth,
+    cockpit,
     content,
     dashboard,
     feedback,
@@ -81,6 +82,7 @@ api.include_router(public.router)
 api.include_router(analytics.router)
 api.include_router(system.router)
 api.include_router(dashboard.router)
+api.include_router(cockpit.router)
 api.include_router(market.router)
 api.include_router(analysis.router)
 api.include_router(recommend.router)

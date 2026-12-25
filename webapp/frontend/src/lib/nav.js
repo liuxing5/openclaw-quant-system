@@ -2,6 +2,7 @@
 export const NAV = [
   { group: '决策', items: [
     { label: '今日首页', to: '/dashboard' },
+    { label: '大盘驾驶舱', to: '/cockpit' },
     { label: '短线雷达', to: '/strategy' },
     { label: '自选股', to: '/watchlist' },
   ]},
