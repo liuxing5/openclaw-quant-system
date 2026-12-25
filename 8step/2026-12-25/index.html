@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 股票推荐 - 2026-12-25</title>
+    <style>
+        :root {
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --metric-bg: #f5f5f5;
+            --entry-bg: #fafafa;
+            --header-border: #4CAF50;
+            --score-color: #4CAF50;
+            --link-color: #4CAF50;
+            --tag-bg: #e3f2fd;
+            --tag-text: #1976D2;
+            --logic-bg: #fff3e0;
+            --logic-text: #F57C00;
+            --badge-llm-bg: #2196F3;
+            --badge-8step-bg: #9C27B0;
+            --table-header-bg: #f5f5f5;
+            --hover-shadow: rgba(0,0,0,0.15);
+            --selected-border: #9e9e9e;
+            --selected-bg: #f5f5f5;
+            --btn-bg: #4CAF50;
+            --btn-text: #ffffff;
+        }
+        [data-theme="dark"] {
+            --bg: #0d1117;
+            --card-bg: #161b22;
+            --text: #c9d1d9;
+            --text-secondary: #8b949e;
+            --border: #30363d;
+            --metric-bg: #21262d;
+            --entry-bg: #1c2128;
+            --header-border: #238636;
+            --score-color: #3fb950;
+            --link-color: #58a6ff;
+            --tag-bg: #1f6feb33;
+            --tag-text: #58a6ff;
+            --logic-bg: #d2992233;
+            --logic-text: #e3b341;
+            --badge-llm-bg: #58a6ff;
+            --badge-8step-bg: #a371f7;
+            --table-header-bg: #21262d;
+            --hover-shadow: rgba(0,0,0,0.5);
+            --selected-border: #757575;
+            --selected-bg: #2d2d2d;
+            --btn-bg: #238636;
+            --btn-text: #ffffff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 16px; transition: background 0.3s, color 0.3s; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+        h1 { color: var(--text); margin-bottom: 0; font-size: 1.5rem; }
+        .subtitle { color: var(--text-secondary); margin-bottom: 20px; font-size: 0.9rem; }
+        .theme-toggle { background: var(--btn-bg); color: var(--btn-text); border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 6px; transition: opacity 0.2s; }
+        .theme-toggle:hover { opacity: 0.85; }
+        .card { background: var(--card-bg); border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid var(--border); transition: background 0.3s, border-color 0.3s; }
+        .card h2 { color: var(--text); margin-bottom: 14px; border-bottom: 2px solid var(--header-border); padding-bottom: 8px; font-size: 1.1rem; }
+        .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+        .stock-card { border: 1px solid var(--border); border-radius: 8px; padding: 14px; transition: transform 0.2s, box-shadow 0.2s; background: var(--card-bg); display: flex; flex-direction: column; height: 100%; }
+        .stock-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px var(--hover-shadow); }
+        .stock-card.selected { border-color: var(--selected-border); background: var(--selected-bg); }
+        .stock-card .sources { margin-top: auto; }
+        .stock-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 6px; }
+        .stock-code { font-size: 16px; font-weight: bold; color: var(--text); }
+        .stock-name { color: var(--text-secondary); margin-left: 6px; font-size: 0.9rem; }
+        .score { font-size: 22px; font-weight: bold; color: var(--score-color); }
+        .score-label { font-size: 11px; color: var(--text-secondary); }
+        .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+        .metric { text-align: center; padding: 6px; background: var(--metric-bg); border-radius: 4px; }
+        .metric-value { font-size: 15px; font-weight: bold; color: var(--text); }
+        .metric-label { font-size: 10px; color: var(--text-secondary); }
+        .entry-info { margin: 10px 0; padding: 10px; background: var(--entry-bg); border-radius: 4px; }
+        .entry-row { display: flex; justify-content: space-between; margin: 3px 0; font-size: 0.9rem; }
+        .entry-label { color: var(--text-secondary); }
+        .entry-value { font-weight: bold; color: var(--text); }
+        .sources { margin-top: 10px; }
+        .source-tag { display: inline-block; padding: 3px 7px; background: var(--tag-bg); color: var(--tag-text); border-radius: 4px; margin: 2px; font-size: 11px; }
+        .logic-tag { display: inline-block; padding: 3px 7px; background: var(--logic-bg); color: var(--logic-text); border-radius: 4px; margin: 2px; font-size: 11px; }
+        .badge { display: inline-block; padding: 2px 7px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+        .badge-buy { background: #4CAF50; color: white; }
+        .badge-watch { background: #FF9800; color: white; }
+        .badge-strong { background: #2196F3; color: white; }
+        .badge-llm { background: var(--badge-llm-bg); color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; margin-left: 4px; }
+        .badge-8step { background: var(--badge-8step-bg); color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; margin-left: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); color: var(--text); }
+        th { background: var(--table-header-bg); font-weight: 600; }
+        .footer { text-align: center; color: var(--text-secondary); margin-top: 30px; padding: 16px; font-size: 0.85rem; }
+        .history-link { display: inline-block; margin: 6px 3px; padding: 6px 12px; background: var(--btn-bg); color: var(--btn-text); text-decoration: none; border-radius: 4px; font-size: 0.85rem; }
+        .history-link:hover { opacity: 0.85; }
+        .history-nav { background: var(--card-bg); border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid var(--border); }
+        .history-nav label { font-weight: 600; color: var(--text); white-space: nowrap; font-size: 0.9rem; }
+        .history-nav select { padding: 7px 14px; border: 2px solid var(--header-border); border-radius: 6px; font-size: 14px; color: var(--text); background: var(--card-bg); cursor: pointer; outline: none; }
+        .history-nav select:hover { border-color: var(--score-color); }
+        .history-nav select:focus { border-color: var(--badge-llm-bg); box-shadow: 0 0 0 3px rgba(33,150,243,0.2); }
+        .page-btn { padding: 6px 12px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text); border-radius: 4px; cursor: pointer; font-size: 13px; }
+        .page-btn:hover { border-color: var(--score-color); }
+        .page-btn.active { background: var(--score-color); color: #fff; border-color: var(--score-color); }
+        .article-page { display: none; }
+        .article-page.active { display: table-row; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            h1 { font-size: 1.2rem; }
+            .stock-grid { grid-template-columns: 1fr; }
+            .stock-header { flex-direction: column; align-items: flex-start; }
+            .metrics { grid-template-columns: repeat(3, 1fr); }
+            .history-nav { flex-direction: column; align-items: stretch; }
+            .history-nav select { width: 100%; }
+            table { font-size: 0.8rem; }
+            th, td { padding: 8px 6px; }
+            .card { padding: 14px; }
+            .header-row { flex-direction: column; align-items: flex-start; }
+        }
+        @media (max-width: 480px) {
+            .stock-grid { grid-template-columns: 1fr; }
+            .metric-value { font-size: 13px; }
+            .score { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-row">
+            <div>
+                <h1>🤖 AI 股票推荐系统</h1>
+                <p class="subtitle">
+                    
+                    🌙 盘后复盘 | 报告日期: 2026-12-25 | 生成时间: 2026-12-25 15:15:09
+                    
+                </p>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">
+                <span id="themeIcon">🌙</span> <span id="themeText">深色</span>
+            </button>
+        </div>
+
+        <div class="history-nav">
+            <label>📅 历史报告:</label>
+            <select onchange="if(this.value) window.location.href=this.value;">
+                <option value="">选择日期跳转</option>
+                
+                <option value="2026-12-25/index.html" selected>2026-12-25</option>
+                
+                <option value="2026-12-24/index.html" >2026-12-24</option>
+                
+                <option value="2026-12-23/index.html" >2026-12-23</option>
+                
+                <option value="2026-12-22/index.html" >2026-12-22</option>
+                
+                <option value="2026-12-21/index.html" >2026-12-21</option>
+                
+                <option value="2026-12-18/index.html" >2026-12-18</option>
+                
+                <option value="2026-12-17/index.html" >2026-12-17</option>
+                
+                <option value="2026-12-16/index.html" >2026-12-16</option>
+                
+                <option value="2026-12-15/index.html" >2026-12-15</option>
+                
+                <option value="2026-12-14/index.html" >2026-12-14</option>
+                
+            </select>
+        </div>
+        
+        
+        <div class="card">
+            <h2>
+                 LLM 多源策略候选 (15 只)
+                <span style="font-size:13px;color:#888;margin-left:8px;">2026-12-24</span>
+            </h2>
+            <div class="stock-grid">
+                
+                <div class="stock-card selected">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">002472.SZ</span>
+                            <span class="stock-name">双环传动</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            <span class="badge badge-strong">✓ 选中</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">46.3</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">99</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">56.590 - 57.730</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">55.450</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">60.020 / 62.880</span>
+                        </div>
+                        
+                        <div class="entry-row">
+                            <span class="entry-label">建议仓位</span>
+                            <span class="entry-value">4%</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card selected">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">300505.SZ</span>
+                            <span class="stock-name">川金诺</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            <span class="badge badge-strong">✓ 选中</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">40.6</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">102</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">16.710 - 17.210</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">16.110</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">18.320 / 19.500</span>
+                        </div>
+                        
+                        <div class="entry-row">
+                            <span class="entry-label">建议仓位</span>
+                            <span class="entry-value">4%</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">东财-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card selected">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">300674.SZ</span>
+                            <span class="stock-name">宇信科技</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            <span class="badge badge-strong">✓ 选中</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">40.6</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">108</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">22.640 - 23.320</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">21.830</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">24.820 / 26.430</span>
+                        </div>
+                        
+                        <div class="entry-row">
+                            <span class="entry-label">建议仓位</span>
+                            <span class="entry-value">4%</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">东财-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card selected">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">688825.SH</span>
+                            <span class="stock-name">长鑫科技</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            <span class="badge badge-strong">✓ 选中</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">40.2</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">77</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">36.040 - 37.140</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">34.760</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">39.520 / 42.080</span>
+                        </div>
+                        
+                        <div class="entry-row">
+                            <span class="entry-label">建议仓位</span>
+                            <span class="entry-value">4%</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card selected">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">600111.SH</span>
+                            <span class="stock-name">北方稀土</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            <span class="badge badge-strong">✓ 选中</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">39.9</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">97</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">35.940 - 36.660</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">35.210</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">38.120 / 39.930</span>
+                        </div>
+                        
+                        <div class="entry-row">
+                            <span class="entry-label">建议仓位</span>
+                            <span class="entry-value">4%</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">002119.SZ</span>
+                            <span class="stock-name">康强电子</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">39.4</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">95</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">22.190 - 22.630</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">21.740</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">23.530 / 24.650</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">东财-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">002050.SZ</span>
+                            <span class="stock-name">三花智控</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">39.4</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">74</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">35.230 - 35.950</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">34.520</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">37.370 / 39.150</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">603257.SH</span>
+                            <span class="stock-name">中国瑞林</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">38.9</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">93</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">45.600 - 46.520</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">44.680</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">48.360 / 50.670</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">东财-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">300394.SZ</span>
+                            <span class="stock-name">天孚通信</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">37.9</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">70</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">124.900 - 128.700</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">120.460</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">136.940 / 145.820</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">603893.SH</span>
+                            <span class="stock-name">瑞芯微</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">36.6</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">66</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">213.080 - 217.380</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">208.770</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">225.990 / 236.750</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">600259.SH</span>
+                            <span class="stock-name">中稀有色</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">35.8</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">80</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">55.420 - 56.540</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">54.300</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">58.780 / 61.580</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">东财-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">300274.SZ</span>
+                            <span class="stock-name">阳光电源</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">35.3</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">62</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">64.180 - 66.140</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">61.900</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">70.370 / 74.930</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">301550.SZ</span>
+                            <span class="stock-name">斯菱智驱</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">34.9</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">77</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">137.560 - 141.740</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">132.670</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">150.820 / 160.600</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">301487.SZ</span>
+                            <span class="stock-name">盟固利</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">34.8</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">76</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">17.120 - 17.640</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">16.510</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">18.770 / 19.990</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">东财-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card ">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">300308.SZ</span>
+                            <span class="stock-name">中际旭创</span>
+                            <span class="badge-llm">🤖 LLM</span>
+                            
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">34.7</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">60</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">50.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">360.360 - 371.340</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">347.560</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">395.120 / 420.730</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">盈利预测</span>
+                        
+                        <div style="margin-top: 8px; font-size: 12px; color: #666;">
+                            来源: 1 个 | 提及: 1 次
+                        </div>
+                        
+                        <span class="source-tag">THS-盈利预测 (1)</span>
+                        
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        
+        
+        <div class="card">
+            <h2>🔮 八步法候选 (3 只)<span style="font-size:13px;color:#888;margin-left:8px;">2026-12-25</span></h2>
+            
+            <div class="stock-grid">
+                
+                <div class="stock-card selected">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">002279.SZ</span>
+                            <span class="stock-name">久其软件</span>
+                            <span class="badge-8step">🔮 八步法</span>
+                            <span class="badge badge-strong">✓ 选中</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">80.8</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">83</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">1.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">5.850 - 5.970</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">5.760</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">6.090 / 6.210</span>
+                        </div>
+                        
+                        <div class="entry-row">
+                            <span class="entry-label">建议仓位</span>
+                            <span class="entry-value">15%</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">稳健蓄势</span>
+                        
+                        <span class="logic-tag">黄金放量</span>
+                        
+                        <span class="logic-tag">黄金换手</span>
+                        
+                        <span class="logic-tag">首阳突破</span>
+                        
+                        <span class="logic-tag">情绪健康+</span>
+                        
+                        <span class="logic-tag">振幅活跃</span>
+                        
+                        <span class="logic-tag">放量确认</span>
+                        
+                        <span class="logic-tag">买盘强劲</span>
+                        
+                        <span class="logic-tag">大单净流入(降权)</span>
+                        
+                        <span class="logic-tag">亏损↓</span>
+                        
+                        <span class="logic-tag">高毛利</span>
+                        
+                        <span class="logic-tag">低负债</span>
+                        
+                        <span class="logic-tag">加成封顶(25→15)</span>
+                        
+                        <span class="logic-tag">pool:stable</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card selected">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">300505.SZ</span>
+                            <span class="stock-name">川金诺</span>
+                            <span class="badge-8step">🔮 八步法</span>
+                            <span class="badge badge-strong">✓ 选中</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">79.5</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">1</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">79</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">1.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">16.820 - 17.160</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">16.570</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">17.500 / 17.840</span>
+                        </div>
+                        
+                        <div class="entry-row">
+                            <span class="entry-label">建议仓位</span>
+                            <span class="entry-value">15%</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">稳健蓄势</span>
+                        
+                        <span class="logic-tag">量能达标</span>
+                        
+                        <span class="logic-tag">黄金换手</span>
+                        
+                        <span class="logic-tag">量能递增</span>
+                        
+                        <span class="logic-tag">首阳突破</span>
+                        
+                        <span class="logic-tag">情绪健康+</span>
+                        
+                        <span class="logic-tag">LLM候选+2</span>
+                        
+                        <span class="logic-tag">🤖LLM</span>
+                        
+                        <span class="logic-tag">振幅活跃</span>
+                        
+                        <span class="logic-tag">放量确认</span>
+                        
+                        <span class="logic-tag">买盘强劲</span>
+                        
+                        <span class="logic-tag">大单净流入(降权)</span>
+                        
+                        <span class="logic-tag">pool:stable</span>
+                        
+                    </div>
+                </div>
+                
+                <div class="stock-card selected">
+                    <div class="stock-header">
+                        <div>
+                            <span class="stock-code">300231.SZ</span>
+                            <span class="stock-name">银信科技</span>
+                            <span class="badge-8step">🔮 八步法</span>
+                            <span class="badge badge-strong">✓ 选中</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="score">78.9</div>
+                            <div class="score-label">综合分</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics">
+                        <div class="metric">
+                            <div class="metric-value">0</div>
+                            <div class="metric-label">LLM 加成</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">80</div>
+                            <div class="metric-label">量化分</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-value">1.00</div>
+                            <div class="metric-label">共识度</div>
+                        </div>
+                    </div>
+                    
+                    <div class="entry-info">
+                        <div class="entry-row">
+                            <span class="entry-label">入场区间</span>
+                            <span class="entry-value">8.180 - 8.340</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">止损</span>
+                            <span class="entry-value" style="color: #f44336;">8.050</span>
+                        </div>
+                        <div class="entry-row">
+                            <span class="entry-label">目标</span>
+                            <span class="entry-value" style="color: #4CAF50;">8.510 / 8.670</span>
+                        </div>
+                        
+                        <div class="entry-row">
+                            <span class="entry-label">建议仓位</span>
+                            <span class="entry-value">15%</span>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="sources">
+                        
+                        <span class="logic-tag">稳健蓄势</span>
+                        
+                        <span class="logic-tag">黄金放量</span>
+                        
+                        <span class="logic-tag">换手偏高</span>
+                        
+                        <span class="logic-tag">量能递增</span>
+                        
+                        <span class="logic-tag">首阳突破</span>
+                        
+                        <span class="logic-tag">情绪健康+</span>
+                        
+                        <span class="logic-tag">尾盘回落↓</span>
+                        
+                        <span class="logic-tag">成交额三倍量</span>
+                        
+                        <span class="logic-tag">振幅偏大</span>
+                        
+                        <span class="logic-tag">放量确认</span>
+                        
+                        <span class="logic-tag">卖压大↓</span>
+                        
+                        <span class="logic-tag">大单净流入(降权)</span>
+                        
+                        <span class="logic-tag">低负债</span>
+                        
+                        <span class="logic-tag">盈利质量高</span>
+                        
+                        <span class="logic-tag">加成封顶(26→15)</span>
+                        
+                        <span class="logic-tag">pool:stable</span>
+                        
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+        
+        
+        <div class="card">
+            <h2>📡 数据源统计</h2>
+            <table>
+                <tr><th>数据源</th><th>信号数</th><th>数据等级</th><th>最新时间</th></tr>
+                
+                <tr>
+                    <td>东财-盈利预测</td>
+                    <td>108</td>
+                    <td>⭐ 核心</td>
+                    <td>2026-12-25 03:34:18.501637+00:00</td>
+                </tr>
+                
+                <tr>
+                    <td>Tencent-行情补充</td>
+                    <td>64</td>
+                    <td>⭐ 核心</td>
+                    <td>2026-12-24 07:36:02.728546+00:00</td>
+                </tr>
+                
+                <tr>
+                    <td>THS-盈利预测</td>
+                    <td>14</td>
+                    <td>⭐ 核心</td>
+                    <td>2026-12-25 03:34:28.556077+00:00</td>
+                </tr>
+                
+            </table>
+        </div>
+        
+        <div class="card">
+            <h2>📰 最新资讯</h2>
+            <table>
+                <tr><th>标题</th><th>来源</th><th>时间</th><th>链接</th></tr>
+                
+                <tr class="article-row" data-page="1">
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225724977&orgId=gssz0000001&announcementTime=2026-12-15" target="_blank" style="color: var(--link-color); text-decoration: none;">投资者活动关系记录表</a></td>
+                    <td>巨潮-公告</td>
+                    <td>2026-12-15 00:00:00</td>
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225724977&orgId=gssz0000001&announcementTime=2026-12-15" target="_blank" style="color: var(--link-color);">🔗</a></td>
+                </tr>
+                
+                <tr class="article-row" data-page="1">
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225675080&orgId=gssz0000001&announcementTime=2026-11-18" target="_blank" style="color: var(--link-color); text-decoration: none;">关于2026年二级资本债券（债券通）发行完毕的公告</a></td>
+                    <td>巨潮-公告</td>
+                    <td>2026-11-18 00:00:00</td>
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225675080&orgId=gssz0000001&announcementTime=2026-11-18" target="_blank" style="color: var(--link-color);">🔗</a></td>
+                </tr>
+                
+                <tr class="article-row" data-page="1">
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225574840&orgId=gssz0000001&announcementTime=2026-09-22" target="_blank" style="color: var(--link-color); text-decoration: none;">关于2026年金融债券（第一期）发行完毕的公告</a></td>
+                    <td>巨潮-公告</td>
+                    <td>2026-09-22 00:00:00</td>
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225574840&orgId=gssz0000001&announcementTime=2026-09-22" target="_blank" style="color: var(--link-color);">🔗</a></td>
+                </tr>
+                
+                <tr class="article-row" data-page="1">
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225490393&orgId=gssz0000001&announcementTime=2026-08-22" target="_blank" style="color: var(--link-color); text-decoration: none;">关于职工董事任职资格核准的公告</a></td>
+                    <td>巨潮-公告</td>
+                    <td>2026-08-22 00:00:00</td>
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225490393&orgId=gssz0000001&announcementTime=2026-08-22" target="_blank" style="color: var(--link-color);">🔗</a></td>
+                </tr>
+                
+                <tr class="article-row" data-page="1">
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225463626&orgId=gssz0000001&announcementTime=2026-08-08" target="_blank" style="color: var(--link-color); text-decoration: none;">关于召开2026年半年度业绩说明会的公告</a></td>
+                    <td>巨潮-公告</td>
+                    <td>2026-08-08 00:00:00</td>
+                    <td><a href="http://www.cninfo.com.cn/new/disclosure/detail?stockCode=000001&announcementId=1225463626&orgId=gssz0000001&announcementTime=2026-08-08" target="_blank" style="color: var(--link-color);">🔗</a></td>
+                </tr>
+                
+            </table>
+            
+        </div>
+        
+        <div class="footer">
+            <p>AI Stock Recommendation System | LLM多源 + 八步法 | 每日 15:30 自动更新</p>
+            <p>历史报告:
+                
+                <a href="2026-12-25/index.html" class="history-link">2026-12-25</a>
+                
+                <a href="2026-12-24/index.html" class="history-link">2026-12-24</a>
+                
+                <a href="2026-12-23/index.html" class="history-link">2026-12-23</a>
+                
+                <a href="2026-12-22/index.html" class="history-link">2026-12-22</a>
+                
+                <a href="2026-12-21/index.html" class="history-link">2026-12-21</a>
+                
+                <a href="2026-12-18/index.html" class="history-link">2026-12-18</a>
+                
+                <a href="2026-12-17/index.html" class="history-link">2026-12-17</a>
+                
+                <a href="2026-12-16/index.html" class="history-link">2026-12-16</a>
+                
+                <a href="2026-12-15/index.html" class="history-link">2026-12-15</a>
+                
+                <a href="2026-12-14/index.html" class="history-link">2026-12-14</a>
+                
+            </p>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const saved = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = saved === 'dark' || (!saved && prefersDark);
+            if (isDark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').textContent = '☀️';
+                document.getElementById('themeText').textContent = '浅色';
+            }
+        })();
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                icon.textContent = '🌙';
+                text.textContent = '深色';
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                icon.textContent = '☀️';
+                text.textContent = '浅色';
+            }
+        }
+        function showPage(pageNum) {
+            document.querySelectorAll('.article-row').forEach(function(row) {
+                var p = parseInt(row.getAttribute('data-page'));
+                row.style.display = (p === pageNum) ? '' : 'none';
+            });
+            document.querySelectorAll('.page-btn').forEach(function(btn) {
+                var bp = parseInt(btn.getAttribute('data-page'));
+                btn.classList.toggle('active', bp === pageNum);
+            });
+        }
+        (function() { showPage(1); })();
+    </script>
+</body>
+</html>
