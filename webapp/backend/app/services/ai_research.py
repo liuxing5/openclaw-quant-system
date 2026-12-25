@@ -334,10 +334,15 @@ def _sentiment() -> dict:
 
 
 def _fusion(ts_code, decision_type, tech, risk) -> dict:
-    radar = _radar_snapshot(ts_code)
-    resonance = _blogger_resonance(ts_code)
-    flow = _money_flow(ts_code)
-    senti = _sentiment()
+    # 四件套并行：情绪冷算与资金流外呼是主要延迟，串行会拖慢会诊卡
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_radar = pool.submit(_radar_snapshot, ts_code)
+        f_reso = pool.submit(_blogger_resonance, ts_code)
+        f_flow = pool.submit(_money_flow, ts_code)
+        f_senti = pool.submit(_sentiment)
+        radar, resonance, flow, senti = (f_radar.result(), f_reso.result(),
+                                         f_flow.result(), f_senti.result())
     # 一句话小白解读：纯规则拼装（降级路径永远可用），每句都落到真实字段
     parts = []
     if radar and radar.get("score") is not None:
