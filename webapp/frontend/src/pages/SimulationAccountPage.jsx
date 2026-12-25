@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import PageHero from '../components/pageHero.jsx'
+import AccountTabs from '../components/AccountTabs.jsx'
 import {
   AsyncBlock,
   Badge,
@@ -249,6 +250,7 @@ export default function SimulationAccountPage() {
         </div>
       }
     >
+      <AccountTabs active="/simulation/account" />
       <PageHero kind="simulation" />
       {!accountsQ.data ? (
         <AsyncBlock loading={accountsQ.loading} error={accountsQ.error} onRetry={accountsQ.reload} loadingLabel="账户加载中…" />

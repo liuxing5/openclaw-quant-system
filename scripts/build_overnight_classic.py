@@ -14,7 +14,7 @@ import sys
 import time as _time
 import urllib.error
 import urllib.request
-from datetime import datetime, time, timedelta
+from datetime import timezone, timedelta, datetime, time
 from pathlib import Path
 from urllib.parse import quote
 
@@ -170,13 +170,17 @@ def _intraday(code: str, day: str) -> dict | None:
     at_or_after = [b for b in day_bars if b["dt"].time() >= t1430]
     if not prior or not at_or_after:
         return None
-    pre = [b for b in day_bars if b["dt"].time() <= t1430]
-    after = at_or_after
-    volume = sum(b["volume"] for b in day_bars)
-    amount = sum(b["amount"] for b in day_bars)
+    # 确认时点 14:40：只用 14:40 前数据，杜绝未来函数（原全天 VWAP/收盘价）
+    t1440 = time(14, 40)
+    known = [b for b in day_bars if b["dt"].time() <= t1440]
+    after = [b for b in day_bars if t1430 <= b["dt"].time() <= t1440]
+    if not known or not after:
+        return None
+    volume = sum(b["volume"] for b in known)
+    amount = sum(b["amount"] for b in known)
     vwap = amount / volume if volume else 0
-    entry = at_or_after[0]["close"]
-    last = day_bars[-1]["close"]
+    entry = after[-1]["close"]
+    last = known[-1]["close"]
 
     idx_bars = _bars(_index_symbol(code), scale)
     idx_day = [b for b in idx_bars if b["dt"].date() == d]
@@ -185,7 +189,8 @@ def _intraday(code: str, day: str) -> dict | None:
     idx_ret = 0
     if idx_day:
         idx_start = next((b["open"] for b in idx_day if b["dt"].time() >= time(9, 31)), idx_day[0]["open"])
-        idx_ret = idx_day[-1]["close"] / idx_start - 1 if idx_start else 0
+        idx_known = [b for b in idx_day if b["dt"].time() <= time(14, 40)]
+        idx_ret = idx_known[-1]["close"] / idx_start - 1 if idx_start and idx_known else 0
 
     new_high = max(b["high"] for b in after) > max(b["high"] for b in prior) * 1.0005
     pullback = min(b["low"] for b in after) <= vwap * 1.01 and last >= vwap * 0.995
@@ -199,7 +204,7 @@ def _intraday(code: str, day: str) -> dict | None:
         "pullback": pullback,
         "above_vwap": above_vwap,
         "stronger": stronger,
-        "confirmed": bool(pullback and above_vwap and stronger),
+        "confirmed": bool(pullback and above_vwap and stronger and new_high and vwap < entry),
         "scale": f"{scale}m",
         "stock_ret": round(stock_ret * 100, 2),
         "index_ret": round(idx_ret * 100, 2),
@@ -292,11 +297,11 @@ def build(day: str, live: bool = False) -> dict:
             {
                 "code": r["ts_code"],
                 "name": r.get("stock_name") or r["ts_code"],
-                "score": round(float(r["pct_chg"]) * 10 + 50, 1),
+                "score": None,
                 "entry": x["entry"],
                 "stop": x["vwap"],
-                "target": round(x["entry"] * 1.03, 3),
-                "quant_score": round(float(r["pct_chg"]) * 10 + 50, 1),
+                "target": None,
+                "quant_score": None,
                 "tags": tags,
                 "source": "腾讯1m" if x["scale"] == "1m" else "新浪5m",
                 "vwap": x["vwap"],
@@ -306,26 +311,26 @@ def build(day: str, live: bool = False) -> dict:
             }
         )
     steps = [
-        {"name": "14:30-14:50 尾盘窗口", "pass": len(rows), "eliminated": "", "rule": "只做尾盘，不碰 14:55 突击拉高"},
-        {"name": "主板 + 涨幅 3%~5%", "pass": len(rows), "eliminated": "", "rule": "仅 60/00 主板，排除 300/688/ST"},
-        {"name": "近 20 日涨停基因", "pass": len(rows), "eliminated": "", "rule": "近 20 个交易日至少一次涨停"},
-        {"name": "量比 > 1", "pass": len(rows), "eliminated": "", "rule": "当日量能高于近 5 日均量"},
-        {"name": "换手率 5%~10%", "pass": len(rows), "eliminated": "", "rule": "兼顾流动性与不过热"},
-        {"name": "流通市值 50~200亿", "pass": len(rows), "eliminated": "", "rule": "中盘弹性区间"},
+        {"name": "14:30-14:50 尾盘窗口", "pass": "—", "eliminated": "", "rule": "只做尾盘，不碰 14:55 突击拉高"},
+        {"name": "主板 + 涨幅 3%~5%", "pass": "—", "eliminated": "", "rule": "仅 60/00 主板，排除 300/688/ST"},
+        {"name": "近 20 日涨停基因", "pass": "—", "eliminated": "", "rule": "近 20 个交易日至少一次涨停"},
+        {"name": "量比 > 1", "pass": "—", "eliminated": "", "rule": "当日量能高于近 5 日均量"},
+        {"name": "换手率 5%~10%", "pass": "—", "eliminated": "", "rule": "兼顾流动性与不过热"},
+        {"name": "流通市值 50~200亿", "pass": "—", "eliminated": "", "rule": "中盘弹性区间"},
         {"name": "VWAP + 强于大盘", "pass": len(rows), "eliminated": rejected, "rule": "全天在 VWAP 上方，且强于上证/深证"},
         {"name": "回踩 VWAP 不破", "pass": confirmed_count, "eliminated": len(rows) - confirmed_count, "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"},
     ]
     return {
-        "title": "最严格杨永兴版 · 14:30 全市场主板",
+        "title": "杨永兴八步隔夜法",
         "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
         "date": day,
-        "updated": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "updated": datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S"),
         "steps": steps,
         "candidates": candidates,
         "candidate_count": len(candidates),
         "confirmed_count": confirmed_count,
         "note": ("严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，"
-                 "次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。"),
+                 "次日 09:30-10:00 卖出。⚠️ 回测确认信号均值 −0.71%/笔（含未来函数口径，真实只会更差），先观察，不建议重仓。"),
     }
 
 

@@ -811,9 +811,9 @@ def run_strategy(code: str) -> dict:
         params = d.get("params") or {}
         fn = _SCANNERS.get(params.get("base_code")) if isinstance(params, dict) else None
         if fn is None and code in smart_scan.SPEC_CODES:
-            fn = lambda p: smart_scan.scan_code(code, limit=MAX_RETURNED_HITS)  # noqa: E731
+            fn = lambda p: smart_scan.scan_code(code, limit=MAX_RETURNED_HITS, min_score=p.get("min_score"))  # noqa: E731
         if fn is None and isinstance(params, dict) and params.get("base_code") in smart_scan.SPEC_CODES:
-            fn = lambda p: smart_scan.scan_code(params["base_code"], limit=MAX_RETURNED_HITS)  # noqa: E731
+            fn = lambda p: smart_scan.scan_code(params["base_code"], limit=MAX_RETURNED_HITS, min_score=p.get("min_score"))  # noqa: E731
         if fn is None and isinstance(params, dict) and params.get("preset") in smart_scan.PRESETS:
             fn = lambda p: smart_scan.smart_scan(  # noqa: E731
                 preset=p.get("preset", "smart"),

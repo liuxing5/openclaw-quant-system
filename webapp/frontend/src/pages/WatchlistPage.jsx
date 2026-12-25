@@ -1,7 +1,7 @@
 /**
- * /watchlist —— AI 持仓管家（自选）。
+ * /watchlist —— 自选观察（自选）。
  *
- * 信息结构照原站：标题「AI 持仓管家 (已选 x/y 只)」→ 添加股票 / 清空 →
+ * 信息结构照原站：标题「自选观察 (已选 x/y 只)」→ 添加股票 / 清空 →
  * 破位邮件提醒开关（含原站说明文案）→ 行情更新状态行 → 行情表 → 共 n 条。
  *
  * 为什么这样写：
@@ -14,6 +14,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import PageHero from '../components/pageHero.jsx'
+import AccountTabs from '../components/AccountTabs.jsx'
 import {
   AsyncBlock,
   Badge,
@@ -354,7 +355,7 @@ export default function WatchlistPage() {
 
   if (bootLoading) {
     return (
-      <PageShell title="AI 持仓管家" subtitle="自选分组加载中…">
+      <PageShell title="自选观察" subtitle="自选分组加载中…">
       <PageHero kind="watchlist" />
         <Card>
           <AsyncBlock loading loadingLabel="自选分组加载中" />
@@ -364,7 +365,7 @@ export default function WatchlistPage() {
   }
   if (bootError) {
     return (
-      <PageShell title="AI 持仓管家" subtitle="自选分组与实时行情">
+      <PageShell title="自选观察" subtitle="自选分组与实时行情">
         <Card>
           <AsyncBlock
             error={bootError}
@@ -380,7 +381,7 @@ export default function WatchlistPage() {
 
   return (
     <PageShell
-      title={`AI 持仓管家 (已选 ${selCount}/${totalCount} 只)`}
+      title={`自选观察 (已选 ${selCount}/${totalCount} 只)`}
       subtitle={`分组「${groupName}」· 行情 45 秒自动刷新 · 红涨绿跌`}
       actions={
         <div className="flex flex-wrap items-center gap-2">
@@ -407,6 +408,7 @@ export default function WatchlistPage() {
         </div>
       }
     >
+      <AccountTabs active="/watchlist" />
       <div className="space-y-4">
         {showAdd ? (
           <Card>
@@ -420,28 +422,6 @@ export default function WatchlistPage() {
           </Card>
         ) : null}
 
-        {/* 破位邮件提醒：文案照抄原站 */}
-        <Card>
-          <AsyncBlock
-            loading={settingsApi.loading && !settingsApi.data}
-            error={settingsApi.error && !settingsApi.data}
-            onRetry={settingsApi.reload}
-            loadingLabel="提醒设置加载中"
-          >
-            <SectionHeader
-              title="开启持仓破位邮件提醒"
-              subtitle="开启后，当您的持仓股盘中跌破成本价的 5%，系统将自动发送邮件至您的复盘邮箱。"
-              action={
-                <Toggle
-                  checked={!!settings.enabled}
-                  busy={settingsBusy}
-                  onChange={toggleSettings}
-                  label="开启持仓破位邮件提醒"
-                />
-              }
-            />
-          </AsyncBlock>
-        </Card>
 
         <Card>
           <SectionHeader

@@ -777,7 +777,7 @@ def render_classic_section(output_dir: Path) -> str:
     return (
         f'<div class="container" style="padding-top:0">'
         f'<div class="section" style="margin-top:16px">'
-        f'<h2>🧭 {html_escape(str(data.get("title") or "最严格杨永兴版 · 14:30 全市场主板"))}'
+        f'<h2>🧭 {html_escape(str(data.get("title") or "杨永兴八步隔夜法"))}'
         f'<span class="section-subtitle">{html_escape(str(data.get("date") or ""))} 14:30</span></h2>'
         + f'<div class="step-note">📌 {diff_note}</div>'
         + (f'<div class="step-note">⏰ {schedule}</div>' if schedule else '')
@@ -1176,7 +1176,7 @@ def generate_unified_html(output_dir=None, trade_date=None):
             "流动性过滤": "成交额>1亿(涨停票>1亿/研报票>5000万)；剔除ST/次新股(上市<60天)；盘后模式剔除已涨停股",
             "量化评分": "9维量化打分：涨幅(-3%~7%最优)/换手率/成交额/振幅/量比/委比/大单净量(降权50%)/强势股排名/机构预期，满分100（主力资金维度已剔除：无独立预测力，2026-10-13审查）",
             "估值与财务": "PE/PB估值打分(PE<15加分/PE>60扣分)；净利润率/毛利率/负债率/现金流质量评估",
-            "综合评分≥阈值": "量化评分+LLM评分(多源强度×置信度加权)≥60分进入候选池",
+            "综合评分≥阈值": "量化评分+LLM评分(多源强度×置信度加权)≥25分进入候选池（MIN_SELECT_SCORE）",
             "精选标记": "综合评分≥25分且多源交叉验证(≥2个独立信号源)标记为精选，最多取5只",
         }
         llm_steps_html += f"""
@@ -1225,9 +1225,9 @@ def generate_unified_html(output_dir=None, trade_date=None):
           <span class="step-name">估值与财务</span>
           <span class="rule-inline">PE/PB估值打分；净利润率/毛利率/负债率/现金流质量评估</span>
         </div>
-        <div class="step-row" title="量化评分+LLM评分(多源强度×置信度加权)≥60分进入候选池">
+        <div class="step-row" title="量化评分+LLM评分(多源强度×置信度加权)≥25分进入候选池（MIN_SELECT_SCORE）">
           <span class="step-name">综合评分≥阈值</span>
-          <span class="rule-inline">量化评分+LLM评分(多源强度×置信度加权)≥60分进入候选池</span>
+          <span class="rule-inline">量化评分+LLM评分(多源强度×置信度加权)≥25分进入候选池（MIN_SELECT_SCORE）</span>
         </div>
         <div class="step-row" title="综合评分≥25分且多源交叉验证(≥2个独立信号源)标记为精选，最多取5只">
           <span class="step-name">精选标记</span>
@@ -1932,7 +1932,7 @@ body {{ font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-ser
   <div class="four-col">
     <!-- ========== 八步法 ========== -->
     <div class="section">
-      <h2>🔮 八步隔夜法 v3.1 · 全市场 14:30<span class="section-subtitle">{eight_timestamp or eight_date_str or '—'}</span></h2>
+      <h2>🔮 通用八步隔夜法 v3.1 · 全市场 14:30<span class="section-subtitle">{eight_timestamp or eight_date_str or '—'}</span></h2>
       <div style="margin:-2px 0 10px"><a href="./overnight_v2.html" style="font-size:.8rem;color:#2563eb;text-decoration:none">→ 八步 v3 全市场回测与逐笔审计</a></div>
       <div class="steps-area">{eight_steps_html}{eight_fwd_html}</div>
       {eight_h3}

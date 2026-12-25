@@ -311,7 +311,7 @@ def _spec_score(r: dict, code: str) -> float:
     return round(sum(v * w[i] for i, v in enumerate(vals)), 1)
 
 
-def scan_code(code: str, limit: int = 100) -> dict:
+def scan_code(code: str, limit: int = 100, min_score: float | None = None) -> dict:
     """专属策略扫描：独立权重 + 独立形态过滤，全部在物化表上完成。"""
     ensure_fresh()
     limit = max(1, min(int(limit or 100), 100))
@@ -426,11 +426,15 @@ def scan_code(code: str, limit: int = 100) -> dict:
                 "rank": i + 1,
             }
         )
+    if min_score is not None:
+        hits = [h for h in hits if (h.get("score") or 0) >= float(min_score)]
+        for i, h in enumerate(hits):
+            h["rank"] = i + 1
     return {
         "trade_date": str(day),
         "preset": code,
         "preset_label": code,
-        "filters": {"strategy": code},
+        "filters": {"strategy": code, "min_score": min_score},
         "total_scanned": scanned,
         "total_passed": len(hits),
         "elapsed_ms": 0,

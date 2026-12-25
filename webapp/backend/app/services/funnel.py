@@ -120,6 +120,12 @@ def funnel_data(date: str | None = None) -> dict:
             continue
         updated = _text(h2.find(class_="section-subtitle"))
         name = _text(h2).replace(updated, "").strip() if updated else _text(h2)
+        # 用户定名（2026-12-25）：报告原名映射为平台展示名
+        name = (name.replace("最严格杨永兴版 · 14:30 全市场主板", "杨永兴八步隔夜法")
+                    .replace("最严格杨永兴版 · 14:30", "杨永兴八步隔夜法")
+                    .replace("最严格杨永兴版", "杨永兴八步隔夜法"))
+        if "八步" in name and "杨永兴" not in name and "通用" not in name:
+            name = name.replace("八步隔夜法", "通用八步隔夜法").replace("隔夜八步法", "通用八步隔夜法")
         steps = []
         for row in section.select(".step-row"):
             step_name = _text(row.select_one(".step-name"))

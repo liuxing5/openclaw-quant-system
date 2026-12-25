@@ -211,7 +211,7 @@ export default function ScreenPage() {
           </div>
         </AnimCard>
 
-        <AnimCard label="六策略漏斗 · 模型分布" onClick={() => navigate('/funnel')}
+        <AnimCard label="平台甄选策略 · 模型分布" onClick={() => navigate('/funnel')}
           sub="观察池按模型来源分布，点击看六策略详情">
           <HBars animate={animate}
             rows={Object.entries(models).map(([k, v]) => ({

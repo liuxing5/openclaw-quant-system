@@ -22,7 +22,7 @@ function useData(kind) {
     const pub = () => get('pub', '/public/overview')
     if (['radar', 'stock', 'dashboard'].includes(kind)) { frame(); pub() }
     if (kind === 'funnel') { get('funnel', '/recommend/funnel'); pub() }
-    if (kind === 'strategy') { get('strategies', '/strategies'); pub() }
+    if (kind === 'strategy') { get('strategies', '/strategies'); pub(); frame() }
     if (kind === 'marketenv') { get('env', '/market-env'); frame() }
     if (kind === 'review') { get('sent', '/sentiment/history', { days: 180 }); pub() }
     if (kind === 'anomaly') { get('anom', '/anomaly/dashboard'); get('events', '/anomaly/events', { page: 1, size: 1 }) }
@@ -68,12 +68,19 @@ export default function PageHero({ kind, title }) {
       <AnimCard key="tu" label="涨跌广度" sub={`涨停 ${br?.limit_up ?? '暂无'} · 跌停 ${br?.limit_down ?? '暂无'}`}>
         <Tug up={br?.up || 0} down={br?.down || 0} animate={animate} />
       </AnimCard>,
+      <AnimCard key="g" label="市场情绪" sub={senti?.mood || ''}><Gauge score={senti?.score} animate={animate} />
+        <div className="text-center text-xl font-bold">{senti?.score ?? '暂无'}</div></AnimCard>,
+      <AnimCard key="th" label="量能温度计" sub="全市场成交额"><Thermo fillPct={senti?.amount_ratio ? Math.min(100, senti.amount_ratio * 55) : (br?.amount ? Math.min(100, (br.amount / 2e12) * 100) : 0)} animate={animate} /><div className="text-center text-sm font-bold">{br?.amount ? `${(br.amount / 1e12).toFixed(2)} 万亿` : '暂无'}</div></AnimCard>,
+      <AnimCard key="pf" label="板块资金粒子" sub="主力净流入估算，红入绿出">
+        <ParticleFlow animate={animate} height={200} items={flows.slice(0, 4).concat(flows.slice(-4)).map((x) => ({ ...x, net: x.net_inflow }))} />
+      </AnimCard>,
+      <AnimCard key="rd" label="情绪六维"><RadarDims dims={senti?.dims || []} animate={animate} /></AnimCard>,
     )
   }
   if (kind === 'funnel') {
     const models = radar?.model_counts || {}
     cards.push(
-      <AnimCard key="m" label="六策略模型命中" sub={`报告日 ${d.funnel?.report_date || '暂无'} · 观察名单非买入推荐`}>
+      <AnimCard key="m" label="平台甄选策略命中" sub={`报告日 ${d.funnel?.report_date || '暂无'} · 观察名单非买入推荐`}>
         <HBars animate={animate} rows={Object.entries(models).map(([k, v]) => ({ label: k, n: v, color: '#a78bfa' }))} />
       </AnimCard>,
       <AnimCard key="fn" label="雷达漏斗" sub="全市场→观察池">
@@ -84,6 +91,9 @@ export default function PageHero({ kind, title }) {
       </AnimCard>,
       <AnimCard key="gr" label="评级分布">
         <HBars animate={animate} rows={['S', 'A', 'B', 'C', 'D'].map((g) => ({ label: `${g}级`, n: grades[g] || 0, color: g === 'S' ? RED : '#3b82f6' }))} />
+      </AnimCard>,
+      <AnimCard key="cand" label="各策略候选数" sub="真实报告计数">
+        <HBars animate={animate} rows={(d.funnel?.strategies || []).map((x) => ({ label: (x.name || '').replace(/^[^\u4e00-\u9fa5]+/, '').slice(0, 8), n: x.candidate_count || 0, color: '#ffb84d' }))} />
       </AnimCard>,
     )
   }
@@ -164,6 +174,9 @@ export default function PageHero({ kind, title }) {
       <AnimCard key="tu" label="涨跌广度">
         <Tug up={d.anom?.breadth?.up || 0} down={d.anom?.breadth?.down || 0} animate={animate} />
       </AnimCard>,
+      <AnimCard key="pf" label="行业资金粒子" sub="净流入估算，红入绿出">
+        <ParticleFlow animate={animate} height={200} items={[...(sec.inflow || []).slice(0, 4), ...(sec.outflow || []).slice(0, 4)].map((x) => ({ ...x, net: x.main_net }))} />
+      </AnimCard>,
     )
   }
   if (kind === 'ladder') {
@@ -218,6 +231,9 @@ export default function PageHero({ kind, title }) {
       <AnimCard key="out" label="净流出 Top5" sub="估算">
         <HBars animate={animate} fmt={yi} rows={flows.slice(-5).reverse().map((x) => ({ label: x.name, n: x.net_inflow, color: GREEN }))} />
       </AnimCard>,
+      <AnimCard key="tu" label="涨跌广度"><Tug up={br?.up || 0} down={br?.down || 0} animate={animate} /></AnimCard>,
+      <AnimCard key="g" label="市场情绪" sub={senti?.mood || ''}><Gauge score={senti?.score} animate={animate} />
+        <div className="text-center text-xl font-bold">{senti?.score ?? '暂无'}</div></AnimCard>,
     )
   }
   if (kind === 'dragontiger') {
@@ -227,6 +243,11 @@ export default function PageHero({ kind, title }) {
         <HBars animate={animate} fmt={yi} rows={seats.slice(0, 6).map((x) => ({
           label: x.seat_name || x.name || '席位', n: x.net_amount ?? x.net_buy ?? 0, color: RED,
         }))} />
+      </AnimCard>,
+      <AnimCard key="bal" label="席位买卖天平" sub="近20日净额合计">
+        <ScaleBalance buyW={seats.reduce((a, x) => a + Math.max(0, x.net_amount ?? x.net_buy ?? 0), 0)}
+          sellW={seats.reduce((a, x) => a + Math.max(0, -(x.net_amount ?? x.net_buy ?? 0)), 0)}
+          buyLabel="净买" sellLabel="净卖" animate={animate} />
       </AnimCard>,
       <AnimCard key="n" label="上榜席位">
         <div className="py-6 text-center text-4xl font-extrabold"><CountNum value={seats.length} animate={animate} /></div>

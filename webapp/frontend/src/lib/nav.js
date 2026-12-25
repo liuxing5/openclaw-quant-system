@@ -1,9 +1,8 @@
-/** 侧边导航（合并版）：大屏即驾驶舱；今日首页/市场环境/资金流已并入大屏，六策略从策略池进入。 */
+/** 侧边导航（合并版）：大屏即驾驶舱；今日首页/市场环境/资金流已并入大屏，平台甄选策略从策略池进入；自选/持仓/模拟合并为我的账户。 */
 export const NAV = [
   { group: '决策', items: [
     { label: '投研大屏', to: '/screen' },
     { label: '短线雷达', to: '/strategy' },
-    { label: '自选股', to: '/watchlist' },
   ]},
   { group: '研究', items: [
     { label: '个股分析', to: '/stock-analysis' },
@@ -13,8 +12,7 @@ export const NAV = [
     { label: '龙虎榜', to: '/dragon-tiger' },
   ]},
   { group: '交易', items: [
-    { label: '持仓账户', to: '/holdings' },
-    { label: '模拟账户', to: '/simulation/account' },
+    { label: '我的账户', to: '/holdings' },
     { label: '每日复盘', to: '/review' },
   ]},
   { group: '更多', items: [

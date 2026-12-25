@@ -94,13 +94,12 @@ function StockRow({ item, onPick }) {
         {market ? <Badge tone="slate">{market}</Badge> : null}
         {item.is_st ? <Badge tone="amber">ST</Badge> : null}
       </span>
-      <span className="shrink-0 text-xs text-brand-600 dark:text-brand-400">进入分析 →</span>
+      <span className="shrink-0 text-xs text-brand-600 dark:text-brand-400">本页分析 ↓</span>
     </button>
   )
 }
 
-function StockSearchView() {
-  const navigate = useNavigate()
+function StockSearchView({ onPick }) {
   const [text, setText] = useState('')
   const [kw, setKw] = useState('')
   const [recent, setRecent] = useState(() => readRecent())
@@ -124,7 +123,7 @@ function StockSearchView() {
   const pickStock = (code, name) => {
     pushRecent(code, name)
     setRecent(readRecent())
-    navigate(`/stock-analysis/${code}`)
+    onPick?.(code)  // 本页直接输出分析，不跳下一页
   }
 
   const submit = (e) => {
@@ -142,7 +141,7 @@ function StockSearchView() {
       <Card className="p-6">
         <SectionHeader
           title="AI 个股分析"
-          subtitle="输入股票代码或名称，进入 K 线、量价与关键指标分析；输入后按 Enter 直接进入"
+          subtitle="输入股票代码或名称，本页直接输出 K 线、量价与关键指标分析"
         />
         <form onSubmit={submit} className="mt-4 flex gap-2">
           <div className="relative flex-1">
@@ -1084,14 +1083,16 @@ function StockDetailView({ symbol }) {
 
 export default function StockAnalysisPage() {
   const { symbol } = useParams()
+  const [picked, setPicked] = useState(symbol || '')
+  const code = picked || symbol || ''
   return (
     <PageShell
       title="个股分析"
-      subtitle={symbol ? `代码 ${symbol} · K 线与关键指标` : '输入代码或名称，快速进入 K 线与关键指标分析'}
-      actions={symbol ? <TextLink to="/stock-analysis">← 换一只</TextLink> : null}
+      subtitle={code ? `代码 ${code} · 本页输出分析` : '输入代码或名称，本页直接输出分析'}
     >
       <PageHero kind="stock" />
-      {symbol ? <StockDetailView symbol={symbol} /> : <StockSearchView />}
+      <StockSearchView onPick={setPicked} />
+      {code ? <div className="mt-4"><StockDetailView key={code} symbol={code} /></div> : null}
     </PageShell>
   )
 }

@@ -16,6 +16,7 @@
  */
 import React, { useEffect, useRef, useState } from 'react'
 import PageHero from '../components/pageHero.jsx'
+import AccountTabs from '../components/AccountTabs.jsx'
 import {
   AsyncBlock,
   Badge,
@@ -296,6 +297,7 @@ export default function HoldingsPage() {
         </div>
       }
     >
+      <AccountTabs active="/holdings" />
       <PageHero kind="holdings" />
       <div className="space-y-4">
         {/* 汇总磁贴 */}

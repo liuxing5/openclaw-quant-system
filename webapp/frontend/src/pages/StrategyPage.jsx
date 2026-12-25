@@ -749,7 +749,7 @@ export default function StrategyPage() {
             创建策略 / AI 生成
           </Button>
           <Button variant="secondary" size="sm" onClick={() => navigate('/funnel')}>
-            六策略漏斗
+            平台甄选策略
           </Button>
           <Button variant="secondary" size="sm" onClick={refreshAll}>
             刷新数据

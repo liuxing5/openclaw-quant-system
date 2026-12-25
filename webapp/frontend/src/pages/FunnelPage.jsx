@@ -80,13 +80,12 @@ export default function FunnelPage() {
   const isToday = d?.report_date === today
 
   return (
-    <PageShell title="六策略漏斗" subtitle="八步隔夜 · 七步漏斗 · LLM多源 · 主升浪 · 回调买入 · 杨永兴版，同日横向对比"
+    <PageShell title="平台甄选策略" subtitle="通用八步隔夜法 · 七步漏斗 · LLM多源 · 主升浪 · 回调买入 · 杨永兴八步隔夜法，同日横向对比"
       actions={(
         <div className="flex items-center gap-2">
           <Select value={date} onChange={setDate}
             options={[{ value: '', label: `最新报告${datesQ.data?.latest ? `（${datesQ.data.latest}）` : ''}` },
               ...(datesQ.data?.dates || []).slice().reverse().map((x) => ({ value: x, label: x }))]} />
-          {d?.html_url ? <a className="text-sm text-sky-300 hover:underline" href={d.html_url} target="_blank" rel="noreferrer">原版报告 ↗</a> : null}
         </div>
       )}>
       <PageHero kind="funnel" />
