@@ -2101,6 +2101,19 @@ if __name__ == "__main__":
                 if dated.exists():
                     root.write_text(dated.read_text(encoding="utf-8"), encoding="utf-8")
                     print(f"  同步根页面: {root}")
+        # 大屏版覆盖根页面（2026-12-25 改版：深色玻璃/全动画/零表格，
+        # 命名 平台甄选策略/通用八步隔夜法/杨永兴八步隔夜法，无原版报告链接）。
+        # 工作流文件无法经 GitHub App 推送，故在此处接线，现有工作流自动生效。
+        try:
+            from strategies.funnel_strategy.screen_report import render as _screen
+            _html = _screen()
+            for _p in (Path(output_dir) / "funnel.html",
+                       Path(__file__).resolve().parents[2] / "funnel" / "funnel.html"):
+                _p.parent.mkdir(parents=True, exist_ok=True)
+                _p.write_text(_html, encoding="utf-8")
+            print("  ✓ 大屏版 funnel.html 已覆盖根页面")
+        except Exception as _e:
+            print(f"⚠️ 大屏版生成失败，保留旧版式: {_e}")
     except Exception as e:
         print(f"❌ funnel HTML generation failed: {e}")
         traceback.print_exc()
