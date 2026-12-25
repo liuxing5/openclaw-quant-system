@@ -22,7 +22,7 @@ class PullbackConfig:
     pullback_lookback: int = 20       # 20日高点窗口
     min_pullback_pct: float = 5.0     # 自高点回撤 ≥ 5%
     max_pullback_pct: float = 25.0    # 但不超过 25%（浅回调，趋势未坏）
-    support_tolerance_pct: float = 3.0   # 当日最低价进入 EMA21/EMA50 上下 3% 视为"触及支撑"
+    support_tolerance_pct: float = 3.0   # 近5日低点进入 EMA21/EMA50 上下 ±3% 视为"触及支撑"（2026-12-25 修复：引擎下界原写死 -10%，与配置 ±3% 不符，旧回测信号集作废需重跑）
     volume_shrink_ratio: float = 0.9  # 回调日量能相对20日均量 ≤ 90%（缩量回调）
 
     # ---- 步骤3: 价格回升确认 ----

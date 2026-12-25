@@ -417,6 +417,10 @@ def run_layer5_popularity_filter(
         val = val_map.get(ts_code, {})
         pe = val.get('pe_ratio')
         pb = val.get('pb_ratio')
+        # PE/PB 缺失不放行（2026-12-25 审计修复，原缺失直接通过估值预筛）
+        if getattr(cfg, 'layer5_require_valuation', True) and (pe is None or pb is None):
+            pe_reject += 1
+            continue
         # 拒绝PE异常：负PE（亏损）或PE过高
         if pe is not None and (pe <= 0 or pe > cfg.layer5_max_pe):
             pe_reject += 1

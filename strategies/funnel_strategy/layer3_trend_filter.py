@@ -157,21 +157,11 @@ def _check_single(
         if close_now <= ma_weekly_now:
             result['reject_reason'] = f'周线CLOSE≤{cfg.layer3_weekly_ma_period}周MA'
             return result
-    elif data_days >= 10:
-        # 降级：用全量数据均值近估
-        ma_weekly_now = float(close.mean())
-        result['details']['weekly_ma'] = round(ma_weekly_now, 2)
-        result['details']['weekly_above'] = close_now > ma_weekly_now
-        result['details']['weekly_ma_degraded'] = True
-        if close_now <= ma_weekly_now:
-            result['reject_reason'] = (
-                f'收盘≤全量均价(周线数据不足{weekly_ma_period}日,降级)')
-            return result
     else:
-        # 数据极少，跳过周线检查
-        result['details']['weekly_ma'] = 0
-        result['details']['weekly_ma_degraded'] = True
-        result['details']['weekly_ma_skipped'] = True
+        # 2026-12-25：原"全量均价降级"与周线MA宣称不符且属缺失放行，已移除
+        # 数据不足以算周线MA：缺失不放行（2026-12-25 审计修复，原跳过检查放行）
+        result['reject_reason'] = f'历史数据不足{weekly_ma_period}日(周线MA不可算)'
+        return result
 
     # 2. EMA对齐检查（数据量自适应：
     fast = cfg.layer3_ema_fast
@@ -197,6 +187,11 @@ def _check_single(
                 f'EMA未多头排列(EMA{fast}>{mid}>{slow})')
             return result
     elif data_days >= 5:
+        # 数据不足 EMA 慢线周期：缺失不放行（2026-12-25 审计修复，
+        # 原降级为 EMA12 方向检查放行，与"EMA多头排列"宣称不符）
+        result['reject_reason'] = f'历史数据不足{slow}日(EMA{slow}不可算)'
+        return result
+    elif False:  # 旧降级路径已停用，保留结构防大改
         # 数据不足：仅检查EMA12 趋势方向（至少需当前>3天前：
         if data_days >= 4:
             ema12_3d_ago = ema12.iloc[-4] if len(ema12) > 3 else ema12.iloc[0]
@@ -239,7 +234,9 @@ def _check_single(
             result['reject_reason'] = f'RSI超买({rsi_now:.1f}>{max_rsi:.0f})'
             return result
     else:
-        result['details']['rsi'] = None  # 数据不足，跳过RSI检查
+        # RSI 不可算：缺失不放行（2026-12-25 审计修复，原跳过检查）
+        result['reject_reason'] = f'历史数据不足{rsi_period + 1}日(RSI不可算)'
+        return result
 
     # 6. 趋势结构识别
     structure = _detect_trend_structure(df, cfg)

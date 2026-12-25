@@ -288,24 +288,28 @@ def compute_goodwill_pct(fin: dict) -> Optional[float]:
     return None
 
 
-def check_ar_anomaly(fin: dict) -> Optional[bool]:
-    """应收账款异常: 应收/营收 > 50% 且营收增通< 5%"""
+def check_ar_anomaly(fin: dict, cfg=None) -> Optional[bool]:
+    """应收账款异常: 应收/营收 > 阈值 且营收同比 < 上限（阈值入配置，2026-12-25）"""
+    max_pct = getattr(cfg, 'layer1_max_ar_revenue_pct', 50.0)
+    max_yoy = getattr(cfg, 'layer1_anomaly_max_revenue_yoy', 5.0)
     ar = fin.get('accounts_receivable')
     rev = fin.get('revenue')
     rev_yoy = fin.get('revenue_yoy')
     if ar is not None and rev is not None and rev_yoy is not None and rev > 0 and ar > 0:
-        if (ar / rev * 100) > 50 and rev_yoy < 5:
+        if (ar / rev * 100) > max_pct and rev_yoy < max_yoy:
             return True
     return None
 
 
-def check_inventory_anomaly(fin: dict) -> Optional[bool]:
-    """存货异常: 存货/营收 > 60% 且营收增通< 5%"""
+def check_inventory_anomaly(fin: dict, cfg=None) -> Optional[bool]:
+    """存货异常: 存货/营收 > 阈值 且营收同比 < 上限（阈值入配置，2026-12-25）"""
+    max_pct = getattr(cfg, 'layer1_max_inventory_revenue_pct', 60.0)
+    max_yoy = getattr(cfg, 'layer1_anomaly_max_revenue_yoy', 5.0)
     inv = fin.get('inventory')
     rev = fin.get('revenue')
     rev_yoy = fin.get('revenue_yoy')
     if inv is not None and rev is not None and rev_yoy is not None and rev > 0 and inv > 0:
-        if (inv / rev * 100) > 60 and rev_yoy < 5:
+        if (inv / rev * 100) > max_pct and rev_yoy < max_yoy:
             return True
     return None
 
@@ -359,10 +363,31 @@ def check_fundamental(
             result['details']['new_ipo'] = True
             return result
 
-    # 3. 无财务数据则放行（记录警告）
+    # 3. 无财务数据：缺失不放行（2026-12-25 审计修复，原"无数据=通过"）
     if not fin:
         result['details']['no_fundamental_data'] = True
+        if getattr(cfg, 'layer1_require_fundamentals', True):
+            result['passed'] = False
+            result['reject_reason'] = '无财务数据（缺失不放行）'
         return result
+    # 3-pre. 核心字段缺失不放行：流动比率/负债率/营收同比/净利润任一缺失
+    # 即无法完成防雷判定，按淘汰处理并记录缺失字段（商誉/质押/应收/存货
+    # 为可选披露项，缺失只记录不淘汰，避免误杀无商誉公司）。
+    if getattr(cfg, 'layer1_require_fundamentals', True):
+        missing = []
+        if compute_current_ratio(fin) is None:
+            missing.append('流动比率')
+        if fin.get('debt_ratio') is None:
+            missing.append('负债率')
+        if fin.get('revenue_yoy') is None:
+            missing.append('营收同比')
+        if fin.get('net_profit') is None:
+            missing.append('净利润')
+        if missing:
+            result['passed'] = False
+            result['reject_reason'] = f"财务核心字段缺失({'/'.join(missing)})"
+            result['details']['missing_core_fields'] = missing
+            return result
 
     # 3a. 流动比率
     current_ratio = compute_current_ratio(fin)
@@ -431,20 +456,20 @@ def check_fundamental(
 
     # 3h. P2: 应收账款异常
     if cfg.layer1_check_ar_anomaly:
-        ar_anomaly = check_ar_anomaly(fin)
+        ar_anomaly = check_ar_anomaly(fin, cfg)
         result['details']['ar_anomaly'] = ar_anomaly
         if ar_anomaly:
             result['passed'] = False
-            result['reject_reason'] = '应收/营收>50%且营收低增坏账风险)'
+            result['reject_reason'] = f"应收/营收>{cfg.layer1_max_ar_revenue_pct:g}%且营收低增(坏账风险)"
             return result
 
     # 3i. P2: 存货异常
     if cfg.layer1_check_inventory_anomaly:
-        inv_anomaly = check_inventory_anomaly(fin)
+        inv_anomaly = check_inventory_anomaly(fin, cfg)
         result['details']['inventory_anomaly'] = inv_anomaly
         if inv_anomaly:
             result['passed'] = False
-            result['reject_reason'] = '存货/营收>60%且营收低增滞销风险)'
+            result['reject_reason'] = f"存货/营收>{cfg.layer1_max_inventory_revenue_pct:g}%且营收低增(滞销风险)"
             return result
 
     return result

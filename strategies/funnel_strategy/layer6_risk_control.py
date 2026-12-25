@@ -284,8 +284,20 @@ def run_layer6_risk_control(
             if conn and not conn.closed:
                 conn.close()
 
-    # 时段检查
+    # 时段检查（2026-12-25 审计修复：原只记录 time_window_ok 不拦截，
+    # 14:30 前跑批照样出"可买"名单。现 trade_date=当日且时段外直接拦截
+    # 全部候选；历史日期重跑/回测不拦，避免误杀复盘。）
     time_check = check_time_window(cfg)
+    today_bj = datetime.now(BEIJING_TZ).date()
+    if (getattr(cfg, 'layer6_enforce_time_window', True)
+            and not time_check['in_window'] and trade_date == today_bj):
+        if verbose:
+            print(f"  ⛔ 不在买入时段({time_check['current_time']} < "
+                  f"{cfg.layer6_entry_after_time})，拦截全部 {len(stock_items)} 只候选")
+        for item in stock_items:
+            item['time_window_ok'] = False
+            item['reject_reason'] = f"不在买入时段(≥{cfg.layer6_entry_after_time})"
+        return []
 
     if verbose:
         print(f"\n{'─'*60}")

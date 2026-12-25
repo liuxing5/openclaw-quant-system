@@ -73,7 +73,11 @@ HORIZONS = (10, 20, 60)
 LIQ_THRESHOLD = 1e8          # 基准流动性过滤：T+1 开盘成交额（元，raw 口径）
 ENTRY_CONVENTION = (
     "T+1 open entry (no gap-up veto), qfq-adjusted prices, net of 0.25% "
-    "round-trip cost; benchmark = equal-weight all-market (T+1 open amount>=1e8, raw amount)"
+    "round-trip cost (buy 0.10% + sell 0.15% incl. slippage); "
+    "forward d_h = close[T+1+h]/open[T+1]-1 (d1 = T+2 close, unified "
+    "convention 2026-12-25, see strategies/shared/backtest_convention.py); "
+    "scope HS (.SH/.SZ) excl. BJ; benchmark = equal-weight all-market "
+    "(T+1 open amount>=1e8, raw amount)"
 )
 BEIJING_TZ = timezone(timedelta(hours=8))
 

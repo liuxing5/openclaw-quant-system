@@ -36,8 +36,9 @@ class FunnelConfig:
     layer1_exclude_new_ipo_days: int = 60       # 次新股过滤 [③八步法]
     layer1_min_current_ratio: float = 1.2       # 流动比率>1.2 [①巴菲特]
     layer1_max_debt_ratio: float = 65.0          # 负债率<65% [①巴菲特]
-    layer1_revenue_check_quarters: int = 3       # 近N季度 [①基本面]
-    layer1_max_consecutive_rev_decline: int = 0  # 营收连续负增≤0次 [①基本面]
+    # layer1_revenue_check_quarters / layer1_max_consecutive_rev_decline
+    # 已删除（2026-12-25 审计：死参数，财务缓存只有最新一期，无多季序列可查；
+    # 营收检查实际只用 layer1_min_revenue_yoy 单期同比，如实标注）。
     layer1_min_revenue_yoy: float = -10.0        # 营收同比最低（%） [①基本面]
     # P0: 现金流质量 + 商誉风险
     layer1_min_cashflow_ratio: float = 1.0       # 经营现金流/净利润 ≥ 1.0（盈利质量门槛，全市场一致收紧）
@@ -49,9 +50,16 @@ class FunnelConfig:
     layer1_max_pledge_ratio: float = 50.0        # 质押比例≤50%
     # P2: 应收/存货异常
     layer1_check_ar_anomaly: bool = True         # 检测应收账款异常
-    layer1_max_ar_growth_ratio: float = 1.5      # 应收增速/营收增速 ≤ 1.5倍
     layer1_check_inventory_anomaly: bool = True  # 检测存货异常
-    layer1_max_inventory_growth_ratio: float = 2.0  # 存货增速/营收增速 ≤ 2倍
+    # 原 layer1_max_ar_growth_ratio / layer1_max_inventory_growth_ratio 为
+    # 死参数（无增速序列数据），2026-12-25 删除；实际判定是占比阈值，
+    # 原写死在 layer1 的 50%/60% 现入配置真正生效：
+    layer1_max_ar_revenue_pct: float = 50.0      # 应收/营收 > 50% 且营收低增 → 异常
+    layer1_max_inventory_revenue_pct: float = 60.0  # 存货/营收 > 60% 且营收低增 → 异常
+    layer1_anomaly_max_revenue_yoy: float = 5.0  # 异常判定配套的营收同比上限%
+    # 缺失数据不放行（2026-12-25 审计）：无财务数据/核心字段缺失直接淘汰，
+    # 不再"无数据=通过"。关掉此开关才恢复旧放行行为（不推荐）。
+    layer1_require_fundamentals: bool = True
 
     # ================================================================
     # Layer 2: 流动性筛选 [③八步法/⑥人气榜]
@@ -100,7 +108,8 @@ class FunnelConfig:
     #   L3 RSI>75 与 L4 近5日涨幅>15% 已覆盖"短期涨多追高"，
     #   以下两项与之高度重复（乖离率/EMA12距离本质都是"离均线多远"，
     #   与 RSI、近5日涨幅强共线），故停用；字段保留以便回滚。
-    layer4_max_bias_pct: float = 4.0                # ❌ 已停用（2026-10-13）原 [③八步法] 乖离率<4%，与 RSI/近5日涨幅重复
+    # layer4_max_bias_pct / layer4_max_ema12_distance_pct 已删除
+    # （2026-10-13 停用、2026-12-25 审计确认死参数后移除，防误以为生效）
     layer4_vwap_tolerance: float = 0.01             # VWAP翘头容差 [⑤VWAP]
     layer4_require_no_upper_boll_blowout: bool = True  # 无天量上轨 [⑤布林反用]
     layer4_boll_blowout_vol_mult: float = 3.0       # 天量上轨量能倍数
@@ -108,7 +117,6 @@ class FunnelConfig:
     layer4_max_recent_gain_pct: float = 15.0        # 近5日涨幅 > 15% 剔除 ⚠ 绝对阈值，随 regime 漂移，待分位数化
     layer4_recent_gain_days: int = 5                # 近期涨幅计算天数
     # P5: 均线距离检测 ❌ 已停用（2026-10-13）——与乖离率(同为 EMA12 偏离)完全冗余
-    layer4_max_ema12_distance_pct: float = 3.0      # ❌ 已停用，原 股价距 EMA12 > 3% 剔除
 
     # ================================================================
     # Layer 5: 人气精选 [③隔夜八步法/⑥人气榜]
@@ -122,12 +130,14 @@ class FunnelConfig:
     # P1: 估值天花板（价值投资约束）
     layer5_max_pe: float = 80.0                     # PE≤80（排除严重高估）
     layer5_max_pb: float = 8.0                      # PB≤8（排除市净率过高）
+    layer5_require_valuation: bool = True           # PE/PB 缺失不放行（2026-12-25 审计修复，原缺失直接通过）
 
     # ================================================================
     # Layer 6: 刚性风控 [⑦海龟风控/ATR]
     # ================================================================
     layer6_enabled: bool = True
     layer6_entry_after_time: str = '14:30'          # 买入时段 [③八步法]
+    layer6_enforce_time_window: bool = True         # 时段外拦截（2026-12-25 修复：原只记录不拦截；仅 trade_date=当日时拦截，历史重跑不拦）
     layer6_atr_period: int = 20                     # ATR计算周期 [⑦海龟]
     layer6_initial_stop_atr: float = 1.0            # 初始止损=入场价-1ATR [⑦海龟]
     layer6_structural_stop_enabled: bool = True      # 启用结构性止损（近5日低点）
@@ -140,7 +150,8 @@ class FunnelConfig:
     # ================================================================
     # 核心纪律 [④严格执行纪律/复盘强化规则]
     # ================================================================
-    discipline_enable_review: bool = True            # 每晚复盘
+    # discipline_enable_review 已删除（2026-12-25 审计：死参数，无代码引用；
+    # 复盘由 daily_review 独立入口执行，不受此开关控制）
     discipline_max_consecutive_fails: int = 3        # 连续止损失败暂停交易 [④纪律]
     discipline_review_check_all: bool = True         # 任一步不满足推倒重来 [④纪律]
 

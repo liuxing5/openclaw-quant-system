@@ -305,8 +305,8 @@ def generate_signals(df: pd.DataFrame, cfg: PullbackConfig, meta: pd.DataFrame,
 
     # ---- 步骤2: 回调到支撑 ----
     depth = 1.0 - d["low5"] / d["hi20_prev"]          # 自20日高点的最大回撤深度
-    touched = ((d["low5"] <= d["ema21"] * (1 + cfg.support_tolerance_pct / 100.0)) & (d["low5"] >= d["ema21"] * 0.90)) | (
-        (d["low5"] <= d["ema50"] * (1 + cfg.support_tolerance_pct / 100.0)) & (d["low5"] >= d["ema50"] * 0.90))
+    touched = ((d["low5"] <= d["ema21"] * (1 + cfg.support_tolerance_pct / 100.0)) & (d["low5"] >= d["ema21"] * (1 - cfg.support_tolerance_pct / 100.0))) | (
+        (d["low5"] <= d["ema50"] * (1 + cfg.support_tolerance_pct / 100.0)) & (d["low5"] >= d["ema50"] * (1 - cfg.support_tolerance_pct / 100.0)))
     shrunk = d["vol3_prev"] <= d["vol20_prev"] * cfg.volume_shrink_ratio
     s2 = (
         (depth >= cfg.min_pullback_pct / 100.0)
@@ -446,8 +446,8 @@ def step_counts(df: pd.DataFrame, cfg: PullbackConfig, meta: pd.DataFrame,
         & m["mom"].notna() & m["mom_pctile"].notna()
     n1 = int(s1.sum())
     depth = 1.0 - m["low5"] / m["hi20_prev"]
-    touched = ((m["low5"] <= m["ema21"] * (1 + cfg.support_tolerance_pct / 100.0)) & (m["low5"] >= m["ema21"] * 0.90)) | (
-        (m["low5"] <= m["ema50"] * (1 + cfg.support_tolerance_pct / 100.0)) & (m["low5"] >= m["ema50"] * 0.90))
+    touched = ((m["low5"] <= m["ema21"] * (1 + cfg.support_tolerance_pct / 100.0)) & (m["low5"] >= m["ema21"] * (1 - cfg.support_tolerance_pct / 100.0))) | (
+        (m["low5"] <= m["ema50"] * (1 + cfg.support_tolerance_pct / 100.0)) & (m["low5"] >= m["ema50"] * (1 - cfg.support_tolerance_pct / 100.0)))
     shrunk = m["vol3_prev"] <= m["vol20_prev"] * cfg.volume_shrink_ratio
     s2 = s1 & (depth >= cfg.min_pullback_pct / 100.0) & (depth <= cfg.max_pullback_pct / 100.0) \
         & touched & shrunk & m["hi20_prev"].notna()

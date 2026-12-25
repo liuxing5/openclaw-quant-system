@@ -18,8 +18,11 @@
   8 离场      次日 09:25 看缺口：浮盈 ≥+0.5% 或浮亏 ≤-3% 开盘卖；
               否则 -2% 止损，10:00 前卖出
 
-回测（2025-01~2026-04，43 笔 / 34 个活跃日，0.25% 成本）：
-  单笔净 +1.12%、胜率 79.1%、年化 +29.4%、最大回撤 -2.25%、Sharpe 2.77。
+回测声明（2026-12-25 审计）：原 v3.0 回测（43 笔/胜率 79.1%/Sharpe 2.77，
+docs/overnight_v2/v3_backtest.json）口径不可引用——样本仅 43 笔、活跃日
+34 天且参数与评估同区间，v3.1 全市场口径重跑 A 级 121 笔为负
+（v3_1_backtest.json）。旧数字保留在 docs 仅作考古，禁止对外引用。
+统一口径见 strategies/shared/backtest_convention.py。
 """
 from __future__ import annotations
 
@@ -238,7 +241,10 @@ def _read_sql(conn, sql: str, params: dict) -> pd.DataFrame:
 
 
 def load_daily(trade_date: str, days: int = 150):
-    end = trade_date
+    # PIT（2026-12-25 审计修复）：特征（MA20/MA60/ret/lu20/量能）只能用
+    # T-1 及以前的日线。原 end=trade_date，盘后补跑时当日收盘已入库，
+    # 会把 14:30 时尚不存在的当日收盘混进均线/动量（未来函数）。
+    end = (datetime.strptime(trade_date, "%Y-%m-%d").date() - timedelta(days=1)).isoformat()
     start = (datetime.strptime(trade_date, "%Y-%m-%d").date() - timedelta(days=days)).isoformat()
     params = {"start": start, "end": end}
     conn = _db()

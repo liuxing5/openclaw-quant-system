@@ -38,6 +38,18 @@ CFG.update({
     "exit_window": "09:30-10:00",
     "pos_max": 0.25,
     "watchlist_max": 10,
+    # 2026-12-25 审计修复：B/C 级 close_pos 放宽值、仓位、止盈止损持有期
+    # 原先写死在 select_grades/persist 里，与 CONFIG.close_pos_max=0.20 不符
+    # 且改配置不生效。现全部入 CFG：A 级用 close_pos_max(0.20，恐慌收盘)，
+    # B/C 级用 close_pos_max_relaxed(0.40，分级放宽，显式声明非笔误)。
+    "close_pos_max_relaxed": 0.40,
+    "c_pct_lo": -8.0,
+    "c_pct_hi": -1.5,
+    "grade_max": {"A": 6, "B": 3, "C": 2},
+    "grade_weight": {"A": 0.20, "B": 0.10, "C": 0.0},
+    "exit_profit": 0.105,
+    "exit_stop": 0.08,
+    "exit_hold_days": 9,
 })
 
 
@@ -54,14 +66,16 @@ def select_grades(feat: pd.DataFrame, regime: Dict[str, Any], cfg: Dict[str, Any
     liq = ((f["amount"] >= cfg["min_amount"]) & f["circ_mcap"].between(cfg["mktcap_lo"], cfg["mktcap_hi"])
            & f["turnover"].between(cfg["turnover_lo"], cfg["turnover_hi"])
            & (f["amount_ratio"] >= cfg["amount_ratio_min"]))
-    panic = f["pct"].between(cfg["pullback_lo"], cfg["pullback_hi"]) & (f["close_pos"] < 0.40)
+    panic = (f["pct"].between(cfg["pullback_lo"], cfg["pullback_hi"])
+             & (f["close_pos"] < cfg["close_pos_max_relaxed"]))
     vwap_ok = f["vwap_pos"] > cfg["vwap_pos_min"]
     pos_ok = f["close_pos"] < cfg["close_pos_max"]
 
     f["grade"] = ""
     a = trend & fresh & liq & panic & vwap_ok & pos_ok & (f["b20"] <= cfg["breadth_max"])
     b = trend & fresh & liq & panic & (~a) & (f["b20"] <= cfg["breadth_max"])
-    c = (trend & fresh & f["pct"].between(-8, -1.5) & (f["close_pos"] < 0.40)
+    c = (trend & fresh & f["pct"].between(cfg["c_pct_lo"], cfg["c_pct_hi"])
+         & (f["close_pos"] < cfg["close_pos_max_relaxed"])
          & (f["price"] > f["ma20"]) & f["vwap_pos"].notna())
     f.loc[a, "grade"] = "A"
     f.loc[b, "grade"] = "B"
@@ -79,9 +93,10 @@ def select_grades(feat: pd.DataFrame, regime: Dict[str, Any], cfg: Dict[str, Any
                       (cfg["turnover_hi"] - cfg["turnover_lo"])).clip(0, 1)
     out["score"] = (55 + 18 * pos_score + 12 * depth + 8 * vwap_score + 7 * turn_score).round(1)
     out["rank"] = out.groupby("grade")["score"].rank(ascending=False, method="first")
-    keep = out[((out.grade == "A") & (out["rank"] <= 6))
-               | ((out.grade == "B") & (out["rank"] <= 3))
-               | ((out.grade == "C") & (out["rank"] <= 2))]
+    gm = cfg["grade_max"]
+    keep = out[((out.grade == "A") & (out["rank"] <= gm["A"]))
+               | ((out.grade == "B") & (out["rank"] <= gm["B"]))
+               | ((out.grade == "C") & (out["rank"] <= gm["C"]))]
     return keep.sort_values(["grade", "score"], ascending=[True, False])
 
 
@@ -89,12 +104,12 @@ def persist(result: Dict[str, Any]) -> int:
     from core.db.candidates import write_candidates
     date_str = result["trade_date"]
     rows = []
-    weight = {"A": 0.20, "B": 0.10, "C": 0.0}
+    weight = CFG["grade_weight"]
     # 2026-11-26 改造：诊断证明「次日早盘卖」吃的是隔夜负收益段（t=-4.0），
     # 244 天全样本所有选股变体均为负；统一引擎参数扫描显示「止盈10.5%/止损8%/
     # 持有9天」在 375 组里 Calmar 最高(4.47)且 top30 全部持有9天。落库改为
     # 带止盈目标 + 更宽止损，交给统一回测/实盘跟踪按同一规则执行。
-    exit_profit, exit_stop, exit_hold = 0.105, 0.08, 9
+    exit_profit = CFG["exit_profit"]; exit_stop = CFG["exit_stop"]; exit_hold = CFG["exit_hold_days"]
     for _, r in result["candidates"].iterrows():
         grade = r["grade"]
         entry = float(r["price"])

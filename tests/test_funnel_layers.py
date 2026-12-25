@@ -163,6 +163,7 @@ def test_layer1_check_fundamental():
         'total_assets': 200,
         'total_liabilities': 100,
         'debt_ratio': 70.0,  # > 65%
+        'revenue_yoy': 5.0, 'net_profit': 10.0,
     }
     result = check_fundamental('000001.SZ',
                                {'is_st': False, 'stock_name': '测试', 'list_date': old_ipo},
@@ -176,6 +177,7 @@ def test_layer1_check_fundamental():
         'total_liabilities': 100,
         'debt_ratio': 50.0,
         'revenue_yoy': -15.0,  # < -10%
+        'net_profit': 10.0,
     }
     result = check_fundamental('000001.SZ',
                                {'is_st': False, 'stock_name': '测试', 'list_date': old_ipo},
@@ -189,6 +191,7 @@ def test_layer1_check_fundamental():
         'total_liabilities': 100,
         'debt_ratio': 50.0,
         'revenue_yoy': 5.0,
+        'net_profit': 10.0,
     }
     result = check_fundamental('000001.SZ',
                                {'is_st': False, 'stock_name': '测试', 'list_date': old_ipo},
@@ -196,6 +199,18 @@ def test_layer1_check_fundamental():
     check(result['passed'], f"全部通过: {result['reject_reason']}")
     check(result['details']['current_ratio'] == 2.0, "流动比率=2.0")
     check(result['details']['debt_ratio'] == 50.0, "负债率=50%")
+
+    # 缺失数据不放行（2026-12-25 审计修复）
+    result = check_fundamental('000001.SZ',
+                               {'is_st': False, 'stock_name': '测试', 'list_date': old_ipo},
+                               {}, cfg, today, verbose=False)
+    check(not result['passed'] and '无财务数据' in result['reject_reason'],
+          f"无财务数据被拒: {result['reject_reason']}")
+    result = check_fundamental('000001.SZ',
+                               {'is_st': False, 'stock_name': '测试', 'list_date': old_ipo},
+                               {'debt_ratio': 50.0}, cfg, today, verbose=False)
+    check(not result['passed'] and '核心字段缺失' in result['reject_reason'],
+          f"核心字段缺失被拒: {result['reject_reason']}")
 
     # PIT ST 注入：is_st_pit=True 时即使快照 is_st=False 也应被拒
     result = check_fundamental('000001.SZ',

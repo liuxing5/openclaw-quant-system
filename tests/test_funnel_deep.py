@@ -130,18 +130,18 @@ def test_l3_data_degraded_modes():
 
     cfg = DEFAULT_FUNNEL_CONFIG
 
-    # 场景1: 50-99天数据 → EMA12>EMA26>EMA50正常检查
-    prices_60 = list(np.linspace(10.0, 12.0, 60))
-    dates = pd.date_range(end=date.today(), periods=60, freq='B')
+    # 场景1: ≥100天数据 → 周线MA+EMA12>EMA26>EMA50正常检查（2026-12-25 起不足100日不放行）
+    prices_60 = list(np.linspace(10.0, 12.0, 120))
+    dates = pd.date_range(end=date.today(), periods=120, freq='B')
     df_60 = pd.DataFrame({
         'open':  [p*0.99 for p in prices_60],
         'high':  [p*1.02 for p in prices_60],
         'low':   [p*0.98 for p in prices_60],
         'close': prices_60,
-        'volume': [1e7]*60,
+        'volume': [1e7]*120,
     }, index=dates)
     r = _check_single('TEST.SZ', cfg, {'TEST.SZ': df_60})
-    chk(r['passed'], f"60天数据通过: {r.get('reject_reason','OK')}")
+    chk(r['passed'], f"120天数据通过: {r.get('reject_reason','OK')}")
     chk('ema26' in r['details'], "包含ema26详情")
     chk('ema50' in r['details'], "包含ema50详情")
     chk(r['details'].get('ema_alignment') == 'bullish',
@@ -158,15 +158,10 @@ def test_l3_data_degraded_modes():
         'volume': [1e7]*10,
     }, index=dates2)
     r2 = _check_single('TEST2.SZ', cfg, {'TEST2.SZ': df_10})
-    chk(r2['passed'], f"10天数据通过: {r2.get('reject_reason','OK')}")
-    chk(r2['details'].get('ema_alignment') in ('bullish_short', 'mixed_short'),
-       f"降级EMA排列: {r2['details'].get('ema_alignment')}")
-
-    # 场景3: 周线MA降级 (10-99天)
-    # 这段代码在 _check_single 中: data_days >= 10 时用全量均值代替
-    chk('weekly_ma_degraded' in r2['details'] or 'weekly_ma_skipped' in r2['details'],
-       f"周线降级标记: degraded={r2['details'].get('weekly_ma_degraded')}, "
-       f"skipped={r2['details'].get('weekly_ma_skipped')}")
+    # 2026-12-25 审计修复：数据不足周线MA/EMA慢线不再降级放行
+    chk(not r2['passed'], f"10天数据被拒(缺失不放行): {r2.get('reject_reason','OK')}")
+    chk('历史数据不足' in r2.get('reject_reason', ''),
+       f"拒绝原因为数据不足: {r2.get('reject_reason')}")
 
 
 def test_l3_ema_alignment_fail():
@@ -758,24 +753,24 @@ def test_l1_field_missing():
     r1 = check_fundamental('T.SZ', base_info,
                           {'total_liabilities': 50, 'debt_ratio': 50.0, 'revenue_yoy': 5.0},
                           cfg, today, verbose=False)
-    chk(r1['passed'], f"缺少total_assets通过: {r1.get('reject_reason','OK')}")
-    chk(r1['details'].get('current_ratio') is None, "current_ratio=None")
+    chk(not r1['passed'], f"缺少total_assets被拒(缺失不放行): {r1.get('reject_reason','OK')}")
+    chk('流动比率' in str(r1['details'].get('missing_core_fields')), "记录缺失流动比率")
 
     # 缺少 debt_ratio → 跳过负债率检查 → 通过
     r2 = check_fundamental('T.SZ', base_info,
                           {'total_assets': 100, 'total_liabilities': 50, 'revenue_yoy': 5.0},
                           cfg, today, verbose=False)
-    chk(r2['passed'], f"缺少debt_ratio通过: {r2.get('reject_reason','OK')}")
+    chk(not r2['passed'], f"缺少debt_ratio被拒: {r2.get('reject_reason','OK')}")
 
     # 缺少 revenue_yoy → 跳过营收检查 → 通过
     r3 = check_fundamental('T.SZ', base_info,
                           {'total_assets': 100, 'total_liabilities': 50, 'debt_ratio': 50.0},
                           cfg, today, verbose=False)
-    chk(r3['passed'], f"缺少revenue_yoy通过: {r3.get('reject_reason','OK')}")
+    chk(not r3['passed'], f"缺少revenue_yoy被拒: {r3.get('reject_reason','OK')}")
 
     # 完全没有财务数据 → 通过(带警告)
     r4 = check_fundamental('T.SZ', base_info, {}, cfg, today, verbose=False)
-    chk(r4['passed'], "无财务数据通过")
+    chk(not r4['passed'], "无财务数据被拒(缺失不放行)")
     chk(r4['details'].get('no_fundamental_data') == True, "标记无财务数据")
 
 
@@ -792,7 +787,7 @@ def test_l1_none_field_values():
     # 但代码中是 `if revenue_yoy is not None and revenue_yoy < cfg...`)
     fin = {'total_assets': 100, 'total_liabilities': 50, 'debt_ratio': 50.0, 'revenue_yoy': None}
     r = check_fundamental('T.SZ', base_info, fin, cfg, today, verbose=False)
-    chk(r['passed'], f"revenue_yoy=None通过: {r.get('reject_reason','OK')}")
+    chk(not r['passed'], f"revenue_yoy=None被拒: {r.get('reject_reason','OK')}")
 
 
 # ================================================================

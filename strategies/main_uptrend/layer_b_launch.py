@@ -352,6 +352,13 @@ class LayerBLaunchDetector:
         momentum_confirm = quick.get('pct_chg_5d', pd.Series(0, index=quick.index)).fillna(0) > 0
 
         passed = (has_score >= 1) & momentum_confirm
+        # B层漏斗计数（2026-12-25 审计：B层长期0信号未核实，加计数日志使
+        # 下一次运行可定位卡在哪一环：池空/预筛空/动量全负/指标列缺失）
+        logger.info(
+            f"[B层漏斗] pool={len(pool_df)} quick={len(quick)} "
+            f"has_score>=1={int((has_score >= 1).sum())} "
+            f"momentum>0={int(momentum_confirm.sum())} passed={int(passed.sum())} "
+            f"cols_missing={[c for c in ('vol_breakout_ratio','pct_chg_5d','turnover_rate','box_60_high','ma_120') if c not in quick.columns]}")
 
         # 组装结果到DataFrame
         quick['total_score'] = total_score

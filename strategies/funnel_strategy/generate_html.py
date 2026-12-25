@@ -1,7 +1,7 @@
 """
-五策略对比 HTML 报告生成器（含原版八步法区块）
+策略报告 HTML 生成器（大屏版见 screen_report.py；命名：平台甄选策略/通用八步隔夜法/杨永兴八步隔夜法）
 ===========================
-整合 七步漏斗 / LLM多源 / 八步法 到同一页面，支持暗/亮主题。
+整合 平台甄选策略 / LLM多源 / 通用八步隔夜法 / 杨永兴八步隔夜法 到同一页面，支持暗/亮主题。
 部署目标：https://liuxing5.github.io/openclaw-quant-system/funnel/funnel.html
 """
 from __future__ import annotations
@@ -132,8 +132,8 @@ def build_layer_rules(cfg=None):
                f"{cfg.layer0_partial_cap:.0%}（绝对家数阈值已退出判定，2026-10-13审查）"),
         'L1': (f"剔除ST/退市/次新股(上市<{cfg.layer1_exclude_new_ipo_days}天)；"
                f"流动比率>{cfg.layer1_min_current_ratio}；负债率<{cfg.layer1_max_debt_ratio:g}%；"
-               f"营收同比≥{cfg.layer1_min_revenue_yoy:g}%（连续负增≤"
-               f"{cfg.layer1_max_consecutive_rev_decline}次）"),
+               f"营收同比≥{cfg.layer1_min_revenue_yoy:g}%（单期同比；多季连续"
+               f"负增无数据序列未实现）；无财务数据/核心字段缺失直接淘汰"),
         'L2': (f"20日均成交额>{_yi(cfg.layer2_min_avg_amount_20d)}亿；"
                f"流通市值{_yi_cap(cfg.layer2_min_circulating_mcap)}~"
                f"{_yi_cap(cfg.layer2_max_circulating_mcap)}；"
@@ -717,10 +717,10 @@ def load_main_uptrend_daily(trade_date=None):
 
 
 def render_classic_section(output_dir: Path) -> str:
-    """渲染杨永兴严格法区块；即使当天没有数据也必须出现在页面上。
+    """渲染杨永兴八步隔夜法区块；即使当天没有数据也必须出现在页面上。
 
     2026-11-25 修复：旧实现在 JSON 缺失/为空时直接 return ""，导致 d32201e0
-    重生成页面后该区块消失。v3.1 与杨永兴严格法是两套不同策略，页面必须同时展示。
+    重生成页面后该区块消失。v3.1 与杨永兴八步隔夜法是两套不同策略，页面必须同时展示。
     """
     path = Path(output_dir) / "overnight_classic.json"
     data = {}
@@ -746,7 +746,7 @@ def render_classic_section(output_dir: Path) -> str:
         pure = code.split(".")[0]
         href = f"https://finance.baidu.com/stock/ab-{pure}"
         tags = " · ".join(html_escape(str(t)) for t in (c.get("tags") or []))
-        badge = "原版确认" if confirmed else "待确认"
+        badge = "严格条件确认" if confirmed else "待确认"
         cards.append(
             f'<div class="candidate-card" style="cursor:pointer" onclick="window.open(\'{href}\',\'_blank\')">'
             f'<div class="cand-header"><div><a class="cand-code" href="{href}" target="_blank" '
@@ -764,15 +764,15 @@ def render_classic_section(output_dir: Path) -> str:
         )
     if not cards:
         if no_data:
-            cards = [empty_state("⚠️", "本期杨永兴严格法未产出数据", "14:29/14:31 的 overnight_v2 工作流负责该策略", "请检查该工作流是否执行")]
+            cards = [empty_state("⚠️", "本期杨永兴八步隔夜法未产出数据", "14:29/14:31 的 overnight_v2 工作流负责该策略", "请检查该工作流是否执行")]
         else:
-            cards = [empty_state("🔍", "本期暂无符合原版条件的标的", "严格条件未触发，不强行凑数", "原版策略已正常执行")]
+            cards = [empty_state("🔍", "本期暂无符合严格条件的标的", "严格条件未触发，不强行凑数", "策略已正常执行")]
     note = html_escape(str(data.get("note") or ""))
     schedule = html_escape(str(data.get("schedule") or ""))
     diff_note = (
         "与八步 v3.1 的区别：v3.1 是全市场 A/B/C 分档（A/B 可买、C 观察）；"
-        "杨永兴严格法只做主板 14:30 尾盘窗口，要求 VWAP 上方 + 强于大盘 + 回踩不破，"
-        "标注「原版确认 / 待确认」。两者独立执行、独立选股。"
+        "杨永兴八步隔夜法只做主板 14:30 尾盘窗口，要求 VWAP 上方 + 强于大盘 + 回踩不破，"
+        "标注「严格条件确认 / 待确认」。两者独立执行、独立选股。"
     )
     return (
         f'<div class="container" style="padding-top:0">'
@@ -1134,8 +1134,7 @@ def generate_unified_html(output_dir=None, trade_date=None):
             '<div class="step-note">⏰ 全市场 14:30 扫描；14:40-14:50 买入；'
             '<strong>止盈 10.5% / 止损 8% / 最长持有 9 日</strong>'
             '（2026-11-26 改造：诊断证明次日早盘卖吃的是隔夜负收益段；'
-            '统一参数扫描 375 组中该组合 Calmar 最高 4.47）。前向收益统计见 '
-            '<a href="./overnight_v2.html">八步 v3 报告</a>。</div>'
+            '统一参数扫描 375 组中该组合 Calmar 最高 4.47）。</div>'
         )
         # 门控提示显示扫描"实际执行完毕"的北京时间（精确到秒），避免"今日"等模糊表述。
         # 优先用扫描脚本写入的 filter_stats.scan_completed_at；历史数据无该字段时，
@@ -1759,7 +1758,7 @@ def generate_unified_html(output_dir=None, trade_date=None):
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>六策略对比 - {display_date}</title>
+<title>策略大屏 - {display_date}</title>
 <style>
 :root {{
   --bg: #080d17; --card: rgba(255,255,255,.04); --text: #e2e8f0; --text2: #94a3b8; --border: rgba(255,255,255,.09);
@@ -1908,7 +1907,7 @@ body {{ font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-ser
 <div class="container">
   <div class="header">
     <div>
-      <h1>📊 六策略对比选股系统</h1>
+      <h1>📊 策略大屏选股系统</h1>
       <div class="sub">
         报告日期: {display_date} | 生成: {gen_time}
         <input type="date" class="date-input" id="datePicker" value="{display_date}" min="{min_date}" max="{max_date}" onchange="switchDate(this.value)">
@@ -1933,7 +1932,6 @@ body {{ font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-ser
     <!-- ========== 八步法 ========== -->
     <div class="section">
       <h2>🔮 通用八步隔夜法 v3.1 · 全市场 14:30<span class="section-subtitle">{eight_timestamp or eight_date_str or '—'}</span></h2>
-      <div style="margin:-2px 0 10px"><a href="./overnight_v2.html" style="font-size:.8rem;color:#2563eb;text-decoration:none">→ 八步 v3 全市场回测与逐笔审计</a></div>
       <div class="steps-area">{eight_steps_html}{eight_fwd_html}</div>
       {eight_h3}
       {eight_stale_html}
@@ -1942,7 +1940,7 @@ body {{ font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-ser
 
     <!-- ========== 七步漏斗 ========== -->
     <div class="section">
-      <h2>🎯 七步漏斗选股<span class="section-subtitle">{funnel_timestamp or funnel_date or '—'}</span></h2>
+      <h2>🎯 平台甄选策略<span class="section-subtitle">{funnel_timestamp or funnel_date or '—'}</span></h2>
       <div class="steps-area">{funnel_steps_html}{funnel_fwd_html}</div>
       {f'<h3 style="font-size:.9rem;margin:14px 0 8px;color:var(--text);">最终推荐 ({funnel_count}只)</h3>' if funnel_count else ''}
       {funnel_stale_html}
@@ -1978,7 +1976,7 @@ body {{ font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-ser
   </div>
 
   <div class="footer">
-    AI Stock Recommendation System | 六策略对比 · 每日15:10自动更新
+    AI Stock Recommendation System | 策略大屏 · 每日15:10自动更新
   </div>
 </div>
 
@@ -2046,7 +2044,7 @@ function switchDate(dateVal) {{
     classic_section = render_classic_section(output_dir)
     html = html.replace("</body>", classic_section + "</body>")
     output_file.write_text(html, encoding='utf-8')
-    print(f"  ✓ 六策略对比 HTML: {output_file}")
+    print(f"  ✓ 策略大屏 HTML: {output_file}")
 
     # 自动取最新交易日时，同步生成根页面，避免 GitHub Pages 仍展示上一日。
     if trade_date and not explicit_date:
@@ -2059,9 +2057,9 @@ function switchDate(dateVal) {{
         index_html = f'''<!DOCTYPE html>
 <html><head>
 <meta http-equiv="refresh" content="0; url=funnel.html">
-<title>五策略对比</title>
+<title>策略大屏</title>
 </head><body>
-<p>跳转到 <a href="funnel.html">五策略对比页面</a></p>
+<p>跳转到 <a href="funnel.html">策略大屏页面</a></p>
 </body></html>'''
         index_file.write_text(index_html, encoding='utf-8')
 
@@ -2071,7 +2069,7 @@ function switchDate(dateVal) {{
 if __name__ == "__main__":
     import argparse
     import traceback
-    parser = argparse.ArgumentParser(description="生成六策略对比 HTML 报告")
+    parser = argparse.ArgumentParser(description="生成策略大屏 HTML 报告")
     parser.add_argument("--date", "-d", type=str, default=None, help="日期 (YYYY-MM-DD)")
     parser.add_argument("--output", "-o", type=str, default=None, help="输出目录")
     parser.add_argument("--all-dates", action="store_true", help="生成所有历史日期的报告")

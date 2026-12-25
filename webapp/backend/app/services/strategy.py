@@ -144,7 +144,10 @@ for _i, (_code, _name, _family, _desc, _preset, _min_score) in enumerate(_PRESET
             "code": _code,
             "name": _name,
             "family": _family,
-            "description": _desc,
+            # 2026-12-25 审计：预设形态（缠论/波浪/W底等）实际是 smart_scan
+            # 多因子代理条件，并非原形态的精确识别，描述必须如实披露，
+            # 不得让用户误以为在跑真正的缠论/波浪结构判定。
+            "description": _desc + "（实现为多因子代理条件，非原形态精确识别）",
             "params": {"preset": _preset, "min_score": _min_score},
             "sort": 7 + _i,
         }
@@ -579,11 +582,15 @@ ORDER BY q.pct_chg DESC
 LIMIT 200
 """
     out = _finish(sql, _SQL_MARKET_POOL, stats={"board_pct": bp, "stock_pct": sp})
-    mem_rows = out["hits"][0] if False else None  # 占位，真实值在下方补取
-    # mem_rows 是每行都相同的标量，从任意一行拿即可；命中为空时单独查一次
-    if out["hits"]:
-        pass
-    out["stats"]["membership_source"] = "board_member_cache"
+    # 来源标注必须真实（2026-12-25 审计修复：原恒报 board_member_cache，
+    # 成分表为空实际走领涨股锚降级时属标注造假）。以成分表实际行数判定。
+    mem_rows = int(scalar("SELECT COUNT(*) FROM board_member_cache") or 0)
+    out["stats"]["membership_rows"] = mem_rows
+    out["stats"]["membership_source"] = (
+        "board_member_cache" if mem_rows > 0 else "lead_stock_anchor_fallback")
+    out["stats"]["membership_note"] = (
+        "成分来自 board_member_cache" if mem_rows > 0
+        else "成分表为空，降级用板块领涨股(lead_stock_name)做锚，非成分股联动")
     return out
 
 
@@ -722,12 +729,15 @@ def list_strategies() -> list[dict]:
                 "total_passed": int(r.get("total_passed") or 0),
             }
         )
-        # 契约键名 best_hit_rate：本库没有逐策略收益回测，胜率不可得，
-        # 用「近 30 天有命中的运行占比」作为可复算的替代口径（hit_rate_30d 同值）。
-        # 前端按百分数展示，这里统一输出 0~100，避免 1.0 被误读成 1%。
+        # 契约键名 best_hit_rate：本库没有逐策略收益回测，胜率不可得。
+        # 该值是「近 30 天有命中的运行占比」（命中占比），不是胜率/收益率，
+        # 禁止按胜率解读（2026-12-25 审计：字段名易误读，新增语义标注字段，
+        # 前端展示为「30日有命中占比（非胜率）」）。
         rate = r.get("hit_rate")
         item["best_hit_rate"] = round(float(rate) * 100, 1) if rate is not None else None
         item["hit_rate_30d"] = item["best_hit_rate"]
+        item["hit_rate_30d_label"] = "近30天有命中的运行占比（非胜率）"
+        item["is_win_rate"] = False
         item["runs_30d"] = int(r.get("runs_30d") or 0)
         item["hits_30d"] = int(r.get("hits_30d") or 0)
         out.append(item)
