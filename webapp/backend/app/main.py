@@ -13,6 +13,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.routing import APIRouter
 
@@ -68,6 +69,7 @@ app = FastAPI(
     default_response_class=SafeJSONResponse,
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -163,9 +165,11 @@ def spa(full_path: str):
         except AttributeError:  # Python < 3.9
             inside = str(target).startswith(str(DIST_DIR.resolve()))
         if inside and target.is_file():
-            return FileResponse(target, media_type=_MIME.get(target.suffix.lower()))
+            # 带 hash 的构建产物可长缓存；index 不缓存保证发版即生效
+            headers = {"Cache-Control": "public, max-age=31536000, immutable"} if "assets" in target.parts else {"Cache-Control": "no-cache"}
+            return FileResponse(target, media_type=_MIME.get(target.suffix.lower()), headers=headers)
         if index.is_file():
-            return FileResponse(index, media_type="text/html")
+            return FileResponse(index, media_type="text/html", headers={"Cache-Control": "no-cache"})
     return JSONResponse(
         {
             "service": "quant-webapp",

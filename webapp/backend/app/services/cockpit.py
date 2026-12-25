@@ -200,7 +200,6 @@ def frame() -> dict:
         "ladder": lambda: live_market.limit_ladder(detail=False),
         "indexes": live_market.indexes,
         "flows": _sina_sector_flows,
-        "heat": _sina_sector_flows,
     }
     results: dict[str, object] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
@@ -235,7 +234,7 @@ def frame() -> dict:
                      "curve": [c.get("close") for c in (i.get("curve") or [])
                                if _finite(c.get("close"))]} for i in indexes],
         "flows": flows,
-        "heat": results.get("heat") or [],
+        "heat": flows,
         "degraded": degraded,
         "flow_note": "主力净流入为新浪算法估算（大单买入−大单卖出），不是真实账户数据",
     }

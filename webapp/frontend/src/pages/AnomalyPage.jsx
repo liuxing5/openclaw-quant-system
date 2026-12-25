@@ -191,7 +191,7 @@ export default function AnomalyPage() {
       }
       actions={
         <div className="flex items-center gap-2 text-[11px] text-slate-400">
-          <TextLink to="/info/fund-flow">板块资金明细 →</TextLink>
+          <TextLink to="/screen">大屏资金流 →</TextLink>
           <span>
             最近成功扫描 <b className="tabular-nums text-slate-600 dark:text-slate-300">{lastScan ? fmtTime(lastScan) : '—'}</b>
           </span>

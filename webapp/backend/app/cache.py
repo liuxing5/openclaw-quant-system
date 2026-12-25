@@ -19,6 +19,18 @@ def _key(fn, args, kwargs):
     return (fn.__module__, fn.__qualname__, repr(args), repr(sorted(kwargs.items())))
 
 
+def _recompute(fn, k, seconds, args, kwargs):
+    try:
+        value = fn(*args, **kwargs)
+        with _lock:
+            _store[k] = (time.time() + seconds, value)
+    except Exception:
+        pass
+    finally:
+        with _lock:
+            _computing.discard(k)
+
+
 def ttl_cache(seconds: float, key_fn=None):
     """装饰器：按参数缓存返回值 seconds 秒。"""
 
@@ -32,9 +44,14 @@ def ttl_cache(seconds: float, key_fn=None):
                 if hit and hit[0] > now:
                     return hit[1]
                 stale = hit[1] if hit else None
+                if stale is not None:
+                    # 过期先返旧值，后台线程重算，用户永不撞冷缓存等待
+                    if k not in _computing:
+                        _computing.add(k)
+                        threading.Thread(target=_recompute, args=(fn, k, seconds, args, kwargs), daemon=True).start()
+                    return stale
                 if k in _computing:
-                    if stale is not None:
-                        return stale
+                    pass
                 _computing.add(k)
             try:
                 value = fn(*args, **kwargs)

@@ -29,7 +29,7 @@ export default function ForbiddenPage() {
           <Button variant="secondary" onClick={() => navigate(-1)}>
             返回上一页
           </Button>
-          <Button onClick={() => navigate('/dashboard')}>回到总台</Button>
+          <Button onClick={() => navigate('/screen')}>回到大屏</Button>
           <Button variant="ghost" onClick={() => navigate('/')}>
             回到首页
           </Button>

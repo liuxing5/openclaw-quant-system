@@ -774,7 +774,7 @@ function StockDetailView({ symbol }) {
           <SectionHeader
             title="专业 K 线量价分析"
             subtitle={`最近 ${bars.length} 个交易日 · 当前价 ${fmtNum(price, 2)}（前复权）`}
-            action={<TextLink to="/market-env">大盘环境 →</TextLink>}
+            action={<TextLink to="/screen">投研大屏 →</TextLink>}
           />
           <AsyncBlock
             loading={dataQ.loading && bars.length === 0}

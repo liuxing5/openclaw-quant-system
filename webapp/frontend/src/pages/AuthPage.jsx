@@ -19,7 +19,7 @@ export default function AuthPage({ mode = 'login' }) {
   const [doc, setDoc] = useState(null)
 
   useEffect(() => {
-    if (user) navigate(location.state?.from || '/dashboard', { replace: true })
+    if (user) navigate(location.state?.from || '/screen', { replace: true })
   }, [user, navigate, location.state])
 
   const submit = async (e) => {
@@ -33,7 +33,7 @@ export default function AuthPage({ mode = 'login' }) {
     try {
       if (isRegister) await register(email, password, nickname)
       else await login(email, password)
-      navigate(location.state?.from || '/dashboard', { replace: true })
+      navigate(location.state?.from || '/screen', { replace: true })
     } catch (e2) {
       setErr(e2.message || '操作失败')
     } finally {

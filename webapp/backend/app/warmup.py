@@ -35,7 +35,9 @@ def _is_trading_moment(now: datetime) -> bool:
 
 def _jobs() -> list[tuple]:
     """返回 (函数, args, kwargs) 列表，必须与业务调用处完全一致（缓存 key 依赖 repr）。"""
+    from .routers import public as public_router
     from .services import anomaly as anom
+    from .services import cockpit as cockpit_svc
     from .services import live_market, market as svc
     from .services import radar as radar_svc
 
@@ -43,6 +45,9 @@ def _jobs() -> list[tuple]:
     if not day:
         return []
     return [
+        # 大屏首屏两接口最优先预热，用户进站直接命中热缓存
+        (cockpit_svc.frame, (), {}),
+        (public_router._overview, (), {}),
         (svc.latest_trade_date, (), {}),
         (svc.breadth, (day,), {}),
         (svc.trend_and_newhigh, (day,), {}),
