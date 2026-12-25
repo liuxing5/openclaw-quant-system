@@ -9,6 +9,7 @@ const AuthPage = lazy(() => import('./pages/AuthPage.jsx'))
 const PublicPage = lazy(() => import('./pages/PublicPage.jsx'))
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
+const ScreenPage = lazy(() => import('./pages/ScreenPage.jsx'))
 const CockpitPage = lazy(() => import('./pages/CockpitPage.jsx'))
 const WatchlistPage = lazy(() => import('./pages/WatchlistPage.jsx'))
 const StrategyPage = lazy(() => import('./pages/StrategyPage.jsx'))
@@ -108,7 +109,8 @@ export default function App() {
         }
       >
         <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<Navigate to="/screen" replace />} />
+          <Route path="/screen" element={<ScreenPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/cockpit" element={<CockpitPage />} />
           <Route path="/watchlist" element={<WatchlistPage />} />

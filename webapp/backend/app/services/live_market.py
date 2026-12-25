@@ -486,7 +486,11 @@ def sentiment() -> dict:
 
     avg20 = 0.0
     if amounts:
-        prev = [_f(a.get("amount"), 0) or 0 for a in amounts[:-1]]
+        # 存量日线个别日 amount 为 NaN（SUM 含 NaN），过滤非有限/非正值，
+        # 否则 avg20=NaN、量能维 min(100, NaN)=100 假满格。
+        import math as _math
+        prev = [x for x in (_f(a.get("amount")) for a in amounts[:-1])
+                if x is not None and _math.isfinite(x) and x > 0]
         avg20 = sum(prev) / len(prev) if prev else 0
     # 盘中累计成交额不能直接比全天均额：按已交易分钟占比折算全天等价值
     _now = datetime.now()

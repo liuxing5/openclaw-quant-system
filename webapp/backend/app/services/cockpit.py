@@ -153,6 +153,36 @@ def _conclusion(br: dict, senti: dict, flows: list[dict]) -> str:
     return "；".join(parts) + "。" if parts else "数据暂无，稍后自动重试。"
 
 
+
+def _verdict(br: dict, senti: dict, flows: list[dict]) -> dict:
+    """今日定性：规则透明、只用帧内真实数字，依据随定性返回。"""
+    score = senti.get("score")
+    lu, ld = br.get("limit_up") or 0, br.get("limit_down") or 0
+    up_ratio = br.get("up_ratio")
+    inflow = sum(f["net_inflow"] for f in flows if f["net_inflow"] > 0)
+    outflow = sum(-f["net_inflow"] for f in flows if f["net_inflow"] < 0)
+    if score is None and not br:
+        return {"label": "数据暂无", "tone": "flat", "basis": "行情源暂不可用"}
+    if ld >= max(30, lu * 2) and (score or 0) < 50:
+        label, tone = "退潮防守", "cold"
+    elif (score or 0) >= 65 and (up_ratio or 0) >= 0.6 and inflow >= outflow:
+        label, tone = "进攻", "hot"
+    elif (score or 0) >= 55 and (up_ratio or 0) >= 0.5:
+        label, tone = "偏暖轮动", "warm"
+    elif (score or 0) < 40 or (up_ratio is not None and up_ratio < 0.3):
+        label, tone = "弱势观望", "cold"
+    else:
+        label, tone = "震荡分化", "flat"
+    basis = (f"情绪 {score} 分 · 涨停 {lu} / 跌停 {ld} · 上涨占比 "
+             f"{(up_ratio * 100):.0f}%" if up_ratio is not None else f"情绪 {score} 分")
+    if flows:
+        basis += f" · 板块净流入 {inflow/1e8:.0f}亿 / 净流出 {outflow/1e8:.0f}亿（估算）"
+    return {"label": label, "tone": tone, "basis": basis}
+
+
+def _finite(v):
+    return v if isinstance(v, (int, float)) and math.isfinite(v) else None
+
 @ttl_cache(60)
 def frame() -> dict:
     degraded: list[str] = []
@@ -190,14 +220,20 @@ def frame() -> dict:
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "trade_date": br.get("trade_date"),
         "conclusion": _conclusion(br, senti, flows),
+        "verdict": _verdict(br, senti, flows),
         "lights": _lights(br, senti, flows, indexes),
         "breadth": {k: br.get(k) for k in ("up", "down", "flat", "limit_up", "limit_down",
-                                            "broken", "touched", "seal_rate", "amount", "up_ratio", "total")} or None,
-        "sentiment": {k: senti.get(k) for k in ("score", "level", "hint", "dims",
-                                                "amount_today", "amount_avg20", "amount_ratio")} or None,
+                                            "broken", "touched", "seal_rate", "amount", "up_ratio", "total",
+                                            "histogram")} or None,
+        "sentiment": ({**{k: senti.get(k) for k in ("score", "level", "hint", "dims", "amount_today")},
+                       "amount_avg20": _finite(senti.get("amount_avg20")) or None,
+                       "amount_ratio": _finite(senti.get("amount_ratio"))} if senti else None),
         "ladder": {"max_streak": ladder.get("max_streak"), "limit_up": ladder.get("limit_up"),
                    "tiers": [{"streak": t.get("streak"), "count": t.get("count")} for t in (ladder.get("tiers") or [])]},
-        "indexes": [{"name": i.get("name"), "pct_chg": i.get("pct_chg"), "close": i.get("close")} for i in indexes],
+        # curve = 近 30 日收盘价（日线真实值，末点为今日实时价），前端标注口径
+        "indexes": [{"name": i.get("name"), "pct_chg": i.get("pct_chg"), "close": i.get("close"),
+                     "curve": [c.get("close") for c in (i.get("curve") or [])
+                               if _finite(c.get("close"))]} for i in indexes],
         "flows": flows,
         "heat": results.get("heat") or [],
         "degraded": degraded,

@@ -1,6 +1,7 @@
 /** 侧边导航（极简版）：决策 → 研究 → 交易 → 更多。重复/低频入口已整合或删除，二级页面从父页面进入。 */
 export const NAV = [
   { group: '决策', items: [
+    { label: '投研大屏', to: '/screen' },
     { label: '今日首页', to: '/dashboard' },
     { label: '大盘驾驶舱', to: '/cockpit' },
     { label: '短线雷达', to: '/strategy' },
