@@ -51,12 +51,12 @@ export default function AuthPage({ mode = 'login' }) {
             <Logo size={64} className="drop-shadow-[0_8px_24px_rgba(37,99,235,0.35)]" />
           </div>
           <p className="text-xs font-semibold tracking-[0.3em] text-amber-300">QUANT RESEARCH</p>
-          <h1 className="mt-2 text-3xl font-bold">投研平台</h1>
+          <h1 className="display-title mt-2 text-[44px] font-black leading-tight">投研平台</h1>
           <p className="mt-2 text-sm text-slate-400">注册即送 3 天免费试用 · 到期后订阅月/季/年卡</p>
         </div>
 
         <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0b1220]/95 p-6 shadow-2xl shadow-black/40">
-          <h2 className="text-lg font-semibold">{isRegister ? '注册账号' : '登录账号'}</h2>
+          <h2 className="text-xl font-extrabold">{isRegister ? '注册账号' : '登录账号'}</h2>
           <p className="mt-1 text-xs text-slate-400">
             {isRegister ? '首次注册自动获得 3 天全功能试用' : '登录后继续使用策略、异动与 AI 分析'}
           </p>
@@ -64,7 +64,7 @@ export default function AuthPage({ mode = 'login' }) {
           <form onSubmit={submit} className="mt-5 space-y-3">
             {isRegister ? (
               <label className="block">
-                <span className="mb-1 block text-[11px] text-slate-400">昵称（可选）</span>
+                <span className="mb-1 block text-[16px] text-slate-400">昵称（可选）</span>
                 <input
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
@@ -74,7 +74,7 @@ export default function AuthPage({ mode = 'login' }) {
               </label>
             ) : null}
             <label className="block">
-              <span className="mb-1 block text-[11px] text-slate-400">邮箱</span>
+              <span className="mb-1 block text-[16px] text-slate-400">邮箱</span>
               <input
                 type="email"
                 required
@@ -85,7 +85,7 @@ export default function AuthPage({ mode = 'login' }) {
               />
             </label>
             <label className="block">
-              <span className="mb-1 block text-[11px] text-slate-400">密码</span>
+              <span className="mb-1 block text-[16px] text-slate-400">密码</span>
               <input
                 type="password"
                 required
@@ -104,7 +104,7 @@ export default function AuthPage({ mode = 'login' }) {
                 onChange={(e) => setAgree(e.target.checked)}
                 className="mt-0.5 size-3.5 shrink-0 accent-amber-400"
               />
-              <span className="text-[11px] leading-5 text-slate-400">
+              <span className="text-[16px] leading-7 text-slate-400">
                 我已阅读并同意
                 <button type="button" onClick={() => setDoc('service')} className="mx-0.5 text-amber-300 hover:text-amber-200">
                   《用户服务协议》
@@ -130,7 +130,7 @@ export default function AuthPage({ mode = 'login' }) {
               {isRegister ? '去登录' : '注册免费试用'}
             </Link>
           </div>
-          <p className="mt-4 border-t border-white/10 pt-3 text-center text-[10px] text-slate-500">
+          <p className="mt-4 border-t border-white/10 pt-3 text-center text-[14px] text-slate-500">
             本平台仅提供数据辅助分析，不构成投资建议 · 客服 QQ 122273233
           </p>
         </div>

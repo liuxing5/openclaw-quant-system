@@ -45,7 +45,7 @@ const statusText = (s) => ({ open: '待处理', pending: '待处理', replied: '
 function MetricTile({ label, value, sub, unit, tone, state, meta }) {
   return (
     <Card className="flex h-full flex-col">
-      <p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-[16px] text-slate-500 dark:text-slate-400">{label}</p>
       <AsyncBlock
         loading={state.loading}
         error={state.error}
@@ -59,7 +59,7 @@ function MetricTile({ label, value, sub, unit, tone, state, meta }) {
             {value}
             {unit ? <span className="ml-1 text-xs font-normal text-slate-400">{unit}</span> : null}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">{sub}</p>
+          <p className="mt-0.5 text-[16px] text-slate-400 dark:text-slate-500">{sub}</p>
           <div className="mt-1.5">
             <MetaBadges meta={meta} />
           </div>
@@ -86,7 +86,7 @@ function QuickLink({ to, title, desc, icon }) {
             <p className="mt-2 text-sm font-semibold text-slate-800 group-hover:text-brand-600 dark:text-slate-100 dark:group-hover:text-brand-300">
               {title}
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{desc}</p>
+            <p className="mt-1 text-[16px] leading-relaxed text-slate-500 dark:text-slate-400">{desc}</p>
           </div>
           <span className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-500">→</span>
         </div>
@@ -234,7 +234,7 @@ export default function WorkbenchPage() {
                         <Badge tone={FEEDBACK_TONE[cat.toLowerCase()] || 'slate'}>{FEEDBACK_LABEL[cat.toLowerCase()] || cat}</Badge>
                         <span className="flex items-center gap-1.5">
                           <Badge tone={STATUS_TONE[status.toLowerCase()] || 'slate'}>{statusText(status)}</Badge>
-                          <span className="tabular-nums text-[10px] text-slate-400">
+                          <span className="tabular-nums text-[14px] text-slate-400">
                             {fmtDateTime(pick(f, ['created_at', 'submit_at', 'at']))}
                           </span>
                         </span>
@@ -266,9 +266,9 @@ export default function WorkbenchPage() {
               emptyHint="用户下单后会在这里出现"
             >
               <div className="mt-3 overflow-x-auto thin-scroll">
-                <table className="w-full min-w-[440px] text-xs">
+                <table className="w-full min-w-[440px] text-sm">
                   <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                    <tr className="text-left text-[11px] text-slate-400">
+                    <tr className="text-left text-[16px] text-slate-400">
                       <th className="pb-1.5 font-medium">订单号</th>
                       <th className="pb-1.5 font-medium">套餐</th>
                       <th className="pb-1.5 text-right font-medium">金额</th>

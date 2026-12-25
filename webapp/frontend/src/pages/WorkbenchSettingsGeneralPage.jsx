@@ -81,11 +81,11 @@ function Field({ field, value, provided, onChange }) {
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200">
             {field.label}
-            <code className="font-mono text-[10px] text-slate-400">{field.key}</code>
+            <code className="font-mono text-[14px] text-slate-400">{field.key}</code>
             {!provided ? <Badge tone="amber">默认值</Badge> : null}
           </p>
           {field.hint ? (
-            <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">{field.hint}</p>
+            <p className="mt-0.5 text-[16px] text-slate-400 dark:text-slate-500">{field.hint}</p>
           ) : null}
         </div>
         <div className="w-1/2 max-w-md shrink-0">
@@ -225,7 +225,7 @@ export default function WorkbenchSettingsGeneralPage() {
             </Card>
           ))}
 
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-[16px] text-slate-500 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
             <span>
               保存会把上表全部字段一次性 PUT 到 <code className="font-mono">/settings/all</code>，
               后端按 key 落库（app_settings）。

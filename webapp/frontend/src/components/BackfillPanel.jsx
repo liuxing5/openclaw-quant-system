@@ -35,8 +35,8 @@ export default function BackfillPanel({ items: itemsProp = null, compact = false
     <section className="relative overflow-hidden rounded-none border border-amber-300/25 bg-gradient-to-br from-amber-400/[0.07] via-white/[0.02] to-transparent p-4">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="text-base font-extrabold tracking-tight text-slate-50">选股事后回填</h2>
-        <span className="text-[11px] text-amber-200/90">选完不算数 · 逐日回填真实收益验算</span>
-        <span className="ml-auto font-mono text-[11px] text-slate-400">近{rows.length}日 · {pending}日未回填满</span>
+        <span className="text-[16px] text-amber-200/90">选完不算数 · 逐日回填真实收益验算</span>
+        <span className="ml-auto font-mono text-[16px] text-slate-400">近{rows.length}日 · {pending}日未回填满</span>
       </div>
 
       {/* 回填流水线 */}
@@ -45,7 +45,7 @@ export default function BackfillPanel({ items: itemsProp = null, compact = false
           <React.Fragment key={s}>
             <div className="flex flex-col items-center gap-1">
               <span className={`size-2.5 rounded-full ${i < 2 ? 'bg-slate-400' : 'animate-pulse bg-amber-300 shadow-[0_0_12px_rgba(252,211,77,.8)]'}`} />
-              <span className="whitespace-nowrap text-[10px] text-slate-400">{s}</span>
+              <span className="whitespace-nowrap text-[14px] text-slate-400">{s}</span>
             </div>
             {i < steps.length - 1 && <div className="mx-1 mb-4 h-px flex-1 bg-gradient-to-r from-slate-600 to-amber-300/60" />}
           </React.Fragment>
@@ -56,12 +56,12 @@ export default function BackfillPanel({ items: itemsProp = null, compact = false
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {agg.map(({ k, n, avg }) => (
           <div key={k} className="border border-white/10 bg-black/25 px-3 py-2">
-            <div className="font-mono text-[10px] uppercase tracking-widest text-slate-500">{k} 均值 · n={n}</div>
+            <div className="font-mono text-[14px] uppercase tracking-widest text-slate-500">{k} 均值 · n={n}</div>
             <div className={`font-mono text-2xl font-extrabold ${tone(avg)}`}>{pct(avg)}</div>
           </div>
         ))}
         <div className="border border-white/10 bg-black/25 px-3 py-2">
-          <div className="font-mono text-[10px] uppercase tracking-widest text-slate-500">d3 胜率 · n={win3n}</div>
+          <div className="font-mono text-[14px] uppercase tracking-widest text-slate-500">d3 胜率 · n={win3n}</div>
           <div className="font-mono text-2xl font-extrabold text-slate-100">{win3 == null ? '待回填' : `${(win3 * 100).toFixed(1)}%`}</div>
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function BackfillPanel({ items: itemsProp = null, compact = false
       {!compact && (
         <div className="mt-3 space-y-1">
           {rows.slice(0, 6).map((r) => (
-            <div key={r.trade_date} className="flex items-center gap-2 font-mono text-[11px]">
+            <div key={r.trade_date} className="flex items-center gap-2 font-mono text-[16px]">
               <span className="w-[74px] shrink-0 text-slate-400">{r.trade_date}</span>
               <span className="hidden w-16 shrink-0 text-slate-500 sm:inline">观察{r.watch_n}只</span>
               {['d1', 'd2', 'd3'].map((k) => (
@@ -85,7 +85,7 @@ export default function BackfillPanel({ items: itemsProp = null, compact = false
           {rows.length === 0 && <p className="text-xs text-slate-500">回填数据暂无（接口未返回，不编造）。</p>}
         </div>
       )}
-      <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+      <p className="mt-2 text-[14px] leading-relaxed text-slate-500">
         口径：T+1 开盘入场（开盘涨停/停牌记买不进，不计入分母），d1/d2/d3=T+2/T+3/T+4 收盘，退出日跌停顺延，已扣双边成本 0.25%。样本小，数字只作验算不代表胜率承诺。
       </p>
     </section>

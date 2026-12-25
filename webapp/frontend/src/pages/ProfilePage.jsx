@@ -44,7 +44,7 @@ function pick(obj, keys) {
 function Field({ label, value }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/50">
-      <p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-[16px] text-slate-500 dark:text-slate-400">{label}</p>
       <p className="mt-0.5 truncate text-sm font-medium text-slate-800 dark:text-slate-100">{value}</p>
     </div>
   )
@@ -184,7 +184,7 @@ export default function ProfilePage() {
                   <div key={p.name} className="rounded-xl border border-slate-200 px-4 py-3 text-center dark:border-slate-700">
                     <p className="text-xs text-slate-500 dark:text-slate-400">{p.name}</p>
                     <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-100">¥{p.price}</p>
-                    <p className="mt-1 text-[10px] text-slate-400">联系管理员 QQ：122273233 获取开通</p>
+                    <p className="mt-1 text-[14px] text-slate-400">联系管理员 QQ：122273233 获取开通</p>
                   </div>
                 ))}
               </div>
@@ -226,7 +226,7 @@ export default function ProfilePage() {
                   <Field label="角色" value={roles.length ? roles.map((r) => r.name || r.code).join('、') : '—'} />
                   <Field label="数据权限范围" value={SCOPE_TEXT[roles[0]?.data_scope] || '—'} />
                 </div>
-                <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="mt-2 text-[16px] text-slate-400 dark:text-slate-500">
                   已授权权限点 {fmtNum(permissions.length, 0)} 个，菜单可见性由 /permissions/menus 决定。
                 </p>
               </Card>
@@ -248,7 +248,7 @@ export default function ProfilePage() {
                   }
                 />
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-[11px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400">
+              <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 text-[16px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400">
                 <span>退出登录与密码重置在本地系统中仅作展示：</span>
                 <button
                   type="button"

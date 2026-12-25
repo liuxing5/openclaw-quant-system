@@ -117,7 +117,7 @@ function StrategyCard({ item, index, running, toggling, onRun, onToggle, onOpen,
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
         <div className="flex min-w-0 items-center gap-1.5">
           <h3 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{s.name}</h3>
-          <span className="shrink-0 font-mono text-[11px] text-slate-400">{s.code}</span>
+          <span className="shrink-0 font-mono text-[16px] text-slate-400">{s.code}</span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           <Button size="sm" loading={running} onClick={() => onRun(s)}>
@@ -167,7 +167,7 @@ function StrategyCard({ item, index, running, toggling, onRun, onToggle, onOpen,
           {chips.slice(0, 6).map((c) => (
             <span
               key={c}
-              className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400"
+              className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[14px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400"
             >
               {c}
             </span>
@@ -183,8 +183,8 @@ function StrategyCard({ item, index, running, toggling, onRun, onToggle, onOpen,
           { label: '耗时', value: last ? sec(last.ms) : '—' },
         ].map((m) => (
           <div key={m.label} className="rounded-lg bg-slate-50 py-1.5 dark:bg-slate-800/60">
-            <p className="text-[10px] text-slate-400">{m.label}</p>
-            <p className="truncate text-[11px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">{m.value}</p>
+            <p className="text-[14px] text-slate-400">{m.label}</p>
+            <p className="truncate text-[16px] font-semibold tabular-nums text-slate-700 dark:text-slate-200">{m.value}</p>
           </div>
         ))}
       </div>
@@ -240,9 +240,9 @@ function StrategyDetail({ code, reloadKey }) {
           emptyHint={runId ? '可运行策略生成新的选股结果' : '尚无运行记录，点「立即运行」生成'}
         >
           <div className="mt-3 overflow-x-auto thin-scroll">
-            <table className="w-full text-xs">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[11px] text-slate-400">
+                <tr className="text-left text-[16px] text-slate-400">
                   <th className="pb-1.5 font-medium">代码</th>
                   <th className="pb-1.5 font-medium">名称</th>
                   <th className="pb-1.5 text-right font-medium">现价</th>
@@ -267,13 +267,13 @@ function StrategyDetail({ code, reloadKey }) {
                           h.reasons.map((r) => (
                             <span
                               key={r}
-                              className="rounded-full border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400"
+                              className="rounded-full border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[14px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400"
                             >
                               {r}
                             </span>
                           ))
                         ) : (
-                          <span className="text-[11px] text-slate-400">—</span>
+                          <span className="text-[16px] text-slate-400">—</span>
                         )}
                       </div>
                     </td>
@@ -299,9 +299,9 @@ function StrategyDetail({ code, reloadKey }) {
             emptyHint="点上方「立即运行」跑一次即可"
           >
             <div className="mt-3 overflow-x-auto thin-scroll">
-              <table className="w-full text-xs">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] text-slate-400">
+                  <tr className="text-left text-[16px] text-slate-400">
                     <th className="pb-1.5 font-medium">时间</th>
                     <th className="pb-1.5 text-right font-medium">扫描</th>
                     <th className="pb-1.5 text-right font-medium">命中</th>
@@ -350,9 +350,9 @@ function StrategyDetail({ code, reloadKey }) {
             emptyHint="每日收盘跑批后会写入 strategy_scans"
           >
             <div className="mt-3 overflow-x-auto thin-scroll">
-              <table className="w-full text-xs">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-[11px] text-slate-400">
+                  <tr className="text-left text-[16px] text-slate-400">
                     <th className="pb-1.5 font-medium">日期</th>
                     <th className="pb-1.5 text-right font-medium">扫描</th>
                     <th className="pb-1.5 text-right font-medium">通过</th>
@@ -389,7 +389,7 @@ function StrategyDetail({ code, reloadKey }) {
                               ? statChips.map(([k, v]) => (
                                   <span
                                     key={k}
-                                    className="rounded border border-slate-200 bg-slate-50 px-1 text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400"
+                                    className="rounded border border-slate-200 bg-slate-50 px-1 text-[14px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-400"
                                   >
                                     {k}: {typeof v === 'number' ? fmtNum(v, 0) : String(v)}
                                   </span>
@@ -440,11 +440,11 @@ function FactorBar({ label, value }) {
   const v = n(value)
   return (
     <span className="inline-flex items-center gap-1" title={`${label} ${v ?? '—'}`}>
-      <span className="text-[10px] text-slate-400">{label}</span>
+      <span className="text-[14px] text-slate-400">{label}</span>
       <span className="h-1.5 w-10 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
         <span className="block h-full rounded-full bg-brand-500" style={{ width: `${Math.max(0, Math.min(100, v || 0))}%` }} />
       </span>
-      <span className="w-6 text-right text-[9px] tabular-nums text-slate-400">{v === null ? '—' : Math.round(v)}</span>
+      <span className="w-6 text-right text-[13px] tabular-nums text-slate-400">{v === null ? '—' : Math.round(v)}</span>
     </span>
   )
 }
@@ -487,7 +487,7 @@ function SmartScanPanel({ onOpen }) {
       />
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="mb-1 block text-[11px] text-slate-400">筛选预设</span>
+          <span className="mb-1 block text-[16px] text-slate-400">筛选预设</span>
           <select
             value={preset}
             onChange={(e) => setPreset(e.target.value)}
@@ -497,11 +497,11 @@ function SmartScanPanel({ onOpen }) {
           </select>
         </label>
         <div>
-          <span className="mb-1 block text-[11px] text-slate-400">板块</span>
+          <span className="mb-1 block text-[16px] text-slate-400">板块</span>
           <Tabs tabs={SMART_BOARDS} value={board} onChange={setBoard} />
         </div>
         <label className="block">
-          <span className="mb-1 block text-[11px] text-slate-400">最低评分</span>
+          <span className="mb-1 block text-[16px] text-slate-400">最低评分</span>
           <input
             type="number"
             min="0"
@@ -512,7 +512,7 @@ function SmartScanPanel({ onOpen }) {
           />
         </label>
         <Button size="sm" loading={loading} onClick={run}>开始全市场扫描</Button>
-        <span className="text-[11px] text-slate-400">扫描口径：最新交易日收盘 + 最新财报</span>
+        <span className="text-[16px] text-slate-400">扫描口径：最新交易日收盘 + 最新财报</span>
       </div>
 
       {data?.market_blocked ? (
@@ -525,8 +525,8 @@ function SmartScanPanel({ onOpen }) {
 
       {data?.hits?.length ? (
         <div className="mt-4 max-h-[520px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
-          <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+          <table className="w-full text-left text-sm">
+            <thead className="sticky top-0 z-10 bg-slate-50 text-[16px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
               <tr>
                 <th className="px-2 py-2">#</th>
                 <th className="px-2 py-2">股票</th>
@@ -547,7 +547,7 @@ function SmartScanPanel({ onOpen }) {
                   <td className="px-2 py-1.5 text-slate-400">{h.rank}</td>
                   <td className="px-2 py-1.5">
                     <span className="font-medium text-slate-700 dark:text-slate-200">{h.name}</span>
-                    <span className="ml-1 font-mono text-[10px] text-slate-400">{h.ts_code}</span>
+                    <span className="ml-1 font-mono text-[14px] text-slate-400">{h.ts_code}</span>
                   </td>
                   <td className="px-2 py-1.5 text-right tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(h.price, 2)}</td>
                   <td className={`px-2 py-1.5 text-right tabular-nums ${pctTone(h.pct_chg)}`}>{fmtPct(h.pct_chg)}</td>
@@ -564,14 +564,14 @@ function SmartScanPanel({ onOpen }) {
                       <FactorBar label="估" value={h.factors?.valuation} />
                     </div>
                   </td>
-                  <td className="px-2 py-1.5 text-[11px] text-slate-500 dark:text-slate-400">{(h.reasons || []).join(' · ') || '—'}</td>
+                  <td className="px-2 py-1.5 text-[16px] text-slate-500 dark:text-slate-400">{(h.reasons || []).join(' · ') || '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : null}
-      <p className="mt-2 text-[10px] text-slate-400">
+      <p className="mt-2 text-[14px] text-slate-400">
         评分是本地量化模型的可解释结果，不是收益承诺；点击行进入个股 AI 量价推演。
       </p>
     </Card>
@@ -715,14 +715,14 @@ export default function StrategyPage() {
                 <b className="ml-1 text-slate-900 dark:text-slate-50">
                   {selectedStrategy?.name || selectedCode}
                 </b>
-                <span className="ml-1.5 font-mono text-[11px] text-slate-400">{selectedCode}</span>
+                <span className="ml-1.5 font-mono text-[16px] text-slate-400">{selectedCode}</span>
                 {selectedLast ? (
-                  <span className="ml-2 text-[11px] text-slate-500 dark:text-slate-300">
+                  <span className="ml-2 text-[16px] text-slate-500 dark:text-slate-300">
                     最近运行 {fmtDateTime(selectedLast.at)} · 扫描 {fmtNum(selectedLast.scanned, 0)} · 命中{' '}
                     <b className="tabular-nums text-rose-600 dark:text-rose-400">{fmtNum(selectedLast.passed, 0)}</b>
                   </span>
                 ) : (
-                  <span className="ml-2 text-[11px] text-slate-500">尚无运行记录</span>
+                  <span className="ml-2 text-[16px] text-slate-500">尚无运行记录</span>
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-2">
@@ -781,7 +781,7 @@ export default function StrategyPage() {
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                   运行结果 · {selectedStrategy?.name || selectedCode}
                 </h2>
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-[16px] text-slate-500 dark:text-slate-400">
                   命中明细 / 近期运行历史 / 扫描快照 —— 点上方策略卡「立即运行」可立即刷新本页结果
                 </p>
               </div>

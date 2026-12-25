@@ -19,7 +19,7 @@ export default function ForbiddenPage() {
         >
           403
         </p>
-        <h1 className="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100">
+        <h1 className="display-title mt-3 text-[36px] font-black leading-tight">
           没有访问该页面的权限
         </h1>
         <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
@@ -34,7 +34,7 @@ export default function ForbiddenPage() {
             回到首页
           </Button>
         </div>
-        <p className="mt-4 text-[11px] text-slate-400 dark:text-slate-500">
+        <p className="mt-4 text-[16px] text-slate-400 dark:text-slate-500">
           权限校验由 /permissions/menus 返回的菜单权限码（menu:*）驱动。
         </p>
       </Card>

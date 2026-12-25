@@ -233,11 +233,11 @@ export default function SystemPermissionsPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{r.name}</p>
-                    <p className="mt-0.5 font-mono text-[10px] text-slate-400">{r.key}</p>
+                    <p className="mt-0.5 font-mono text-[14px] text-slate-400">{r.key}</p>
                   </div>
                   <Badge tone="blue">{enabledCount(r)}/{perms.length} 开</Badge>
                 </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-[16px] leading-relaxed text-slate-500 dark:text-slate-400">
                   {r.desc || '后端未提供该角色的说明文案'}
                 </p>
               </Card>
@@ -253,9 +253,9 @@ export default function SystemPermissionsPage() {
                 badge={<Badge tone="slate">{g.list.length} 个权限点</Badge>}
               />
               <div className="mt-3 overflow-x-auto thin-scroll">
-                <table className="w-full min-w-[560px] text-xs">
+                <table className="w-full min-w-[560px] text-sm">
                   <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                    <tr className="text-left text-[11px] text-slate-400">
+                    <tr className="text-left text-[16px] text-slate-400">
                       <th className="pb-1.5 font-medium">权限点</th>
                       <th className="pb-1.5 font-medium">说明</th>
                       {roles.map((r) => (
@@ -270,7 +270,7 @@ export default function SystemPermissionsPage() {
                       <tr key={p.key} className="border-t border-slate-100 dark:border-slate-800">
                         <td className="py-2">
                           <span className="font-medium text-slate-700 dark:text-slate-200">{p.name}</span>
-                          <span className="ml-1.5 font-mono text-[10px] text-slate-400">{p.key}</span>
+                          <span className="ml-1.5 font-mono text-[14px] text-slate-400">{p.key}</span>
                         </td>
                         <td className="max-w-[20rem] truncate py-2 text-slate-500 dark:text-slate-400">
                           {p.desc || '—'}
@@ -286,7 +286,7 @@ export default function SystemPermissionsPage() {
                                   onToggle={() => toggle(p, r)}
                                 />
                                 <span
-                                  className={`w-4 text-[10px] tabular-nums ${
+                                  className={`w-4 text-[14px] tabular-nums ${
                                     on ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400'
                                   }`}
                                 >

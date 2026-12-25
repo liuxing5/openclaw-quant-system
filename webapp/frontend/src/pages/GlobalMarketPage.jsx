@@ -31,8 +31,8 @@ export default function GlobalMarketPage() {
   const option = {
     tooltip: { ...TIP, trigger: 'axis' },
     grid: { left: 44, right: 18, top: 16, bottom: 28 },
-    xAxis: { type: 'category', data: history.map((x) => x.date), axisLabel: { color: '#94a3b8', fontSize: 9 } },
-    yAxis: { type: 'value', scale: true, axisLabel: { color: '#94a3b8', fontSize: 9 }, splitLine: { lineStyle: { color: 'rgba(148,163,184,.14)' } } },
+    xAxis: { type: 'category', data: history.map((x) => x.date), axisLabel: { color: '#94a3b8', fontSize: 13 } },
+    yAxis: { type: 'value', scale: true, axisLabel: { color: '#94a3b8', fontSize: 13 }, splitLine: { lineStyle: { color: 'rgba(148,163,184,.14)' } } },
     series: [{ type: 'line', data: history.map((x) => x.close), showSymbol: false, smooth: true, lineStyle: { color: ACCENT, width: 2 }, areaStyle: { color: 'rgba(99,102,241,.12)' } }],
   }
 
@@ -79,13 +79,13 @@ export default function GlobalMarketPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{it.name}</p>
-                      <p className="font-mono text-[10px] text-slate-400">{it.symbol} · {it.market} · {it.currency}</p>
+                      <p className="font-mono text-[14px] text-slate-400">{it.symbol} · {it.market} · {it.currency}</p>
                     </div>
                     <Badge tone={(num(it.pct_chg) || 0) >= 0 ? 'rose' : 'emerald'}>{fmtPct(it.pct_chg)}</Badge>
                   </div>
                   <p className={`mt-2 text-2xl font-semibold tabular-nums ${pctTone(it.pct_chg)}`}>{fmtNum(it.price, 2)}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-400">高 {fmtNum(it.high, 2)} · 低 {fmtNum(it.low, 2)}</p>
-                  <p className="mt-1 text-[10px] text-slate-400">{it.as_of ? fmtDateTime(it.as_of) : '—'}</p>
+                  <p className="mt-0.5 text-[14px] text-slate-400">高 {fmtNum(it.high, 2)} · 低 {fmtNum(it.low, 2)}</p>
+                  <p className="mt-1 text-[14px] text-slate-400">{it.as_of ? fmtDateTime(it.as_of) : '—'}</p>
                 </button>
               </Card>
             ))}
@@ -98,7 +98,7 @@ export default function GlobalMarketPage() {
             {h.loading ? <p className="mt-3 text-xs text-slate-400">历史加载中…</p> : history.length ? <Chart option={option} height={300} /> : <p className="mt-3 text-xs text-slate-400">该市场历史深度不足，暂不展示 K 线。</p>}
           </Card>
         ) : (
-          <p className="text-[11px] text-slate-400">点击上方卡片查看历史走势。免费源对美股/日股/韩股历史深度有限，不会伪造长历史。</p>
+          <p className="text-[16px] text-slate-400">点击上方卡片查看历史走势。免费源对美股/日股/韩股历史深度有限，不会伪造长历史。</p>
         )}
       </div>
     </PageShell>

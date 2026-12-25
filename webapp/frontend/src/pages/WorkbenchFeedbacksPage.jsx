@@ -123,23 +123,23 @@ export default function WorkbenchFeedbacksPage() {
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Card className="p-3">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">反馈总数</p>
+              <p className="text-[16px] text-slate-500 dark:text-slate-400">反馈总数</p>
               <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">{total}</p>
             </Card>
             <Card className="p-3">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">本页待处理</p>
+              <p className="text-[16px] text-slate-500 dark:text-slate-400">本页待处理</p>
               <p className={`mt-1 text-xl font-semibold tabular-nums ${openCount ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-slate-100'}`}>
                 {openCount}
               </p>
             </Card>
             <Card className="p-3">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">本页已回复</p>
+              <p className="text-[16px] text-slate-500 dark:text-slate-400">本页已回复</p>
               <p className="mt-1 text-xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                 {items.filter((f) => String(pick(f, ['status'], '')).toLowerCase() === 'replied').length}
               </p>
             </Card>
             <Card className="p-3">
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">数据来源</p>
+              <p className="text-[16px] text-slate-500 dark:text-slate-400">数据来源</p>
               <div className="mt-1.5">
                 <MetaBadges meta={data?.meta} />
                 {!data?.meta ? <span className="text-xs text-slate-400">接口未标记</span> : null}
@@ -154,9 +154,9 @@ export default function WorkbenchFeedbacksPage() {
               badge={<MetaBadges meta={data?.meta} />}
             />
             <div className="mt-3 overflow-x-auto thin-scroll">
-              <table className="w-full min-w-[860px] text-xs">
+              <table className="w-full min-w-[860px] text-sm">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                  <tr className="text-left text-[11px] text-slate-400">
+                  <tr className="text-left text-[16px] text-slate-400">
                     <th className="pb-1.5 font-medium">分类</th>
                     <th className="pb-1.5 font-medium">内容</th>
                     <th className="pb-1.5 font-medium">联系方式</th>
@@ -188,7 +188,7 @@ export default function WorkbenchFeedbacksPage() {
                               {pick(fb, ['content', 'message', 'body'], '—')}
                             </p>
                             {reply ? (
-                              <p className="mt-0.5 truncate text-[10px] text-brand-600 dark:text-brand-400">
+                              <p className="mt-0.5 truncate text-[14px] text-brand-600 dark:text-brand-400">
                                 已回复：{reply}
                               </p>
                             ) : null}
@@ -203,7 +203,7 @@ export default function WorkbenchFeedbacksPage() {
                             {fmtDateTime(pick(fb, ['created_at', 'submit_at', 'at']))}
                           </td>
                           <td className="py-2 text-right">
-                            <span className="text-[11px] font-medium text-brand-600 dark:text-brand-400">
+                            <span className="text-[16px] font-medium text-brand-600 dark:text-brand-400">
                               {expanded ? '收起 ↑' : '回复 ↓'}
                             </span>
                           </td>
@@ -211,7 +211,7 @@ export default function WorkbenchFeedbacksPage() {
                         {expanded ? (
                           <tr className="border-t border-brand-100 bg-brand-50/40 dark:border-brand-500/20 dark:bg-brand-500/5">
                             <td colSpan={cols} className="px-2 py-3" onClick={(e) => e.stopPropagation()}>
-                              <label className="block text-[11px] font-medium text-slate-500 dark:text-slate-400" htmlFor={`reply-${id}`}>
+                              <label className="block text-[16px] font-medium text-slate-500 dark:text-slate-400" htmlFor={`reply-${id}`}>
                                 回复内容（提交后状态置为「已回复」）
                               </label>
                               <textarea
@@ -223,7 +223,7 @@ export default function WorkbenchFeedbacksPage() {
                                 className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                               />
                               {sendError ? (
-                                <p className="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{sendError}</p>
+                                <p className="mt-1 text-[16px] text-rose-600 dark:text-rose-400">{sendError}</p>
                               ) : null}
                               <div className="mt-2 flex items-center justify-end gap-2">
                                 <Button variant="secondary" size="sm" onClick={() => toggleRow(fb, id)} disabled={Boolean(sending)}>

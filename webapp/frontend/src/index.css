@@ -2,10 +2,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ---- 全站设计令牌：与公开页 /public 同一套语言 ----
- * 深色底 #080d17、玻璃拟态卡片（white/3 + white/10 边框 + backdrop blur）、
- * 光晕渐变（brand 蓝 / amber / rose）、大字号标题层级、红涨绿跌。
- * Tailwind v4 只有在 @theme 中声明的颜色才会生成对应工具类。
+/* ---- 全站设计令牌 v4：Liquid Glass + Aceternity 光效 + 大字排版 ----
+ * 深空底 + 极光光晕（青/紫/玫红）+ 玻璃折射卡（镜面高光边 + 鼠标聚光）
+ * + 粗野大字报标题气势。红涨绿跌不变。
+ * 字号体系（2026-12-26 放大）：正文 16–18px，辅助标签 13–14px，
+ * 卡片标题 20px，页面标题 36–44px，关键数字 32px 起。
+ * Tailwind 语义字号在此统一放大，全站 text-xs/sm/base… 自动跟随。
  */
 @theme {
   --color-brand-50: oklch(0.9697 0.0124 265.95);
@@ -19,6 +21,26 @@
   --color-brand-800: oklch(0.4216 0.1787 262.7);
   --color-brand-900: oklch(0.3651 0.1509 262.71);
   --color-brand-950: oklch(0.2979 0.1173 262.74);
+  /* 字号阶梯：xs=辅助标签 14 / sm=正文 16 / base=正文大 18 / lg=卡片标题 20
+     xl=小标题 24 / 2xl=关键数字 32 / 3xl+=大标题 */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 1.15;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 1.1;
+  --text-5xl: 3.75rem;
+  --text-5xl--line-height: 1.05;
 }
 
 :root {
@@ -26,51 +48,78 @@
   --brand: 221 83% 53%;
   --up: 350 89% 60%;
   --down: 160 84% 39%;
-  --bg: #080d17;
-  --bg-2: #0b1220;
-  --surface: rgb(255 255 255 / 0.03);
-  --surface-2: rgb(255 255 255 / 0.05);
-  --border: rgb(255 255 255 / 0.1);
-  --border-strong: rgb(255 255 255 / 0.18);
-  --text: #f1f5f9;
-  --text-2: #cbd5e1;
-  --text-3: #94a3b8;
-  --text-4: #64748b;
-  --accent: #3b82f6;
-  --radius: 16px;
-  --radius-sm: 10px;
+  --bg: #05070f;
+  --bg-2: #0a0f1e;
+  --surface: rgb(255 255 255 / 0.045);
+  --surface-2: rgb(255 255 255 / 0.07);
+  --border: rgb(255 255 255 / 0.13);
+  --border-strong: rgb(255 255 255 / 0.24);
+  --text: #f4f7ff;
+  --text-2: #d7e0f2;
+  --text-3: #a8b6cf;
+  --text-4: #7e8da9;
+  --accent: #38bdf8;
+  --violet: #a78bfa;
+  --radius: 28px;
+  --radius-sm: 16px;
+  --fs-body: 17px;
 }
 
 html, body, #root { min-height: 100%; }
+html { font-size: 17px; }
 
 body {
   margin: 0;
   background:
-    radial-gradient(900px 480px at 85% -10%, rgb(37 99 235 / 0.16), transparent 60%),
-    radial-gradient(760px 420px at -10% 0%, rgb(245 158 11 / 0.07), transparent 55%),
-    var(--bg);
+    radial-gradient(1100px 560px at 88% -12%, rgb(56 189 248 / 0.20), transparent 62%),
+    radial-gradient(900px 520px at -12% 6%, rgb(167 139 250 / 0.16), transparent 58%),
+    radial-gradient(820px 480px at 55% 115%, rgb(244 63 94 / 0.10), transparent 60%),
+    linear-gradient(180deg, #070b16 0%, var(--bg) 42%, #04060c 100%);
   background-attachment: fixed;
   color: var(--text);
-  font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+::selection { background: rgb(56 189 248 / 0.4); }
 
-/* ---- 玻璃表面 / 光晕（与公开页一致） ---- */
+/* ---- Liquid Glass 玻璃折射表面 ----
+ * 多层背景：鼠标聚光（--mx/--my 由 Layout 委托写入，Aceternity spotlight）
+ * + 顶部镜面高光 + 纵深渐变；内阴影模拟玻璃厚度，hover 浮起发光。 */
 .glass {
+  position: relative;
   border: 1px solid var(--border);
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.02));
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  background:
+    radial-gradient(640px circle at var(--mx, 50%) var(--my, -30%), rgb(125 211 252 / 0.13), transparent 42%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.028) 46%, rgb(255 255 255 / 0.045));
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05),
+    0 24px 48px -24px rgb(0 0 0 / 0.65);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.glass:hover {
+  border-color: rgb(255 255 255 / 0.22);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    0 30px 60px -24px rgb(0 0 0 / 0.7),
+    0 0 0 1px rgb(125 211 252 / 0.08),
+    0 12px 44px -12px rgb(56 189 248 / 0.22);
 }
 .liquid-glass-surface {
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
 }
 .liquid-orb {
   position: absolute;
   border-radius: 9999px;
   filter: blur(72px);
-  opacity: 0.5;
+  opacity: 0.55;
   animation: liquid-float 26s ease-in-out infinite;
   pointer-events: none;
 }
@@ -79,23 +128,68 @@ body {
   50% { transform: translate3d(0, 34px, 0) scale(1.06); }
 }
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-.fade-in-up { animation: fade-in-up 0.4s ease-out both; }
+.fade-in-up { animation: fade-in-up 0.45s ease-out both; }
 @keyframes grow-bar { from { width: 0; } }
 .grow-bar { animation: grow-bar 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .fade-in-up, .grow-bar, .liquid-orb { animation: none; }
+  .glass { transition: none; }
 }
 
-.thin-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-.thin-scroll::-webkit-scrollbar-thumb { background: rgb(148 163 184 / 0.35); border-radius: 8px; }
-.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+/* 大字报标题：渐变字 + 光晕 */
+.display-title {
+  background: linear-gradient(92deg, #ffffff 18%, #bae6fd 52%, #c4b5fd 82%, #fda4af 108%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 26px rgb(56 189 248 / 0.28));
+  letter-spacing: -0.01em;
+}
 
-table th { color: var(--text-4); }
-input, select, textarea { color-scheme: dark; }
-::placeholder { color: #64748b; }
+.thin-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.thin-scroll::-webkit-scrollbar-thumb { background: rgb(148 163 184 / 0.4); border-radius: 10px; }
+.thin-scroll::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: rgb(100 116 139 / 0.55); border-radius: 12px; border: 3px solid #05070f; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---- 表格：正文 16px、宽松行高、玻璃表头 ---- */
+table { font-size: 16px; }
+table th {
+  color: var(--text-3);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding-top: 0.8rem;
+  padding-bottom: 0.8rem;
+}
+table td { padding-top: 0.7rem; padding-bottom: 0.7rem; line-height: 1.55; }
+tbody tr { transition: background-color 0.15s ease; }
+tbody tr:hover { background-color: rgb(125 211 252 / 0.05); }
+
+/* ---- 表单控件：16px 起（防 iOS 聚焦缩放）+ 玻璃质感 ---- */
+input, select, textarea {
+  color-scheme: dark;
+  font-size: 16px;
+}
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  border-radius: 14px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid rgb(56 189 248 / 0.65);
+  outline-offset: 2px;
+}
+::placeholder { color: #7e8da9; }
+
+/* 手机单列：大字号下防横向溢出，宽表在自身容器内滚动 */
+img, svg, canvas { max-width: 100%; }
+@media (max-width: 767px) {
+  html { font-size: 16.5px; }
+  table { font-size: 15.5px; }
+}
 
 /* ---- 内页浅色残留统一层 ----
  * 历史页面混有浅色工具类（bg-white / border-slate-200 / text-slate-900 等），
@@ -155,3 +249,10 @@ input, select, textarea { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   .anim-hero,.anim-hero-hot,.anim-alarm,.anim-alarm-calm,.anim-wave,.anim-tilt,.anim-orbit,.anim-pulse-dot { animation: none; }
 }
+
+/* ---- v4 圆角统一放大（无层叠 CSS 优先于 Tailwind utilities 层） ---- */
+.rounded-md { border-radius: 14px; }
+.rounded-lg { border-radius: 16px; }
+.rounded-xl { border-radius: 20px; }
+.rounded-2xl { border-radius: 28px; }
+.rounded-3xl { border-radius: 36px; }

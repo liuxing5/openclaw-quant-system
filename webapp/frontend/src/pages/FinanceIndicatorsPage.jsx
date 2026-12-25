@@ -65,11 +65,11 @@ function ReportChart({ rows }) {
       animation: false,
       grid: { left: 64, right: 18, top: 34, bottom: 30 },
       tooltip: { ...TIP, trigger: 'axis' },
-      legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 10 } },
+      legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 14 } },
       xAxis: {
         type: 'category',
         data: rows.map((r) => String(r.report_date).slice(0, 10)),
-        axisLabel: { color: '#94a3b8', fontSize: 10 },
+        axisLabel: { color: '#94a3b8', fontSize: 14 },
         axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
       },
       yAxis: {
@@ -79,7 +79,7 @@ function ReportChart({ rows }) {
         max: yMax,
         axisLabel: {
           color: '#94a3b8',
-          fontSize: 10,
+          fontSize: 14,
           // 轴标签用紧凑写法：1800亿（避免 "1800.00 亿" 被左侧裁掉首位数字）
           formatter: (v) => (Math.abs(v) >= 1e8 ? `${Math.round(v / 1e8)}亿` : `${Math.round(v / 1e4)}万`),
         },
@@ -114,18 +114,18 @@ function MarginChart({ rows }) {
       animation: false,
       grid: { left: 46, right: 18, top: 28, bottom: 26 },
       tooltip: { ...TIP, trigger: 'axis' },
-      legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 10 } },
+      legend: { top: 0, textStyle: { color: '#94a3b8', fontSize: 14 } },
       xAxis: {
         type: 'category',
         data: rows.map((r) => String(r.report_date).slice(0, 10)),
-        axisLabel: { color: '#94a3b8', fontSize: 10 },
+        axisLabel: { color: '#94a3b8', fontSize: 14 },
         axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
       },
       yAxis: {
         type: 'value',
         min: 0,
         max: 100,
-        axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => `${v}%` },
+        axisLabel: { color: '#94a3b8', fontSize: 14, formatter: (v) => `${v}%` },
         splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
       },
       series: [
@@ -271,7 +271,7 @@ export default function FinanceIndicatorsPage() {
               <>
                 <ReportChart rows={series} />
                 <div className="mt-1 border-t border-slate-100 pt-2 dark:border-slate-800">
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500">毛利率 / 净利率（%）</p>
+                  <p className="text-[16px] text-slate-400 dark:text-slate-500">毛利率 / 净利率（%）</p>
                   <MarginChart rows={series} />
                 </div>
               </>
@@ -286,8 +286,8 @@ export default function FinanceIndicatorsPage() {
           <Card>
             <SectionHeader title="指标明细" subtitle="按报告期倒序 · 缺失字段显示「—」" />
             <div className="mt-2 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-[11px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 text-[16px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                   <tr>
                     <th className="px-3 py-2">报告期</th>
                     <th className="px-3 py-2 text-right">营收</th>

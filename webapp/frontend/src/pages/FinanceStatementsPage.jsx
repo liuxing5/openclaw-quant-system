@@ -70,7 +70,7 @@ function SecurityPicker({ tsCode, stockName, onPick, onClear }) {
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={reload}
-                  className="ml-2 rounded border border-rose-300 px-1.5 py-0.5 text-[11px] dark:border-rose-500/40"
+                  className="ml-2 rounded border border-rose-300 px-1.5 py-0.5 text-[16px] dark:border-rose-500/40"
                 >
                   重试
                 </button>
@@ -106,11 +106,11 @@ function SecurityPicker({ tsCode, stockName, onPick, onClear }) {
       {tsCode ? (
         <Badge tone="blue" className="cursor-pointer" onClick={onClear} title="点击移除该股">
           {stockName || tsCode}
-          <span className="ml-1 tabular-nums text-[10px] opacity-70">{stockName ? tsCode : ''}</span>
+          <span className="ml-1 tabular-nums text-[14px] opacity-70">{stockName ? tsCode : ''}</span>
           <span className="ml-1">✕</span>
         </Badge>
       ) : (
-        <span className="text-[11px] text-slate-400">尚未选择个股</span>
+        <span className="text-[16px] text-slate-400">尚未选择个股</span>
       )}
     </div>
   )
@@ -195,7 +195,7 @@ export default function FinanceStatementsPage() {
       subtitle="按报告期横向对比最近 N 期关键科目"
       actions={
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-400">最近</span>
+          <span className="text-[16px] text-slate-400">最近</span>
           <Select
             value={limit}
             onChange={(v) => setLimit(Number(v))}
@@ -256,9 +256,9 @@ export default function FinanceStatementsPage() {
               emptyHint={`${tsCode} 在 stock_fundamentals 中没有记录，可能未采集或该股无公开财报`}
             >
               <div className="overflow-x-auto overflow-y-auto thin-scroll">
-                <table className="w-full min-w-[640px] text-xs">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead>
-                    <tr className="text-left text-[11px] text-slate-400">
+                    <tr className="text-left text-[16px] text-slate-400">
                       <th className="sticky top-0 z-10 border-b border-slate-200 bg-white px-2.5 py-2 font-medium dark:border-slate-700 dark:bg-slate-900">
                         科目 \\ 报告期
                       </th>
@@ -270,7 +270,7 @@ export default function FinanceStatementsPage() {
                           }`}
                         >
                           {periodLabel(p)}
-                          {i === 0 ? <span className="ml-1 text-[10px]">最新</span> : null}
+                          {i === 0 ? <span className="ml-1 text-[14px]">最新</span> : null}
                         </th>
                       ))}
                     </tr>
@@ -310,7 +310,7 @@ export default function FinanceStatementsPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-[11px] text-slate-400">
+              <p className="mt-2 text-[16px] text-slate-400">
                 单位：金额为元（按量级自动换算）· 比率为百分数 · 数据取自本地 stock_fundamentals
                 {data?.source ? ` · 来源 ${data.source}` : ''}
               </p>

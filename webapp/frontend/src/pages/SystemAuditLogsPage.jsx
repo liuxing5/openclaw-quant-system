@@ -104,9 +104,9 @@ export default function SystemAuditLogsPage() {
             emptyHint={query ? '换个操作者名或清空筛选' : '登录、改配置、回复反馈等动作会在这里留痕'}
           >
             <div className="overflow-x-auto thin-scroll">
-              <table className="w-full min-w-[760px] text-xs">
+              <table className="w-full min-w-[760px] text-sm">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                  <tr className="text-left text-[11px] text-slate-400">
+                  <tr className="text-left text-[16px] text-slate-400">
                     <th className="pb-1.5 font-medium">时间</th>
                     <th className="pb-1.5 font-medium">操作者</th>
                     <th className="pb-1.5 font-medium">动作</th>

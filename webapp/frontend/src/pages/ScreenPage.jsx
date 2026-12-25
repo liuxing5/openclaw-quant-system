@@ -93,7 +93,7 @@ export default function ScreenPage() {
   return (
     <div className={`mx-auto max-w-[1500px] p-3 sm:p-4 ${animate ? '' : 'anim-paused'}`}>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold text-slate-100">投研大屏</h1>
+        <h1 className="display-title text-[36px] font-black leading-[1.12] sm:text-[44px]">投研大屏</h1>
         <span className="text-xs text-slate-400">
           {frame?.scope || pub?.scope} · 市场 {frame?.as_of || '暂无'} · 雷达 {radar?.trade_date || '暂无'}
           {frame?.degraded?.length ? ` · 部分暂无（${frame.degraded.join('/')}）` : ''}
@@ -108,7 +108,7 @@ export default function ScreenPage() {
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {/* 市场定性 */}
         <section className={`${verdict?.tone === 'hot' ? 'anim-hero-hot' : 'anim-hero'} relative col-span-2 overflow-hidden rounded-2xl border border-white/10 p-4 text-left`}>
-          <div className="text-[11px] tracking-[0.12em] text-slate-400">今日定性</div>
+          <div className="text-[16px] tracking-[0.12em] text-slate-400">今日定性</div>
           <div className="text-4xl font-extrabold tracking-wide text-slate-50 [text-shadow:0_0_26px_rgba(80,180,255,.55)] sm:text-5xl">
             {verdict?.label || radar?.market_state || '数据暂无'}
           </div>
@@ -117,7 +117,7 @@ export default function ScreenPage() {
             {topIn && <> · 钱躲{topIn.name} <span className="text-[#ff5a5a]">+{(topIn.net_inflow / 1e8).toFixed(1)}亿</span>（估算）</>}
             {topOut && <> · {topOut.name}抽血 <span className="text-[#2fd67c]">{(topOut.net_inflow / 1e8).toFixed(1)}亿</span></>}
           </div>
-          <div className="mt-1 text-[11px] text-slate-500">{verdict?.basis}</div>
+          <div className="mt-1 text-[16px] text-slate-500">{verdict?.basis}</div>
         </section>
 
         <AnimCard label="风险警报" onClick={() => navigate('/limit-ladder')}
@@ -147,7 +147,7 @@ export default function ScreenPage() {
           <div className="mt-1 flex flex-wrap gap-1.5">
             {flows.slice(0, 5).concat(flows.slice(-5)).map((f) => (
               <button key={f.code} onClick={() => pickSector(f)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] ${sector?.code === f.code ? 'bg-rose-500/30 text-slate-50' : 'border-white/15 text-slate-300'}`}>
+                className={`rounded-full border px-2.5 py-1 text-[16px] ${sector?.code === f.code ? 'bg-rose-500/30 text-slate-50' : 'border-white/15 text-slate-300'}`}>
                 {f.name} {f.net_inflow >= 0 ? '+' : ''}{(f.net_inflow / 1e8).toFixed(1)}亿
               </button>
             ))}
@@ -241,7 +241,7 @@ export default function ScreenPage() {
         <AnimCard label="指数 · 收盘曲线" onClick={() => navigate('/index')} sub={`近${Math.max(0, ...(frame?.indexes || []).map((i) => (i.curve || []).length))}日收盘真实值，末点今日实时`}>
           <div className="mt-1 space-y-1">
             {(frame?.indexes || []).map((i) => (
-              <div key={i.name} className="flex items-center gap-2 text-[13px]">
+              <div key={i.name} className="flex items-center gap-2 text-[16px]">
                 <span className="w-16 shrink-0 truncate text-slate-300">{i.name}</span>
                 <Spark pts={i.curve} up={(i.pct_chg || 0) >= 0} animate={animate} />
                 <b className={`w-16 shrink-0 text-right ${tone(i.pct_chg)}`}>{fmtPct(i.pct_chg)}</b>
@@ -328,7 +328,7 @@ export default function ScreenPage() {
                     fmt={(v) => `${v.toFixed(2)}亿`} />
                 </div>
               </div>
-              <p className="mt-2 text-[11px] text-slate-500">{sectorData.note} · 数据时间 {sectorData.generated_at}</p>
+              <p className="mt-2 text-[16px] text-slate-500">{sectorData.note} · 数据时间 {sectorData.generated_at}</p>
             </>
           )}
         </section>
@@ -356,7 +356,7 @@ export default function ScreenPage() {
                       pts={stockData.minute.map((m) => m.price)}
                       up={(stockData.flow?.pct_chg || 0) >= 0} /></div>
                   : <p className="py-8 text-center text-sm text-slate-400">分时暂无</p>}
-                <div className="text-[11px] text-slate-500">{stockData.flow_curve_note}</div>
+                <div className="text-[16px] text-slate-500">{stockData.flow_curve_note}</div>
               </div>
               <div>
                 <div className="text-xs text-slate-400">单子拆分净额（估算）</div>
@@ -382,7 +382,7 @@ export default function ScreenPage() {
               </div>
             </div>
           )}
-          <p className="mt-2 text-[11px] text-slate-500">{stockData?.note} · 数据时间 {stockData?.generated_at || ''}</p>
+          <p className="mt-2 text-[16px] text-slate-500">{stockData?.note} · 数据时间 {stockData?.generated_at || ''}</p>
         </section>
       )}
 
@@ -400,11 +400,11 @@ export default function ScreenPage() {
               }
             })}
             fmt={(v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`} />
-          <p className="mt-2 text-[11px] text-slate-500">{bloggers.note} · 数据时间 {bloggers.asof}</p>
+          <p className="mt-2 text-[16px] text-slate-500">{bloggers.note} · 数据时间 {bloggers.asof}</p>
         </section>
       )}
 
-      <p className="pb-4 pt-3 text-center text-[11px] text-slate-500">
+      <p className="pb-4 pt-3 text-center text-[16px] text-slate-500">
         主力净流入为算法估算、非真实账户 · 博主含未核实账号已降权标注 · 北向/概念资金暂无可靠源 ·
         {frame?.scope || pub?.scope} · 不构成投资建议
       </p>

@@ -59,13 +59,13 @@ export const TIP = {
   trigger: 'axis',
   backgroundColor: 'rgba(15,23,42,0.92)',
   borderWidth: 0,
-  textStyle: { color: '#f8fafc', fontSize: 12 },
+  textStyle: { color: '#f8fafc', fontSize: 16 },
   valueFormatter: (v) => (typeof v === 'number' ? v.toLocaleString('zh-CN') : v),
 }
 
 export const AXIS_STYLE = {
   axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
-  axisLabel: { color: '#94a3b8', fontSize: 11 },
+  axisLabel: { color: '#94a3b8', fontSize: 15 },
   splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
 }
 

@@ -44,10 +44,10 @@ export function AnimCard({ label, sub, children, onClick, className = '' }) {
       onClick={onClick}
       className={`glass relative overflow-hidden rounded-2xl p-3 text-left sm:p-4 ${onClick ? 'cursor-pointer transition hover:border-white/30' : ''} ${className}`}
     >
-      <div className="text-[11px] tracking-[0.12em] text-slate-400">{label}</div>
+      <div className="text-[16px] tracking-[0.12em] text-slate-400">{label}</div>
       {children}
-      {sub && <div className="mt-1 text-[11px] leading-relaxed text-slate-400">{sub}</div>}
-      {onClick && <div className="absolute right-3 top-3 text-[11px] text-slate-500">详情 ›</div>}
+      {sub && <div className="mt-1 text-[16px] leading-relaxed text-slate-400">{sub}</div>}
+      {onClick && <div className="absolute right-3 top-3 text-[16px] text-slate-500">详情 ›</div>}
     </Tag>
   )
 }
@@ -158,7 +158,7 @@ export function Tug({ up, down, animate = true }) {
       </div>
       <div className="mt-1 flex items-baseline justify-between font-extrabold">
         <span className="text-xl text-[#ff5a5a]">▲ <CountNum value={up} animate={animate} /></span>
-        <span className="text-[11px] font-normal text-slate-400">上涨 {total ? upPct.toFixed(1) : '—'}%</span>
+        <span className="text-[16px] font-normal text-slate-400">上涨 {total ? upPct.toFixed(1) : '—'}%</span>
         <span className="text-xl text-[#2fd67c]"><CountNum value={down} animate={animate} /> ▼</span>
       </div>
     </div>
@@ -189,8 +189,8 @@ export function HistBars({ histogram, animate = true }) {
             transition: animate ? 'height 1.3s cubic-bezier(.2,.9,.3,1)' : 'none',
           }}
           title={`${b.label} ${b.count} 家`}>
-          <i className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] not-italic text-slate-200">{b.count}</i>
-          <em className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] not-italic text-slate-500">{b.label}</em>
+          <i className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[14px] not-italic text-slate-200">{b.count}</i>
+          <em className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] not-italic text-slate-500">{b.label}</em>
         </div>
       ))}
     </div>
@@ -216,8 +216,8 @@ export function Steps({ tiers, animate = true }) {
             height: on ? `${18 + (t.streak / maxStreak) * 78}%` : '0%',
             transition: animate ? 'height 1.2s ease' : 'none',
           }}>
-          <i className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] not-italic text-slate-200">{t.count}家</i>
-          <em className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] not-italic text-slate-500">{t.streak}板</em>
+          <i className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[16px] not-italic text-slate-200">{t.count}家</i>
+          <em className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[14px] not-italic text-slate-500">{t.streak}板</em>
         </div>
       ))}
     </div>
@@ -284,7 +284,7 @@ export function Spark({ pts, up, animate = true, height = 24 }) {
     })
     return () => cancelAnimationFrame(id)
   }, [list.join(','), animate])
-  if (list.length < 2) return <span className="text-[11px] text-slate-500">曲线暂无</span>
+  if (list.length < 2) return <span className="text-[16px] text-slate-500">曲线暂无</span>
   const w = 88; const h = 26
   const min = Math.min(...list); const max = Math.max(...list); const span = max - min || 1
   const points = list.map((v, i) => `${(i / (list.length - 1)) * w},${h - 3 - ((v - min) / span) * (h - 6)}`).join(' ')
@@ -392,7 +392,7 @@ export function FunnelAnim({ stages, animate = true }) {
       {list.map((s, i) => {
         const pct = s.n ? Math.max(9, (Math.log10(s.n + 1) / Math.log10(max + 1)) * 100) : 4
         return (
-          <div key={s.label} className="flex items-center gap-2 text-[11px]">
+          <div key={s.label} className="flex items-center gap-2 text-[16px]">
             <span className="w-14 shrink-0 text-right text-slate-400">{s.label}</span>
             <div className="h-5 rounded-md" style={{
               width: on ? `${pct}%` : '0%',
@@ -424,7 +424,7 @@ export function HBars({ rows, animate = true, onPick, fmt = (v) => v }) {
         const Tag = onPick ? 'button' : 'div'
         return (
           <Tag key={r.label} onClick={onPick ? () => onPick(r) : undefined}
-            className={`flex w-full items-center gap-2 text-left text-[11px] ${onPick ? 'cursor-pointer hover:opacity-80' : ''}`}>
+            className={`flex w-full items-center gap-2 text-left text-[16px] ${onPick ? 'cursor-pointer hover:opacity-80' : ''}`}>
             <span className="w-20 shrink-0 truncate text-right text-slate-300" title={r.label}>{r.label}</span>
             <span className="h-4 rounded" style={{
               width: on ? `${Math.max(3, (Math.abs(r.n || 0) / max) * 52)}%` : '0%',
@@ -473,7 +473,7 @@ export function OrbitAI({ n = 0, animate = true }) {
       </div>
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
         <div className="text-2xl font-extrabold text-sky-200">AI</div>
-        <div className="text-[10px] text-slate-400">观察池 {n} 只</div>
+        <div className="text-[14px] text-slate-400">观察池 {n} 只</div>
       </div>
     </div>
   )

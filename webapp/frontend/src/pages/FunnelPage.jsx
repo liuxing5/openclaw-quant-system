@@ -25,7 +25,7 @@ function StepsFunnel({ steps }) {
         const w = v === null ? 4 : Math.max(4, Math.sqrt(v / max) * 100)
         return (
           <div key={i} className="grid grid-cols-[110px_1fr_auto] items-center gap-3 max-sm:grid-cols-[84px_1fr_auto]">
-            <div className="truncate text-[13px] text-slate-300" title={s.name}>{s.name}</div>
+            <div className="truncate text-[16px] text-slate-300" title={s.name}>{s.name}</div>
             <div className="h-6 overflow-hidden rounded-md bg-white/5">
               <div className="flex h-full items-center rounded-md bg-gradient-to-r from-sky-500/70 to-violet-500/70 px-2 text-xs font-semibold text-white transition-all"
                 style={{ width: `${w}%` }}>{s.pass || '—'}</div>
@@ -127,7 +127,7 @@ export default function FunnelPage() {
                   </div>
                   {s.backtest?.length ? (
                     <div className="mt-4 overflow-x-auto">
-                      <table className="w-full text-left text-xs text-slate-300">
+                      <table className="w-full text-left text-sm text-slate-300">
                         <thead><tr>{Object.keys(s.backtest[0]).map((h) => <th key={h} className="border-b border-white/10 px-2 py-1.5 text-slate-400">{h}</th>)}</tr></thead>
                         <tbody>{s.backtest.map((r, i) => <tr key={i}>{Object.values(r).map((v, j) => <td key={j} className="border-b border-white/5 px-2 py-1.5">{v}</td>)}</tr>)}</tbody>
                       </table>

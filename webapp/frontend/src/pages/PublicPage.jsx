@@ -108,9 +108,9 @@ function Empty() {
 
 function Section({ title, sub, children }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+    <section className="glass rounded-[28px] p-6 sm:p-7">
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="text-lg font-bold text-slate-50">{title}</h2>
+        <h2 className="text-xl font-extrabold tracking-tight text-slate-50">{title}</h2>
         {sub ? <span className="text-xs text-slate-400">{sub}</span> : null}
       </div>
       {children}
@@ -123,7 +123,7 @@ function Cta({ children, target = 'register_cta' }) {
     <Link
       to="/register"
       onClick={() => sendAnalytics('click', { target })}
-      className="inline-block rounded-xl bg-gradient-to-r from-brand-600 to-brand-500 px-7 py-3 text-base font-semibold text-white shadow-lg shadow-brand-600/30 transition hover:brightness-110"
+      className="inline-block rounded-[18px] bg-gradient-to-br from-sky-400 via-brand-500 to-violet-500 px-8 py-4 text-lg font-bold text-white shadow-[0_16px_38px_-10px_rgba(56,189,248,0.85),inset_0_1px_0_rgba(255,255,255,0.45)] transition hover:-translate-y-0.5 hover:brightness-110"
     >
       {children || '注册免费试用 →'}
     </Link>
@@ -176,7 +176,7 @@ function Hero({ radar, market }) {
   const grades = radar?.grade_counts || {}
   const senti = market?.sentiment || {}
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 sm:p-8">
+    <div className="glass relative overflow-hidden rounded-[36px] p-7 sm:p-10">
       <div className="pointer-events-none absolute -top-24 right-0 size-72 rounded-full bg-brand-500/20 blur-3xl" />
       <div className="relative">
         <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-rose-400/30 bg-rose-500/10 px-3 py-1 text-xs font-medium text-rose-300">
@@ -186,7 +186,7 @@ function Hero({ radar, market }) {
           </span>
           1–3 日短线强势股雷达 · 每日收盘定稿
         </div>
-        <h1 className="max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl">
+        <h1 className="display-title max-w-4xl text-[40px] font-black leading-[1.12] sm:text-[56px]">
           {radar?.scanned_cnt ? (
             <>
               昨天沪深两市评分池 {radar.scanned_cnt.toLocaleString('zh-CN')} 只股票，
@@ -198,7 +198,7 @@ function Hero({ radar, market }) {
             '沪深两市强势股，每日只留最强的几只'
           )}
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
           不是荐股喊单：六维评分逐只打分、三种价格模型自动匹配、入选后 1–3 日表现
           全程留痕验证。名单与完整分析注册后查看，本页数据全部真实可查。
         </p>
@@ -206,7 +206,7 @@ function Hero({ radar, market }) {
         <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
           {radar ? <Funnel radar={radar} /> : <Empty />}
           <div className="grid grid-cols-2 gap-3 self-start">
-            <div className="rounded-2xl bg-white/5 p-4">
+            <div className="glass rounded-[24px] p-5">
               <div className="text-xs text-slate-400">市场状态判定</div>
               <div className="mt-1 text-2xl font-extrabold text-amber-300">
                 {radar?.market_state || '—'}
@@ -215,19 +215,19 @@ function Hero({ radar, market }) {
                 {radar?.market_score != null ? `环境分 ${fmtNum(radar.market_score, 0)} / 100` : ''}
               </div>
             </div>
-            <div className="rounded-2xl bg-white/5 p-4">
+            <div className="glass rounded-[24px] p-5">
               <div className="text-xs text-slate-400">A 级强势股</div>
               <div className="mt-1 text-2xl font-extrabold text-rose-400">{grades.A ?? '—'} 只</div>
               <div className="text-xs text-slate-400">S 级 {grades.S ?? 0} 只 · 宁缺毋滥</div>
             </div>
-            <div className="rounded-2xl bg-white/5 p-4">
+            <div className="glass rounded-[24px] p-5">
               <div className="text-xs text-slate-400">今日市场情绪</div>
               <div className="mt-1 text-2xl font-extrabold text-slate-50">
                 {senti.score != null ? senti.score : '—'}
               </div>
               <div className="text-xs text-slate-400">{senti.level || ''} · 涨停 {market?.breadth?.limit_up ?? '—'} / 跌停 {market?.breadth?.limit_down ?? '—'}</div>
             </div>
-            <div className="rounded-2xl bg-white/5 p-4">
+            <div className="glass rounded-[24px] p-5">
               <div className="text-xs text-slate-400">封板率</div>
               <div className="mt-1 text-2xl font-extrabold text-slate-50">
                 {ratioPct(market?.breadth?.seal_rate, 0)}
@@ -285,7 +285,7 @@ function ScoringSection({ radar }) {
               <div className="w-20 shrink-0 text-slate-300">{d.name}</div>
               <div className="h-5 flex-1 overflow-hidden rounded bg-white/5">
                 <div
-                  className="flex h-full items-center justify-end rounded bg-gradient-to-r from-brand-600 to-brand-400 pr-2 text-[11px] font-bold text-white"
+                  className="flex h-full items-center justify-end rounded bg-gradient-to-r from-brand-600 to-brand-400 pr-2 text-[16px] font-bold text-white"
                   style={{ width: `${(d.weight / 20) * 100}%` }}
                 >
                   {d.weight} 分
@@ -299,7 +299,7 @@ function ScoringSection({ radar }) {
           {MODELS.map((m) => (
             <div key={m.key} className="rounded-xl bg-white/5 p-3">
               <div className="text-sm font-semibold text-slate-100">{m.name}</div>
-              <div className="mt-0.5 text-[11px] leading-snug text-slate-400">{m.desc}</div>
+              <div className="mt-0.5 text-[16px] leading-snug text-slate-400">{m.desc}</div>
               <div className="mt-2 text-lg font-extrabold text-amber-300">
                 {models[m.key] ?? '—'} <span className="text-xs font-normal text-slate-400">只入选</span>
               </div>
@@ -384,7 +384,7 @@ function HistorySection({ history }) {
           const h = v == null ? 0 : Math.max(6, (Math.abs(v) / maxAbs) * 64)
           return (
             <div key={it.trade_date} className="flex flex-1 flex-col items-center">
-              <div className={`text-[10px] font-semibold ${pctTone(v)}`}>
+              <div className={`text-[14px] font-semibold ${pctTone(v)}`}>
                 {v == null ? '待回填' : signedRatio(v, 1)}
               </div>
               <div className="flex h-[72px] w-full flex-col justify-end">
@@ -398,8 +398,8 @@ function HistorySection({ history }) {
                   <div className="w-full rounded-b bg-emerald-500/80" style={{ height: `${h}px` }} />
                 ) : null}
               </div>
-              <div className="mt-1 text-[10px] text-slate-500">{it.trade_date?.slice(5)}</div>
-              <div className="text-[10px] text-slate-500">
+              <div className="mt-1 text-[14px] text-slate-500">{it.trade_date?.slice(5)}</div>
+              <div className="text-[14px] text-slate-500">
                 {it.win1 != null ? `胜率${ratioPct(it.win1, 0)}` : it.market_state || ''}
               </div>
             </div>
@@ -504,7 +504,7 @@ function AiSection({ market, radar }) {
               </li>
             ))}
           </ul>
-          <p className="mt-4 border-t border-white/5 pt-3 text-[11px] text-slate-500">{c.note}</p>
+          <p className="mt-4 border-t border-white/5 pt-3 text-[16px] text-slate-500">{c.note}</p>
         </div>
       ))}
     </div>
@@ -537,12 +537,12 @@ function MarketSection({ market }) {
           <div className="flex items-end gap-1">
             {hist.map((h) => (
               <div key={h.label} className="flex flex-1 flex-col items-center gap-1">
-                <div className="text-[10px] text-slate-400">{h.count}</div>
+                <div className="text-[14px] text-slate-400">{h.count}</div>
                 <div
                   className={`w-full rounded-t ${h.label.startsWith('跌') || h.label === '平盘' ? 'bg-emerald-500/60' : 'bg-rose-500/70'}`}
                   style={{ height: `${Math.max(4, ((h.count || 0) / maxHist) * 64)}px` }}
                 />
-                <div className="text-[10px] leading-tight text-slate-500">{h.label}</div>
+                <div className="text-[14px] leading-tight text-slate-500">{h.label}</div>
               </div>
             ))}
           </div>
@@ -571,7 +571,7 @@ function StrategySection({ strategies, radar }) {
           <div key={s.label} className="rounded-xl bg-white/5 px-4 py-3">
             <div className="text-xs text-slate-400">{s.label}</div>
             <div className="mt-1 text-2xl font-extrabold text-slate-50">{s.value}</div>
-            <div className="text-[11px] text-slate-500">{s.sub}</div>
+            <div className="text-[16px] text-slate-500">{s.sub}</div>
           </div>
         ))}
       </div>

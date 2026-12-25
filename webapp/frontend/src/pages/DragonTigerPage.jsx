@@ -69,9 +69,9 @@ const seatOf = (s) => ({
 function DetailTable({ rows, navigate }) {
   return (
     <div className="mt-3 overflow-x-auto thin-scroll">
-      <table className="w-full min-w-[900px] text-xs">
+      <table className="w-full min-w-[900px] text-sm">
         <thead>
-          <tr className="text-left text-[11px] text-slate-400">
+          <tr className="text-left text-[16px] text-slate-400">
             <th className="pb-1.5 font-medium">日期</th>
             <th className="pb-1.5 font-medium">代码</th>
             <th className="pb-1.5 font-medium">名称</th>
@@ -106,7 +106,7 @@ function DetailTable({ rows, navigate }) {
                 {r.isInst ? (
                   <Badge tone="blue">机构专用</Badge>
                 ) : (
-                  <span className="text-[11px] text-slate-400">游资席位</span>
+                  <span className="text-[16px] text-slate-400">游资席位</span>
                 )}
               </td>
             </tr>
@@ -134,20 +134,20 @@ function SeatPanel({ seats }) {
         data: ['买入额', '卖出额', '净额'],
         top: 0,
         right: 4,
-        textStyle: { color: '#94a3b8', fontSize: 11 },
+        textStyle: { color: '#94a3b8', fontSize: 15 },
         itemWidth: 12,
         itemHeight: 8,
       },
       grid: { left: 8, right: 24, top: 28, bottom: 8, containLabel: true },
       xAxis: {
         type: 'value',
-        axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => fmtAmount(v) },
+        axisLabel: { color: '#94a3b8', fontSize: 14, formatter: (v) => fmtAmount(v) },
         splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
       },
       yAxis: {
         type: 'category',
         data: chartRows.map((s) => s.name),
-        axisLabel: { color: '#94a3b8', fontSize: 10, width: 150, overflow: 'truncate' },
+        axisLabel: { color: '#94a3b8', fontSize: 14, width: 150, overflow: 'truncate' },
         axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
       },
       series: [
@@ -185,9 +185,9 @@ function SeatPanel({ seats }) {
     <div className="space-y-3">
       <Chart option={option} height={320} />
       <div className="overflow-x-auto thin-scroll">
-        <table className="w-full min-w-[640px] text-xs">
+        <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="text-left text-[11px] text-slate-400">
+            <tr className="text-left text-[16px] text-slate-400">
               <th className="pb-1.5 font-medium">#</th>
               <th className="pb-1.5 font-medium">个股 / 席位</th>
               <th className="pb-1.5 text-right font-medium">买入额</th>

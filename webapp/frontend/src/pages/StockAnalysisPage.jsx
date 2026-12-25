@@ -309,7 +309,7 @@ function KLinePanel({ bars, levels, overlay = 'support' }) {
         data: ['MA5', 'MA10', 'MA20', 'MA60'],
         top: 0,
         right: 8,
-        textStyle: { color: '#94a3b8', fontSize: 11 },
+        textStyle: { color: '#94a3b8', fontSize: 15 },
         itemWidth: 14,
         itemHeight: 8,
       },
@@ -332,21 +332,21 @@ function KLinePanel({ bars, levels, overlay = 'support' }) {
           data: dates,
           boundaryGap: true,
           axisLine: { lineStyle: { color: 'rgba(148,163,184,0.35)' } },
-          axisLabel: { color: '#94a3b8', fontSize: 10 },
+          axisLabel: { color: '#94a3b8', fontSize: 14 },
           axisTick: { show: false },
         },
       ],
       yAxis: [
         {
           scale: true,
-          axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => Number(v).toLocaleString('zh-CN') },
+          axisLabel: { color: '#94a3b8', fontSize: 14, formatter: (v) => Number(v).toLocaleString('zh-CN') },
           splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } },
         },
         {
           gridIndex: 1,
           scale: true,
           splitNumber: 2,
-          axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => fmtVol(v) },
+          axisLabel: { color: '#94a3b8', fontSize: 14, formatter: (v) => fmtVol(v) },
           splitLine: { show: false },
         },
       ],
@@ -360,7 +360,7 @@ function KLinePanel({ bars, levels, overlay = 'support' }) {
           borderColor: 'rgba(148,163,184,0.3)',
           fillerColor: 'rgba(99,102,241,0.12)',
           handleStyle: { color: ACCENT },
-          textStyle: { color: '#94a3b8', fontSize: 10 },
+          textStyle: { color: '#94a3b8', fontSize: 14 },
         },
       ],
       series: [
@@ -395,7 +395,7 @@ function KLinePanel({ bars, levels, overlay = 'support' }) {
             silent: true,
             symbol: 'none',
             animation: false,
-            label: { color: '#94a3b8', fontSize: 10, formatter: '{b}' },
+            label: { color: '#94a3b8', fontSize: 14, formatter: '{b}' },
             lineStyle: { type: 'dashed', width: 1, color: 'rgba(148,163,184,0.7)' },
             data: levelLines(levels, overlay).map((x) => ({
               yAxis: x.value,
@@ -417,7 +417,7 @@ function KLinePanel({ bars, levels, overlay = 'support' }) {
 function MetricTile({ label, value, tone = null }) {
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-2 dark:border-slate-700 dark:bg-slate-800/50">
-      <p className="text-[10px] text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="text-[14px] text-slate-500 dark:text-slate-400">{label}</p>
       <p className={`mt-0.5 truncate text-sm font-semibold tabular-nums ${tone || 'text-slate-800 dark:text-slate-100'}`}>
         {value}
       </p>
@@ -736,7 +736,7 @@ function StockDetailView({ symbol }) {
         {alertOpen ? (
           <form onSubmit={saveAlert} className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
             <label className="block">
-              <span className="mb-1 block text-[11px] text-slate-500">提醒类型</span>
+              <span className="mb-1 block text-[16px] text-slate-500">提醒类型</span>
               <select
                 value={alertType}
                 onChange={(e) => setAlertType(e.target.value)}
@@ -747,7 +747,7 @@ function StockDetailView({ symbol }) {
               </select>
             </label>
             <label className="block">
-              <span className="mb-1 block text-[11px] text-slate-500">触发价（元）</span>
+              <span className="mb-1 block text-[16px] text-slate-500">触发价（元）</span>
               <input
                 type="number"
                 step="0.01"
@@ -760,7 +760,7 @@ function StockDetailView({ symbol }) {
             <Button size="sm" type="submit" loading={savingAlert}>
               创建提醒
             </Button>
-            <span className="text-[11px] text-slate-400">触发记录在「持仓提醒」页查看</span>
+            <span className="text-[16px] text-slate-400">触发记录在「持仓提醒」页查看</span>
           </form>
         ) : null}
       </Card>
@@ -794,7 +794,7 @@ function StockDetailView({ symbol }) {
                 value={overlay}
                 onChange={setOverlay}
               />
-              <span className="text-[11px] text-slate-400">最近 {bars.length} 个交易日 · 实时价已追加为最后一根</span>
+              <span className="text-[16px] text-slate-400">最近 {bars.length} 个交易日 · 实时价已追加为最后一根</span>
             </div>
             <KLinePanel bars={chartBars} levels={levels} overlay={overlay} />
             <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -805,7 +805,7 @@ function StockDetailView({ symbol }) {
                 { label: '20 日区间', value: levels ? `${fmtNum(levels.low20, 2)} - ${fmtNum(levels.high20, 2)}` : '—' },
               ].map((x) => (
                 <div key={x.label} className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/50">
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400">{x.label}</p>
+                  <p className="text-[14px] text-slate-500 dark:text-slate-400">{x.label}</p>
                   <p
                     className={`mt-0.5 text-sm font-semibold tabular-nums ${
                       x.tone === 'rose'
@@ -820,13 +820,13 @@ function StockDetailView({ symbol }) {
                     {typeof x.value === 'number' ? fmtNum(x.value, 2) : x.value ?? '—'}
                   </p>
                   {typeof x.value === 'number' && price ? (
-                    <p className={`text-[10px] tabular-nums ${pctTone(x.value - price)}`}>{fmtPct(((x.value / price) - 1) * 100)}</p>
+                    <p className={`text-[14px] tabular-nums ${pctTone(x.value - price)}`}>{fmtPct(((x.value / price) - 1) * 100)}</p>
                   ) : null}
                 </div>
               ))}
             </div>
           </AsyncBlock>
-          <div className="mt-2 flex items-center justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="mt-2 flex items-center justify-between gap-3 text-[16px] text-slate-500 dark:text-slate-400">
             <span>红涨绿跌 · 滚轮缩放，拖拽平移</span>
             <span className="flex items-center gap-2">
               区间涨跌
@@ -845,13 +845,13 @@ function StockDetailView({ symbol }) {
           <Sparkline points={spark} height={96} className="mt-3 w-full" />
           <div className="mt-3 grid grid-cols-2 gap-2 text-center">
             <div className="rounded-lg bg-slate-50 py-2 dark:bg-slate-800/60">
-              <p className="text-[10px] text-slate-400">52 周最高</p>
+              <p className="text-[14px] text-slate-400">52 周最高</p>
               <p className="text-sm font-semibold tabular-nums text-rose-600 dark:text-rose-400">
                 {Number.isFinite(high52) ? fmtNum(high52, 2) : '—'}
               </p>
             </div>
             <div className="rounded-lg bg-slate-50 py-2 dark:bg-slate-800/60">
-              <p className="text-[10px] text-slate-400">52 周最低</p>
+              <p className="text-[14px] text-slate-400">52 周最低</p>
               <p className="text-sm font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                 {Number.isFinite(low52) ? fmtNum(low52, 2) : '—'}
               </p>
@@ -954,7 +954,7 @@ function StockDetailView({ symbol }) {
             <MetricTile key={x.label} label={x.label} value={x.value} tone={x.tone} />
           ))}
         </div>
-        <p className="mt-2 text-[10px] text-slate-400">
+        <p className="mt-2 text-[14px] text-slate-400">
           数据日 {techQ.data?.trade_date || '—'} · 取最近 {techQ.data?.bars || 0} 根日线；技术信号只作研究参考。
         </p>
       </Card>
@@ -984,20 +984,20 @@ function StockDetailView({ symbol }) {
               <div key={row.key} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/50">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">{row.label}</span>
-                  <span className="text-[10px] text-slate-400">{x?.last_time ? String(x.last_time).slice(0, 12) : row.bars}</span>
+                  <span className="text-[14px] text-slate-400">{x?.last_time ? String(x.last_time).slice(0, 12) : row.bars}</span>
                 </div>
                 <p className="mt-1 text-sm font-medium text-slate-800 dark:text-slate-100">{c?.trend_type || '—'}</p>
                 <p className={`mt-0.5 text-xs font-medium ${point.startsWith('买') ? 'text-rose-500' : point.startsWith('卖') ? 'text-emerald-500' : 'text-slate-400'}`}>
                   {point}
                 </p>
-                <p className="mt-1 text-[10px] text-slate-400">
+                <p className="mt-1 text-[14px] text-slate-400">
                   {c ? `${fmtNum(c.segment_count, 0)} 段 / ${fmtNum(c.pivot_count, 0)} 中枢 / ${fmtNum(c.stroke_count, 0)} 笔` : '数据不足'}
                 </p>
               </div>
             )
           })}
         </div>
-        <p className="mt-2 text-[10px] text-slate-400">{multiQ.data?.note || '分钟数据按需从腾讯 K 线接口拉取，不落全市场表。'}</p>
+        <p className="mt-2 text-[14px] text-slate-400">{multiQ.data?.note || '分钟数据按需从腾讯 K 线接口拉取，不落全市场表。'}</p>
       </Card>
 
       {/* AI 量价推演 */}
@@ -1009,7 +1009,7 @@ function StockDetailView({ symbol }) {
         />
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <label className="block">
-            <span className="mb-1 block text-[11px] text-slate-500 dark:text-slate-400">目标价格（可空，默认取最近阻力）</span>
+            <span className="mb-1 block text-[16px] text-slate-500 dark:text-slate-400">目标价格（可空，默认取最近阻力）</span>
             <input
               type="number"
               step="0.01"
@@ -1022,22 +1022,22 @@ function StockDetailView({ symbol }) {
           <Button loading={projLoading} onClick={runProjection}>
             开始推演
           </Button>
-          <span className="text-[11px] text-slate-400">当前价 {fmtNum(price, 2)} · {proj ? `数据日 ${proj.trade_date}${proj.data_note ? ` · ${proj.data_note}` : ''} · ${proj.horizon || ''}` : '点击开始'}</span>
+          <span className="text-[16px] text-slate-400">当前价 {fmtNum(price, 2)} · {proj ? `数据日 ${proj.trade_date}${proj.data_note ? ` · ${proj.data_note}` : ''} · ${proj.horizon || ''}` : '点击开始'}</span>
         </div>
 
         {proj ? (
           <div className="mt-4 grid gap-4 lg:grid-cols-3">
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-              <p className="text-[11px] text-slate-500">目标价 / 上行空间</p>
+              <p className="text-[16px] text-slate-500">目标价 / 上行空间</p>
               <p className="mt-1 text-xl font-semibold tabular-nums text-rose-500">{fmtNum(proj.target, 2)}</p>
-              <p className="text-[11px] text-slate-400">{fmtPct(proj.upside_pct)} · 止损 {fmtNum(proj.stop, 2)}（{fmtPct(proj.downside_pct)}）</p>
+              <p className="text-[16px] text-slate-400">{fmtPct(proj.upside_pct)} · 止损 {fmtNum(proj.stop, 2)}（{fmtPct(proj.downside_pct)}）</p>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                 <div className="h-full rounded-full bg-brand-500" style={{ width: `${proj.probability}%` }} />
               </div>
-              <p className="mt-1 text-[10px] text-slate-400">趋势分 {fmtNum(proj.trend_score, 0)} · 量比 {fmtNum(proj.volume_ratio, 2)}（{proj.volume_date || ''}，带方向信号 {fmtNum(proj.volume_signal, 2)}）· ATR {fmtNum(proj.atr14, 2)} · 5日动量 {proj.momentum_5d_pct ?? '—'}%</p>
+              <p className="mt-1 text-[14px] text-slate-400">趋势分 {fmtNum(proj.trend_score, 0)} · 量比 {fmtNum(proj.volume_ratio, 2)}（{proj.volume_date || ''}，带方向信号 {fmtNum(proj.volume_signal, 2)}）· ATR {fmtNum(proj.atr14, 2)} · 5日动量 {proj.momentum_5d_pct ?? '—'}%</p>
             </div>
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
-              <p className="mb-2 text-[11px] text-slate-500">推演路径</p>
+              <p className="mb-2 text-[16px] text-slate-500">推演路径</p>
               <ol className="space-y-1.5">
                 {proj.path.map((x) => (
                   <li key={x.label} className="flex items-center justify-between gap-2 text-xs">
@@ -1051,7 +1051,7 @@ function StockDetailView({ symbol }) {
             <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
               {(proj.scenarios || []).length ? (
                 <div className="mb-3 space-y-1.5">
-                  <p className="text-[11px] text-slate-500">三情景（权重为规则打分，非历史概率）</p>
+                  <p className="text-[16px] text-slate-500">三情景（权重为规则打分，非历史概率）</p>
                   {proj.scenarios.map((sc) => (
                     <div key={sc.name} className="flex items-center justify-between gap-2 text-xs">
                       <span className="text-slate-600 dark:text-slate-300">{sc.name}</span>
@@ -1061,10 +1061,10 @@ function StockDetailView({ symbol }) {
                   ))}
                 </div>
               ) : null}
-              <p className="mb-2 text-[11px] text-slate-500">触发条件</p>
+              <p className="mb-2 text-[16px] text-slate-500">触发条件</p>
               <ul className="space-y-2">
                 {proj.triggers.map((t, i) => (
-                  <li key={i} className="text-xs leading-5">
+                  <li key={i} className="text-xs leading-7">
                     <p className={t.tone === 'up' ? 'text-rose-500' : 'text-emerald-500'}>{t.condition}</p>
                     <p className="text-slate-400">{t.action}{t.status ? ` · ${t.status}` : ''}</p>
                   </li>
@@ -1073,7 +1073,7 @@ function StockDetailView({ symbol }) {
             </div>
           </div>
         ) : null}
-        <p className="mt-3 text-[10px] text-slate-400">{proj?.disclaimer || '数据仅供研究参考，不构成投资建议。'}</p>
+        <p className="mt-3 text-[14px] text-slate-400">{proj?.disclaimer || '数据仅供研究参考，不构成投资建议。'}</p>
       </Card>
     </div>
   )

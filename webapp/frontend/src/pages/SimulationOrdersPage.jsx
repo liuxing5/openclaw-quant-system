@@ -143,8 +143,8 @@ export default function SimulationOrdersPage() {
             <EmptyState text="暂无委托记录" hint="到「模拟账户」页下一笔市价单试试" />
           ) : (
             <div className="mt-3 overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-[11px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 text-[16px] text-slate-500 dark:bg-slate-900 dark:text-slate-400">
                   <tr>
                     <th className="px-3 py-2">时间</th>
                     <th className="px-3 py-2">标的</th>
@@ -166,7 +166,7 @@ export default function SimulationOrdersPage() {
                       </td>
                       <td className="px-3 py-1.5">
                         <span className="text-slate-700 dark:text-slate-200">{o.stock_name || o.ts_code}</span>
-                        <span className="ml-1 font-mono text-[10px] text-slate-400">{o.ts_code}</span>
+                        <span className="ml-1 font-mono text-[14px] text-slate-400">{o.ts_code}</span>
                       </td>
                       <td className={`px-3 py-1.5 ${o.side === 'buy' ? 'text-rose-500' : 'text-emerald-500'}`}>
                         {o.side === 'buy' ? '买入' : '卖出'}
@@ -179,7 +179,7 @@ export default function SimulationOrdersPage() {
                       <td className="px-3 py-1.5">
                         <Badge tone={STATUS_TONE[o.status] || 'slate'}>{STATUS_TEXT[o.status] || o.status}</Badge>
                         {o.status === 'rejected' && o.reason ? (
-                          <p className="mt-0.5 max-w-40 truncate text-[10px] text-rose-400" title={o.reason}>
+                          <p className="mt-0.5 max-w-40 truncate text-[14px] text-rose-400" title={o.reason}>
                             {o.reason}
                           </p>
                         ) : null}
@@ -190,7 +190,7 @@ export default function SimulationOrdersPage() {
                             撤单
                           </Button>
                         ) : (
-                          <span className="text-[10px] text-slate-300 dark:text-slate-600">—</span>
+                          <span className="text-[14px] text-slate-300 dark:text-slate-600">—</span>
                         )}
                       </td>
                     </tr>

@@ -273,8 +273,8 @@ export default function PageHero({ kind, title }) {
     <section className={`mb-4 ${animate ? '' : 'anim-paused'}`}>
       <div className="mb-2 flex items-center gap-3">
         <span className="text-sm font-semibold text-slate-200">{title || '一目了然'}</span>
-        <span className="text-[11px] text-slate-500">动画总览 · 下方为详情</span>
-        <button className="glass ml-auto rounded-full px-3 py-1 text-[11px] text-slate-300"
+        <span className="text-[16px] text-slate-500">动画总览 · 下方为详情</span>
+        <button className="glass ml-auto rounded-full px-3 py-1 text-[16px] text-slate-300"
           onClick={() => setAnimate(!animate)}>{animate ? '暂停动画' : '开启动画'}</button>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">{cards}</div>

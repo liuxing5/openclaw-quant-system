@@ -69,7 +69,7 @@ function WeightBar({ value, max }) {
       <div className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
         <div className="h-full rounded-full bg-brand-500 dark:bg-brand-400" style={{ width: `${w}%` }} />
       </div>
-      <span className="tabular-nums text-[11px] text-slate-500 dark:text-slate-400">{fmtWeight(n)}</span>
+      <span className="tabular-nums text-[16px] text-slate-500 dark:text-slate-400">{fmtWeight(n)}</span>
     </div>
   )
 }
@@ -156,7 +156,7 @@ export default function IndexComponentsPage() {
                   <span className="ml-2 text-sm">{fmtPct(active?.pct_chg)}</span>
                 </p>
               </div>
-              <div className="flex flex-wrap gap-x-5 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-[16px] text-slate-500 dark:text-slate-400">
                 <span>今开 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(active?.open, 2)}</b></span>
                 <span>最高 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(active?.high, 2)}</b></span>
                 <span>最低 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(active?.low, 2)}</b></span>
@@ -174,7 +174,7 @@ export default function IndexComponentsPage() {
             </div>
 
             {approx ? (
-              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[16px] leading-relaxed text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
                 {meta?.note ||
                   meta?.description ||
                   '本列表按成分股总市值从大到小取前 N 只近似生成，非指数公司官方成分名单；权重为市值占比估算值，与官方权重可能存在差异，仅供建模与研究参考。'}
@@ -206,9 +206,9 @@ export default function IndexComponentsPage() {
               emptyHint={`本地未采集 ${code} 的成分股，或当前页无记录`}
             >
               <div className="max-h-[560px] overflow-x-auto overflow-y-auto thin-scroll">
-                <table className="w-full min-w-[640px] text-xs">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead>
-                    <tr className="text-left text-[11px] text-slate-400">
+                    <tr className="text-left text-[16px] text-slate-400">
                       <th className="sticky top-0 z-10 border-b border-slate-200 bg-white py-2 pr-3 font-medium dark:border-slate-700 dark:bg-slate-900">
                         代码
                       </th>

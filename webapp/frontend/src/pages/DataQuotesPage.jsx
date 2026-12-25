@@ -144,7 +144,7 @@ function SortTh({ col, sort, order, onSort }) {
         }`}
       >
         {col.label}
-        <span className="text-[10px]">{active ? (order === 'desc' ? '↓' : '↑') : '⇅'}</span>
+        <span className="text-[14px]">{active ? (order === 'desc' ? '↓' : '↑') : '⇅'}</span>
       </button>
     </th>
   )
@@ -209,7 +209,7 @@ export default function DataQuotesPage() {
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {tradeDate ? <Badge tone="blue">数据日 {fmtDate(tradeDate)}</Badge> : null}
-          {loading && data ? <span className="text-[11px] text-slate-400">刷新中…</span> : null}
+          {loading && data ? <span className="text-[16px] text-slate-400">刷新中…</span> : null}
         </div>
       }
     >
@@ -258,7 +258,7 @@ export default function DataQuotesPage() {
             options={PAGE_SIZES.map((s) => ({ value: s, label: `每页 ${s} 条` }))}
             aria-label="每页条数"
           />
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[16px] text-slate-400">
             共 {total.toLocaleString('zh-CN')} 条
             {q ? ` · 关键词「${q}」` : ''}
             {market ? ` · ${market}` : ''}
@@ -267,7 +267,7 @@ export default function DataQuotesPage() {
 
         {/* 返回的 columns 元信息：让人一眼看到服务端实际下发了哪些字段 */}
         {metaCols && metaCols.length ? (
-          <p className="mt-2 truncate text-[11px] text-slate-400" title={metaCols.join(', ')}>
+          <p className="mt-2 truncate text-[16px] text-slate-400" title={metaCols.join(', ')}>
             返回字段 {metaCols.length} 列：{metaCols.slice(0, 12).join('、')}
             {metaCols.length > 12 ? ' …' : ''}
           </p>
@@ -295,7 +295,7 @@ export default function DataQuotesPage() {
             emptyHint={q || market ? '换个关键词或市场试试，也可清空筛选' : '本地尚未采集该批日行情'}
           >
             <div className="max-h-[600px] overflow-x-auto overflow-y-auto thin-scroll">
-              <table className="w-full min-w-[900px] text-xs">
+              <table className="w-full min-w-[900px] text-sm">
                 <thead>
                   <tr>
                     {cols.map((c) => (

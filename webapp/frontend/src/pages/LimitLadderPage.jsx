@@ -150,13 +150,13 @@ function LevelBar({ levels, maxLevel, maxCount }) {
         const pct = maxCount > 0 ? Math.max(lv.count > 0 ? 2 : 0, (lv.count / maxCount) * 100) : 0
         return (
           <div key={lv.level} className="flex items-center gap-2">
-            <span className="w-11 shrink-0 text-right text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <span className="w-11 shrink-0 text-right text-[16px] font-medium text-slate-500 dark:text-slate-400">
               {lv.level <= 1 ? '首板' : `${lv.level}板`}
             </span>
             <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
               <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: color }} />
             </div>
-            <span className="w-8 shrink-0 text-right text-[11px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+            <span className="w-8 shrink-0 text-right text-[16px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
               {lv.count}
             </span>
           </div>
@@ -175,21 +175,21 @@ function MemberCard({ m, fields, onOpen, mode = 'limit_up' }) {
       title={`${m.name} ${m.code} · ${m.board}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-[13px] font-medium text-slate-800 group-hover:text-rose-600 dark:text-slate-100 dark:group-hover:text-rose-300">
+        <span className="min-w-0 truncate text-[16px] font-medium text-slate-800 group-hover:text-rose-600 dark:text-slate-100 dark:group-hover:text-rose-300">
           {m.name}
         </span>
         <Badge tone={mode === 'limit_up' ? 'rose' : mode === 'limit_down' ? 'emerald' : 'amber'} className="shrink-0">
           {mode === 'limit_up' ? `${m.level}板` : m.status || '名单'}
         </Badge>
       </div>
-      <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-slate-400 dark:text-slate-500">
+      <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[14px] text-slate-400 dark:text-slate-500">
         <span className="tabular-nums">{baseCode(m.code)}</span>
         <span>{m.board}</span>
         {m.status ? <span>{m.status}</span> : null}
         {m.is_broken ? <span className="text-amber-500">炸板</span> : null}
         {m.is_st ? <span className="text-amber-500">ST</span> : null}
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[16px]">
         <span className={`font-semibold tabular-nums ${pctTone(m.pct_chg)}`}>{fmtPct(m.pct_chg)}</span>
         <span className="tabular-nums text-slate-500 dark:text-slate-400">收 {fmtNum(m.close, 2)}</span>
         {fields.time ? (
@@ -234,7 +234,7 @@ function TierCard({ tier, maxLevel, maxCount, fields, onOpen, mode = 'limit_up' 
           )}
         </div>
         <div className="min-w-24 flex-1">
-          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+          <div className="flex items-center justify-between gap-2 text-[16px] text-slate-400">
             <span>
               {isUp
                 ? `${tier.level <= 1 ? '今日涨停（首板）' : '昨日连板晋级'}${tier.level === maxLevel && tier.level > 1 ? ' · 空间板' : ''}`
@@ -338,7 +338,7 @@ export default function LimitLadderPage() {
       }
       actions={
         <div className="flex items-center gap-2">
-          <span className="hidden text-[11px] text-slate-400 sm:inline">每 60 秒自动刷新</span>
+          <span className="hidden text-[16px] text-slate-400 sm:inline">每 60 秒自动刷新</span>
           <Button variant="secondary" size="sm" onClick={reload} loading={loading && !!data}>
             立即刷新
           </Button>
@@ -357,7 +357,7 @@ export default function LimitLadderPage() {
               setBoard('')
             }}
           />
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[16px] text-slate-400">
             {mode === 'limit_up' ? '按连板高度分层' : mode === 'limit_down' ? '跌停名单' : mode === 'broken' ? '炸板（触板后打开）' : '断板（昨日涨停今日未封）'}
           </span>
         </Card>
@@ -397,7 +397,7 @@ export default function LimitLadderPage() {
                   <div className="mt-3 space-y-3">
                     {mode === 'limit_up' ? (
                       <div>
-                        <p className="mb-1 text-[11px] text-slate-400">最低板数</p>
+                        <p className="mb-1 text-[16px] text-slate-400">最低板数</p>
                         <Select
                           className="w-full"
                           value={minLevel}
@@ -407,7 +407,7 @@ export default function LimitLadderPage() {
                       </div>
                     ) : null}
                     <div>
-                      <p className="mb-1 text-[11px] text-slate-400">板块</p>
+                      <p className="mb-1 text-[16px] text-slate-400">板块</p>
                       <Tabs tabs={BOARD_TABS} value={board} onChange={setBoard} />
                     </div>
                   </div>

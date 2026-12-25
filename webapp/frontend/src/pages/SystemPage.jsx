@@ -78,7 +78,7 @@ function EntryTile({ title, desc, to, unit, state, meta }) {
           <p className="text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
             {state.value}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">{unit}</p>
+          <p className="mt-0.5 text-[16px] text-slate-400 dark:text-slate-500">{unit}</p>
           <div className="mt-1.5">
             <MetaBadges meta={meta} localLabel="本地单用户" />
           </div>
@@ -110,9 +110,9 @@ function RecentLogs({ logs }) {
         emptyHint="登录、改配置、回复反馈等动作会在这里留痕"
       >
         <div className="mt-3 overflow-x-auto thin-scroll">
-          <table className="w-full min-w-[560px] text-xs">
+          <table className="w-full min-w-[560px] text-sm">
             <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-              <tr className="text-left text-[11px] text-slate-400">
+              <tr className="text-left text-[16px] text-slate-400">
                 <th className="pb-1.5 font-medium">时间</th>
                 <th className="pb-1.5 font-medium">操作者</th>
                 <th className="pb-1.5 font-medium">动作</th>
@@ -208,7 +208,7 @@ function HealthPanel({ monitor }) {
           {sources.slice(0, 6).map((s, i) => (
             <li
               key={pick(s, ['id', 'code', 'name'], `src-${i}`)}
-              className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-slate-50/60 px-2 py-1.5 text-[11px] dark:border-slate-800 dark:bg-slate-800/50"
+              className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-slate-50/60 px-2 py-1.5 text-[16px] dark:border-slate-800 dark:bg-slate-800/50"
             >
               <span className="min-w-0 truncate">
                 <span

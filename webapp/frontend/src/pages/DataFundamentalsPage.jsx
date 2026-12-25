@@ -124,7 +124,7 @@ function SortTh({ col, sort, order, onSort }) {
         }`}
       >
         {col.label}
-        <span className="text-[10px]">{active ? (order === 'desc' ? '↓' : '↑') : '⇅'}</span>
+        <span className="text-[14px]">{active ? (order === 'desc' ? '↓' : '↑') : '⇅'}</span>
       </button>
     </th>
   )
@@ -188,7 +188,7 @@ export default function DataFundamentalsPage() {
           <TextLink to="/finance/statements">财务报表 →</TextLink>
           <TextLink to="/finance/indicators">财务指标 →</TextLink>
           {reportDate ? <Badge tone="blue">报告期 {fmtDate(reportDate)}</Badge> : null}
-          {loading && data ? <span className="text-[11px] text-slate-400">刷新中…</span> : null}
+          {loading && data ? <span className="text-[16px] text-slate-400">刷新中…</span> : null}
         </div>
       }
     >
@@ -223,13 +223,13 @@ export default function DataFundamentalsPage() {
             options={PAGE_SIZES.map((s) => ({ value: s, label: `每页 ${s} 条` }))}
             aria-label="每页条数"
           />
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[16px] text-slate-400">
             共 {total.toLocaleString('zh-CN')} 条
             {q ? ` · 关键词「${q}」` : ''}
           </span>
         </div>
         {metaCols && metaCols.length ? (
-          <p className="mt-2 truncate text-[11px] text-slate-400" title={metaCols.join(', ')}>
+          <p className="mt-2 truncate text-[16px] text-slate-400" title={metaCols.join(', ')}>
             返回字段 {metaCols.length} 列：{metaCols.slice(0, 12).join('、')}
             {metaCols.length > 12 ? ' …' : ''}
           </p>
@@ -257,7 +257,7 @@ export default function DataFundamentalsPage() {
             emptyHint={q ? '换个关键词试试，或清空搜索' : '本地尚未采集该批 stock_fundamentals'}
           >
             <div className="max-h-[600px] overflow-x-auto overflow-y-auto thin-scroll">
-              <table className="w-full min-w-[1000px] text-xs">
+              <table className="w-full min-w-[1000px] text-sm">
                 <thead>
                   <tr>
                     {cols.map((c) => (

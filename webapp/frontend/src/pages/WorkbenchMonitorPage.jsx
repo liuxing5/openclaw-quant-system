@@ -60,7 +60,7 @@ function PoolBar({ live, max }) {
   const hot = pct >= 80
   return (
     <div className="mt-3">
-      <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+      <div className="mb-1 flex items-center justify-between text-[16px] text-slate-500 dark:text-slate-400">
         <span>连接池占用</span>
         <span className="tabular-nums">{max ? `${fmtNum(pct, 1)}%` : '未配置上限'}</span>
       </div>
@@ -90,10 +90,10 @@ function ApiChart({ apis }) {
       xAxis: {
         type: 'category',
         data: rows.map((r) => r.name),
-        axisLabel: { color: '#94a3b8', fontSize: 10, rotate: 34, interval: 0 },
+        axisLabel: { color: '#94a3b8', fontSize: 14, rotate: 34, interval: 0 },
         ...AXIS_STYLE,
       },
-      yAxis: { type: 'value', axisLabel: { color: '#94a3b8', fontSize: 10, formatter: (v) => `${v}ms` }, splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } } },
+      yAxis: { type: 'value', axisLabel: { color: '#94a3b8', fontSize: 14, formatter: (v) => `${v}ms` }, splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } } },
       series: [
         {
           type: 'bar',
@@ -124,7 +124,7 @@ function SeriesChart({ series }) {
       grid: { left: 46, right: 14, top: 18, bottom: 28 },
       tooltip: { ...TIP, trigger: 'axis' },
       xAxis: { type: 'category', data: rows.map((r) => r.label), ...AXIS_STYLE },
-      yAxis: { type: 'value', axisLabel: { color: '#94a3b8', fontSize: 10 }, splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } } },
+      yAxis: { type: 'value', axisLabel: { color: '#94a3b8', fontSize: 14 }, splitLine: { lineStyle: { color: 'rgba(148,163,184,0.14)' } } },
       series: [
         {
           type: 'line',
@@ -280,9 +280,9 @@ export default function WorkbenchMonitorPage() {
               emptyHint="后端 feed_sources 表为空或接口未返回该字段"
             >
               <div className="mt-3 overflow-x-auto thin-scroll">
-                <table className="w-full min-w-[720px] text-xs">
+                <table className="w-full min-w-[720px] text-sm">
                   <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                    <tr className="text-left text-[11px] text-slate-400">
+                    <tr className="text-left text-[16px] text-slate-400">
                       <th className="pb-1.5 font-medium">数据源</th>
                       <th className="pb-1.5 font-medium">分类</th>
                       <th className="pb-1.5 font-medium">状态</th>
@@ -296,7 +296,7 @@ export default function WorkbenchMonitorPage() {
                         <td className="py-2 font-medium text-slate-700 dark:text-slate-200">
                           {pick(s, ['name', 'id', 'source'], '—')}
                           {pick(s, ['last_error_msg'], null) ? (
-                            <span className="ml-2 max-w-[16rem] truncate align-middle text-[10px] text-rose-500" title={s.last_error_msg}>
+                            <span className="ml-2 max-w-[16rem] truncate align-middle text-[14px] text-rose-500" title={s.last_error_msg}>
                               {s.last_error_msg}
                             </span>
                           ) : null}
@@ -338,9 +338,9 @@ export default function WorkbenchMonitorPage() {
               emptyHint="全局交易时段设置里启用的任务会在这里出现"
             >
               <div className="mt-3 overflow-x-auto thin-scroll">
-                <table className="w-full min-w-[640px] text-xs">
+                <table className="w-full min-w-[640px] text-sm">
                   <thead className="sticky top-0 z-10 bg-white dark:bg-slate-900">
-                    <tr className="text-left text-[11px] text-slate-400">
+                    <tr className="text-left text-[16px] text-slate-400">
                       <th className="pb-1.5 font-medium">任务</th>
                       <th className="pb-1.5 font-medium">上次运行</th>
                       <th className="pb-1.5 font-medium">状态</th>
@@ -353,7 +353,7 @@ export default function WorkbenchMonitorPage() {
                         <td className="py-2">
                           <span className="font-medium text-slate-700 dark:text-slate-200">{pick(j, ['name', 'id', 'job'], '—')}</span>
                           {pick(j, ['cron', 'schedule'], null) ? (
-                            <span className="ml-2 font-mono text-[10px] text-slate-400">{j.cron || j.schedule}</span>
+                            <span className="ml-2 font-mono text-[14px] text-slate-400">{j.cron || j.schedule}</span>
                           ) : null}
                         </td>
                         <td className="py-2 tabular-nums text-slate-500 dark:text-slate-400">
@@ -395,7 +395,7 @@ export default function WorkbenchMonitorPage() {
                     {apis.slice(0, 8).map((a, i) => {
                       const st = pick(a, ['status', 'state'], 'ok')
                       return (
-                        <li key={pick(a, ['path', 'name', 'id'], `api-${i}`)} className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-slate-50/60 px-2 py-1.5 text-[11px] dark:border-slate-800 dark:bg-slate-800/50">
+                        <li key={pick(a, ['path', 'name', 'id'], `api-${i}`)} className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-slate-50/60 px-2 py-1.5 text-[16px] dark:border-slate-800 dark:bg-slate-800/50">
                           <span className="min-w-0 truncate font-mono text-slate-600 dark:text-slate-300">
                             {pick(a, ['path', 'name', 'api', 'endpoint'], '—')}
                           </span>
