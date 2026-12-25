@@ -1,8 +1,8 @@
 {
   "title": "最严格杨永兴版 · 14:30 全市场主板",
   "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
-  "date": "2026-12-24",
-  "updated": "2026-12-24 06:37:20",
+  "date": "2026-12-25",
+  "updated": "2026-12-25 06:37:25",
   "steps": [
     {
       "name": "14:30-14:50 尾盘窗口",
@@ -48,52 +48,51 @@
     },
     {
       "name": "回踩 VWAP 不破",
-      "pass": 2,
-      "eliminated": 0,
+      "pass": 1,
+      "eliminated": 1,
       "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"
     }
   ],
   "candidates": [
     {
-      "code": "002987.SZ",
-      "name": "京北方",
-      "score": 86.6,
-      "entry": 12.27,
-      "stop": 12.056,
-      "target": 12.638,
-      "quant_score": 86.6,
+      "code": "000032.SZ",
+      "name": "深桑达Ａ",
+      "score": 97.4,
+      "entry": 11.34,
+      "stop": 11.561,
+      "target": 11.68,
+      "quant_score": 97.4,
       "tags": [
-        "VWAP上方",
         "强于大盘",
-        "回踩不破"
+        "待确认"
       ],
       "source": "腾讯1m",
-      "vwap": 12.056,
-      "pct_chg": 3.66,
-      "confirmed": true,
-      "path": "原版确认"
+      "vwap": 11.561,
+      "pct_chg": 4.74,
+      "confirmed": false,
+      "path": "待确认"
     },
     {
-      "code": "002173.SZ",
-      "name": "创新医疗",
-      "score": 95.3,
-      "entry": 15.22,
-      "stop": 15.061,
-      "target": 15.677,
-      "quant_score": 95.3,
+      "code": "003010.SZ",
+      "name": "若羽臣",
+      "score": 96.1,
+      "entry": 27.27,
+      "stop": 26.972,
+      "target": 28.088,
+      "quant_score": 96.1,
       "tags": [
         "VWAP上方",
         "强于大盘",
         "回踩不破"
       ],
       "source": "腾讯1m",
-      "vwap": 15.061,
-      "pct_chg": 4.53,
+      "vwap": 26.972,
+      "pct_chg": 4.61,
       "confirmed": true,
       "path": "原版确认"
     }
   ],
   "candidate_count": 2,
-  "confirmed_count": 2,
+  "confirmed_count": 1,
   "note": "严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 5 分钟线同口径回测为 −0.52%/笔，先观察，不建议重仓。"
 }
