@@ -10,6 +10,10 @@
 from __future__ import annotations
 
 import concurrent.futures
+import json
+import math
+import urllib.parse
+import urllib.request
 from datetime import datetime
 
 from ..cache import ttl_cache
@@ -23,6 +27,36 @@ def _safe(fn):
         return fn()
     except Exception:  # noqa: BLE001 单块失败只降级该块
         return None
+
+
+def _sina_sector_flows() -> list[dict]:
+    """新浪行业资金流（fenlei=0）：净流入前15+净流出前10，netamount 单位元，估算口径。"""
+    out, seen = [], set()
+    for asc, num in ((0, 15), (1, 10)):
+        params = {"page": "1", "num": str(num), "sort": "netamount", "asc": str(asc), "fenlei": "0"}
+        url = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+               "MoneyFlow.ssl_bkzj_bk?" + urllib.parse.urlencode(params))
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+            "Referer": "https://finance.sina.com.cn/"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            rows = json.loads(resp.read().decode("utf-8", "replace") or "[]")
+        for r in rows if isinstance(rows, list) else []:
+            name = r.get("name")
+            if not name or name in seen:
+                continue
+            seen.add(name)
+            try:
+                net = float(r.get("netamount"))
+                pct = round(float(r.get("avg_changeratio") or 0) * 100, 2)
+            except (TypeError, ValueError):
+                continue
+            out.append({"code": r.get("category"), "name": name, "pct_chg": pct,
+                        "net_inflow": net, "up_count": None, "down_count": None,
+                        "lead_stock_name": r.get("ts_name") or ""})
+    if not out:
+        raise ValueError("sina sector flow empty")
+    return out
 
 
 def _flows(board_type: str) -> list[dict]:
@@ -75,6 +109,8 @@ def _lights(br: dict, senti: dict, flows: list[dict], indexes: list[dict]) -> li
         "basis": f"情绪分 {score}（{senti.get('level') or '—'}），涨停 {br.get('limit_up', '—')} 家、跌停 {br.get('limit_down', '—')} 家" if score is not None else "暂无情绪数据",
     })
     ratio = senti.get("amount_ratio")
+    if ratio is not None and (not isinstance(ratio, (int, float)) or math.isnan(ratio)):
+        ratio = None
     lights.append({
         "key": "volume", "label": "量能",
         "level": "green" if (ratio or 0) >= 1.1 else ("red" if ratio is not None and ratio < 0.7 else "yellow"),
@@ -94,6 +130,8 @@ def _conclusion(br: dict, senti: dict, flows: list[dict]) -> str:
     """一句话结论：模板填真实数字，缺哪块就不写哪块，绝不编。"""
     parts = []
     ratio = senti.get("amount_ratio")
+    if ratio is not None and (not isinstance(ratio, (int, float)) or math.isnan(ratio)):
+        ratio = None
     amount = br.get("amount")
     if amount:
         vol = "放量" if (ratio or 0) >= 1.1 else ("缩量" if ratio is not None and ratio < 0.85 else "量能平稳")
@@ -125,8 +163,8 @@ def frame() -> dict:
         "sentiment": live_market.sentiment,
         "ladder": lambda: live_market.limit_ladder(detail=False),
         "indexes": live_market.indexes,
-        "flows": lambda: _flows("concept"),
-        "heat": lambda: _heat("industry"),
+        "flows": _sina_sector_flows,
+        "heat": _sina_sector_flows,
     }
     results: dict[str, object] = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
@@ -157,5 +195,5 @@ def frame() -> dict:
         "flows": flows,
         "heat": results.get("heat") or [],
         "degraded": degraded,
-        "flow_note": "主力净流入为东财算法估算（大单买入−大单卖出），不是真实账户数据",
+        "flow_note": "主力净流入为新浪算法估算（大单买入−大单卖出），不是真实账户数据",
     }

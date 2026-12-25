@@ -240,7 +240,7 @@ export default function CockpitPage() {
       </div>
 
       <section className="glass rounded-2xl p-5">
-        <h2 className="text-base font-medium text-slate-100">板块热力图（行业涨幅榜）</h2>
+        <h2 className="text-base font-medium text-slate-100">板块热力图（行业资金流榜，颜色=平均涨跌幅）</h2>
         <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
           {(frame?.heat || []).map((h) => {
             const p = h.pct_chg ?? 0
