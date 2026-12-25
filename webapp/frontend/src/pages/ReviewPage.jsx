@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import PageHero from '../components/pageHero.jsx'
+import BackfillPanel from '../components/BackfillPanel.jsx'
 import Chart, { ACCENT, TIP } from '../components/Chart.jsx'
 import {
   AsyncBlock,
@@ -307,6 +308,7 @@ export default function ReviewPage() {
       }
     >
       <PageHero kind="review" />
+      <BackfillPanel />
       <Card>
         <SectionHeader
           title="市场情绪历史"

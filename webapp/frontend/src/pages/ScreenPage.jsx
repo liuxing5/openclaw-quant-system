@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api.js'
+import BackfillPanel from '../components/BackfillPanel.jsx'
 import { fmtAmount, fmtPct } from '../lib/format.js'
 import {
   Alarm, AnimCard, CountNum, CurveDraw, Falls, FunnelAnim, Gauge, HBars, HeatDots,
@@ -103,6 +104,7 @@ export default function ScreenPage() {
       </div>
       {error && <div className="glass mb-3 rounded-xl p-3 text-sm text-amber-300">刷新失败（{error}），以下为上一帧，时间见上方。</div>}
 
+      <div className="mb-2.5"><BackfillPanel items={history} /></div>
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {/* 市场定性 */}
         <section className={`${verdict?.tone === 'hot' ? 'anim-hero-hot' : 'anim-hero'} relative col-span-2 overflow-hidden rounded-2xl border border-white/10 p-4 text-left`}>

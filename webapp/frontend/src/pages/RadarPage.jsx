@@ -11,6 +11,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import PageHero from '../components/pageHero.jsx'
+import BackfillPanel from '../components/BackfillPanel.jsx'
 import { Link } from 'react-router-dom'
 import {
   AsyncBlock,
@@ -1206,6 +1207,7 @@ export default function RadarPage() {
       }
     >
       <PageHero kind="radar" />
+      <BackfillPanel />
       <AsyncBlock
         loading={home.loading && !data}
         error={home.error}
