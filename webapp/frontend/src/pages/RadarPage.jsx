@@ -1118,6 +1118,7 @@ function IntradayLayerCard({ stage, onStageChange, stats, dataTime, dataSource }
         <span>评分通过 <b className="tabular-nums text-slate-700 dark:text-slate-200">{fmtNum(stats.qualified_cnt, 0)}</b></span>
         <span>重点观察 <b className="tabular-nums text-rose-600 dark:text-rose-400">{fmtNum(stats.watch_cnt, 0)}</b></span>
         {dataSource ? <span>数据源 {dataSource === 'daily' ? '日线定稿' : '盘中快照'}</span> : null}
+        <span>沪深两市口径（主板/创业板/科创板），不含北交所</span>
       </div>
     </LayerCard>
   )
@@ -1198,7 +1199,7 @@ export default function RadarPage() {
           <Select value={stage} onChange={(v) => { setStage(v); setDate('') }} options={STAGE_OPTIONS} />
           <Select value={date} onChange={setDate} options={dateOptions} />
           <Button variant="secondary" size="sm" loading={scanning} onClick={rescan}>
-            {scanning ? '全市场扫描中…' : '重新扫描'}
+            {scanning ? '沪深两市扫描中…' : '重新扫描'}
           </Button>
         </div>
       }

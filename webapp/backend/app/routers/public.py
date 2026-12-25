@@ -20,6 +20,10 @@ from ..services import strategy as strategy_svc
 
 router = APIRouter(prefix="/public", tags=["public"])
 
+# 扫描池/广度数据口径：stock_basic_info 与 daily_quotes 只含沪深两市
+# （主板/创业板/科创板），北交所不在实时池内，页面与接口统一标注。
+MARKET_SCOPE = "沪深两市口径（主板/创业板/科创板），不含北交所"
+
 
 def _safe(fn):
     try:
@@ -50,6 +54,7 @@ def _market() -> dict | None:
         return None
     return {
         "trade_date": trade_date,
+        "scope": MARKET_SCOPE,
         "live": live,
         "as_of": as_of,
         "indexes": [
@@ -85,6 +90,7 @@ def _radar() -> dict | None:
     meta = home.get("meta") or {}
     return {
         "trade_date": home.get("trade_date"),
+        "scope": MARKET_SCOPE,
         "data_time": home.get("data_time"),
         "market_state": env.get("state"),
         "market_score": env.get("score"),
@@ -134,6 +140,7 @@ def _overview() -> dict:
         "radar": _safe(_radar),
         "history": _safe(_history),
         "strategies": _safe(_strategies),
+        "scope": MARKET_SCOPE,
         "disclaimer": "本平台仅提供数据辅助分析，不构成投资建议。股市有风险，投资需谨慎，操作盈亏自负。",
     }
 

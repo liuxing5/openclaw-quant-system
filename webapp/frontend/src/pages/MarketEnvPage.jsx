@@ -78,7 +78,7 @@ function EnvironmentCard({ data }) {
     <Card className="flex h-full flex-col">
       <SectionHeader
         title="市场环境"
-        subtitle="指数趋势 · 赚钱效应 · 情绪 · 量能 的加权结论"
+        subtitle="指数趋势 · 赚钱效应 · 情绪 · 量能 的加权结论 · 沪深两市口径（主板/创业板/科创板），不含北交所"
         badge={<Badge tone={LEVEL_TONE[level] || 'slate'}>{level}</Badge>}
       />
       <div className="grid flex-1 gap-3 sm:grid-cols-[180px_1fr]">

@@ -80,7 +80,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
               ))}
-              <Link to="/strategy" className="inline-block pt-1 text-xs font-medium text-brand-300 hover:text-brand-200">进入短线雷达看完整筛选 →</Link>
+              <Link to="/strategy" className="inline-block pt-1 text-xs font-medium text-brand-300 hover:text-brand-200">进入短线雷达看完整筛选 → · 沪深两市口径，不含北交所</Link>
             </div>
             <div className="grid grid-cols-2 gap-3 self-start">
               {[

@@ -166,7 +166,7 @@ function Funnel({ radar }) {
         </div>
       ))}
       <p className="pt-1 text-xs text-slate-500">
-        条形宽度按平方根缩放以便看清末端；数字为 {radar.trade_date} 收盘定稿真实计数。
+        条形宽度按平方根缩放以便看清末端；数字为 {radar.trade_date} 收盘定稿真实计数。沪深两市口径（主板/创业板/科创板），不含北交所。
       </p>
     </div>
   )
@@ -189,13 +189,13 @@ function Hero({ radar, market }) {
         <h1 className="max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl">
           {radar?.scanned_cnt ? (
             <>
-              昨天全市场 {radar.scanned_cnt.toLocaleString('zh-CN')} 只股票，
+              昨天沪深两市评分池 {radar.scanned_cnt.toLocaleString('zh-CN')} 只股票，
               <span className="bg-gradient-to-r from-amber-300 to-rose-400 bg-clip-text text-transparent">
                 只留下 {radar.watch_cnt ?? '—'} 只进观察池
               </span>
             </>
           ) : (
-            '全市场强势股，每日只留最强的几只'
+            '沪深两市强势股，每日只留最强的几只'
           )}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -532,7 +532,7 @@ function MarketSection({ market }) {
       {hist.length ? (
         <div>
           <div className="mb-2 text-xs text-slate-400">
-            涨跌幅分布 · 上涨 {br.up ?? '—'} / 下跌 {br.down ?? '—'} / 成交额 {fmtAmount(br.amount)}
+            涨跌幅分布（沪深两市口径，不含北交所）· 上涨 {br.up ?? '—'} / 下跌 {br.down ?? '—'} / 成交额 {fmtAmount(br.amount)}
           </div>
           <div className="flex items-end gap-1">
             {hist.map((h) => (
