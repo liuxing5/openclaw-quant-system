@@ -9,6 +9,7 @@
  * 可能存在别名（如 net_buy_amount / net_amount），统一走 pick 兜底，避免展示为空。
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { useNavigate } from 'react-router-dom'
 import Chart, { DOWN, TIP, UP } from '../components/Chart.jsx'
 import { AsyncBlock, Badge, Button, Card, PageShell, Pagination, SectionHeader, StatTile, Tabs } from '../components/ui.jsx'
@@ -280,6 +281,7 @@ export default function DragonTigerPage() {
         </Button>
       }
     >
+      <PageHero kind="dragontiger" />
       <div className="space-y-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {tiles.map((t) => (

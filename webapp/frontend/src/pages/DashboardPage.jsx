@@ -1,4 +1,5 @@
 import React from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { Link } from 'react-router-dom'
 import { api, useApi } from '../lib/api.js'
 import { Spinner } from '../components/ui.jsx'
@@ -43,6 +44,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5">
+      <PageHero kind="dashboard" />
       {/* Hero：今日结论 + 漏斗 */}
       <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 sm:p-8">
         <div className="pointer-events-none absolute -top-24 right-0 size-72 rounded-full bg-brand-500/20 blur-3xl" />

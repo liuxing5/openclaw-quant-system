@@ -10,6 +10,7 @@
  * 另含：历史跟踪（次日/3 日真实表现）、历史回测（单策略 / 组合 / 分数分层）、策略池。
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { Link } from 'react-router-dom'
 import {
   AsyncBlock,
@@ -1204,6 +1205,7 @@ export default function RadarPage() {
         </div>
       }
     >
+      <PageHero kind="radar" />
       <AsyncBlock
         loading={home.loading && !data}
         error={home.error}

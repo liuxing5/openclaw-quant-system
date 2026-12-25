@@ -8,6 +8,7 @@
  * 所以每一列都按「当前数据里是否真的存在该字段」决定显隐，缺字段不硬凑空列。
  */
 import React, { useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import Chart, { TIP, UP } from '../components/Chart.jsx'
 import { AsyncBlock, Badge, Card, PageShell, Pagination, SectionHeader, StatTile, Tabs } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
@@ -206,6 +207,7 @@ export default function FundFlowPage() {
         />
       }
     >
+      <PageHero kind="fundflow" />
       <AsyncBlock
         loading={flowQ.loading && !flowQ.data}
         error={flowQ.error}

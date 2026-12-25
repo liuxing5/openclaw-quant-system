@@ -6,6 +6,7 @@
  * 交易时段外仍可下单（用最近收盘价撮合），页面会提示价格来源。
  */
 import { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import {
   AsyncBlock,
   Badge,
@@ -248,6 +249,7 @@ export default function SimulationAccountPage() {
         </div>
       }
     >
+      <PageHero kind="simulation" />
       {!accountsQ.data ? (
         <AsyncBlock loading={accountsQ.loading} error={accountsQ.error} onRetry={accountsQ.reload} loadingLabel="账户加载中…" />
       ) : accounts.length === 0 ? (

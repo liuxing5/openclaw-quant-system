@@ -10,6 +10,7 @@
  * 因此成分股优先用该接口，失败时降级到板块详情里自带的 members，两者都没有才报错。
  */
 import React, { useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { useNavigate, useParams } from 'react-router-dom'
 import Chart, { ACCENT, DOWN, TIP, UP } from '../components/Chart.jsx'
 import {
@@ -802,6 +803,8 @@ export default function ConceptAnalysisPage() {
   if (code) return <DetailView code={code} detail={detail} membersApi={membersApi} onBack={back} onPick={pick} />
 
   return (
+    <>
+      <PageHero kind="concept" />
     <ListView
       list={list}
       topUp={topUp}
@@ -812,5 +815,6 @@ export default function ConceptAnalysisPage() {
       setSort={setSort}
       onPick={pick}
     />
+    </>
   )
 }

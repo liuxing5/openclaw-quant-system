@@ -10,6 +10,7 @@
  * 涨停时间、封单额这类字段后端可能尚未返回，因此所有明细列都按「有值才渲染」处理。
  */
 import React, { useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { useNavigate } from 'react-router-dom'
 import { AsyncBlock, Badge, Button, Card, PageShell, SectionHeader, Select, StatTile, Tabs } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
@@ -344,6 +345,7 @@ export default function LimitLadderPage() {
         </div>
       }
     >
+      <PageHero kind="ladder" />
       <div className="space-y-4">
         <Card className="flex flex-wrap items-center justify-between gap-2 p-2">
           <Tabs

@@ -5,6 +5,7 @@
  * 触发后由下一次查询/下单时的撮合逻辑成交。撤单只允许 pending。
  */
 import { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import {
   AsyncBlock,
   Badge,
@@ -108,6 +109,7 @@ export default function SimulationOrdersPage() {
         />
       }
     >
+      <PageHero kind="simulation" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatTile label="委托总数" value={fmtNum(s.orders ?? 0, 0)} sub={account?.name || '—'} />
         <StatTile label="已成交" value={fmtNum(s.filled_orders ?? 0, 0)} sub="含历史累计" />

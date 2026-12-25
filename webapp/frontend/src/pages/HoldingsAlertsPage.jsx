@@ -9,6 +9,7 @@
  * 后端没有推送通道，因此页面 60 秒轮询一次；触发记录按 last_triggered_at 倒序。
  */
 import { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import {
   AsyncBlock,
   Badge,
@@ -268,6 +269,7 @@ export default function HoldingsAlertsPage() {
       subtitle="个股价格 / 涨跌幅 / 涨跌停 / 破成本价 / 成交额，满足条件即记录触发"
       actions={<span className="text-[11px] text-slate-400">每 60 秒自动刷新</span>}
     >
+      <PageHero kind="holdings" />
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
         <div className="space-y-4">
           <Card>

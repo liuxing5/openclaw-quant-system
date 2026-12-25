@@ -6,6 +6,7 @@
  * 一次，之后失败走可重试的错误态，避免后端持续 404 时陷入死循环。
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import Chart, { ACCENT, TIP } from '../components/Chart.jsx'
 import {
   AsyncBlock,
@@ -305,6 +306,7 @@ export default function ReviewPage() {
         </Button>
       }
     >
+      <PageHero kind="review" />
       <Card>
         <SectionHeader
           title="市场情绪历史"

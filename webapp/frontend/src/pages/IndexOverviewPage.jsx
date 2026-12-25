@@ -9,6 +9,7 @@
  * 接口 404/500 时只在本页出错误块，绝不白屏。
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import Chart, { DOWN, Sparkline, TIP, UP } from '../components/Chart.jsx'
 import { AsyncBlock, Badge, Card, EmptyState, PageShell, SectionHeader, Tabs, TextLink } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
@@ -233,6 +234,7 @@ export default function IndexOverviewPage() {
         </div>
       }
     >
+      <PageHero kind="index" />
       {!data ? (
         <AsyncBlock
           loading={loading}

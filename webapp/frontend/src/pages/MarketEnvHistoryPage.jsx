@@ -5,6 +5,7 @@
  * 用法：先看趋势拐点，再用下方明细表核对具体日期；支持 60 / 120 / 250 日切换。
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import Chart, { ACCENT, DOWN, TIP, UP } from '../components/Chart.jsx'
 import { AsyncBlock, Badge, Card, PageShell, SectionHeader, Select, StatTile } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
@@ -170,6 +171,7 @@ export default function MarketEnvHistoryPage() {
       }
       actions={<Select value={range} onChange={setRange} options={RANGE_OPTIONS} />}
     >
+      <PageHero kind="review" />
       {!data ? (
         <AsyncBlock
           loading={loading}

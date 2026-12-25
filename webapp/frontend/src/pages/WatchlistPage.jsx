@@ -13,6 +13,7 @@
  *    分组拿不到给整页错误态可重试；只有行情失败时降级为横幅，列表照常可删。
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import {
   AsyncBlock,
   Badge,
@@ -354,6 +355,7 @@ export default function WatchlistPage() {
   if (bootLoading) {
     return (
       <PageShell title="AI 持仓管家" subtitle="自选分组加载中…">
+      <PageHero kind="watchlist" />
         <Card>
           <AsyncBlock loading loadingLabel="自选分组加载中" />
         </Card>

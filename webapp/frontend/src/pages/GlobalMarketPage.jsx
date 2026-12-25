@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import Chart, { ACCENT, TIP } from '../components/Chart.jsx'
 import { AsyncBlock, Badge, Card, PageShell, SectionHeader, Tabs, TextLink } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
@@ -53,6 +54,7 @@ export default function GlobalMarketPage() {
         </div>
       }
     >
+      <PageHero kind="global" />
       <div className="space-y-4">
         <Card>
           <SectionHeader title="市场代码" subtitle="输入逗号分隔代码，例如 AAPL.US、0700.HK、7203.T、005930.KS" />

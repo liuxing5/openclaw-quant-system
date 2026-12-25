@@ -8,6 +8,7 @@
  * 字段名在契约基础上可能存在别名，所以统一走 `asItems/pick` 归一化，避免任何一种实现下白屏。
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   AsyncBlock,
@@ -753,6 +754,7 @@ export default function StrategyPage() {
         </div>
       }
     >
+      <PageHero kind="strategy" />
       <div className="space-y-4">
         <SmartScanPanel onOpen={(code) => navigate(`/stock-analysis/${code}`)} />
 

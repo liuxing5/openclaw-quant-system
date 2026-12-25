@@ -5,6 +5,7 @@
  * 30 秒静默轮询 + 立即扫描。数据来自 `/anomaly/events`（腾讯全市场快照推导）。
  */
 import { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { useNavigate } from 'react-router-dom'
 import { AsyncBlock, Badge, Button, Card, EmptyState, PageShell, Pagination, SectionHeader, Tabs, TextLink } from '../components/ui.jsx'
 import FundDashboard from '../components/FundDashboard.jsx'
@@ -200,6 +201,7 @@ export default function AnomalyPage() {
         </div>
       }
     >
+      <PageHero kind="anomaly" />
       {dashQ.data ? (
         <FundDashboard data={dashQ.data} onOpenStock={(code) => navigate(`/stock-analysis/${baseCode(code)}`)} />
       ) : (

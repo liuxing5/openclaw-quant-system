@@ -10,6 +10,7 @@
  * K 线用到 candlestick 系列，Chart.jsx 按需注册里没有它，这里补注册一次（模块级单例）。
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { useNavigate, useParams } from 'react-router-dom'
 import { CandlestickChart } from 'echarts/charts'
 import * as echarts from 'echarts/core'
@@ -1089,6 +1090,7 @@ export default function StockAnalysisPage() {
       subtitle={symbol ? `代码 ${symbol} · K 线与关键指标` : '输入代码或名称，快速进入 K 线与关键指标分析'}
       actions={symbol ? <TextLink to="/stock-analysis">← 换一只</TextLink> : null}
     >
+      <PageHero kind="stock" />
       {symbol ? <StockDetailView symbol={symbol} /> : <StockSearchView />}
     </PageShell>
   )

@@ -9,6 +9,7 @@
  * 不能把近似结果伪装成官方成分名单。
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { AsyncBlock, Badge, Card, Pagination, PageShell, SectionHeader, Select } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
 import { fmtAmount, fmtDate, fmtNum, fmtPct, pctTone, ratioPct } from '../lib/format.js'
@@ -137,6 +138,7 @@ export default function IndexComponentsPage() {
         </div>
       }
     >
+      <PageHero kind="index" />
       <div className="space-y-4">
         {/* 指数概览条：summary 挂了也不影响下方成分表，错误只在本块内呈现 */}
         <Card>

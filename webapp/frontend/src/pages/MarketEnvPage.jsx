@@ -10,6 +10,7 @@
  * 每 60 秒静默轮询；盘中数据由后端 warmup / 实时层刷新。
  */
 import React, { useEffect, useMemo } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import Chart, { ACCENT, DOWN, Sparkline, TIP, UP } from '../components/Chart.jsx'
 import { AsyncBlock, Badge, Card, PageShell, SectionHeader, StatTile, TextLink } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
@@ -329,6 +330,7 @@ export default function MarketEnvPage() {
         </div>
       }
     >
+      <PageHero kind="marketenv" />
       {!data ? (
         <AsyncBlock
           loading={loading}

@@ -4,6 +4,7 @@
  * 深色玻璃风格与全站一致；Pages 版保留为数据源与原版报告入口。
  */
 import React, { useMemo, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import { useNavigate } from 'react-router-dom'
 import { AsyncBlock, Badge, Card, PageShell, SectionHeader, Select, StatTile, Tabs } from '../components/ui.jsx'
 import { api, useApi } from '../lib/api.js'
@@ -88,6 +89,7 @@ export default function FunnelPage() {
           {d?.html_url ? <a className="text-sm text-sky-300 hover:underline" href={d.html_url} target="_blank" rel="noreferrer">原版报告 ↗</a> : null}
         </div>
       )}>
+      <PageHero kind="funnel" />
       <AsyncBlock loading={dataQ.loading} error={dataQ.error} onRetry={dataQ.reload} empty={!d} emptyText="漏斗报告暂不可用">
         {d ? (
           <div className="space-y-4">

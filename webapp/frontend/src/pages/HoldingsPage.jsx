@@ -15,6 +15,7 @@
  *    只落成错误态，绝不白屏。
  */
 import React, { useEffect, useRef, useState } from 'react'
+import PageHero from '../components/pageHero.jsx'
 import {
   AsyncBlock,
   Badge,
@@ -295,6 +296,7 @@ export default function HoldingsPage() {
         </div>
       }
     >
+      <PageHero kind="holdings" />
       <div className="space-y-4">
         {/* 汇总磁贴 */}
         <Card>
