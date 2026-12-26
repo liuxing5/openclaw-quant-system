@@ -57,6 +57,8 @@ def _market() -> dict | None:
         "scope": MARKET_SCOPE,
         "live": live,
         "as_of": as_of,
+        "data_note": (f"实时行情 {as_of or ''}".strip() if live
+                      else live_market.fallback_note(trade_date)),
         "indexes": [
             {
                 "ts_code": i.get("ts_code"),

@@ -2,8 +2,12 @@
 """大盘驾驶舱聚合（MVP）：一帧 JSON 供 /cockpit 页 60 秒轮询。
 
 数据全部来自已有真实数据源，不编造：
-- 广度/情绪/连板梯队/指数：live_market（腾讯全市场快照 + 日线历史）
-- 板块主力净流入：live_market.boards_page（东财 push2 f62，算法估算口径，页面明示）
+- 广度/情绪/连板梯队/指数：盘中 live_market（腾讯全市场快照 + 日线历史）；
+  非交易日/盘前/快照不可用时回退 market 日线口径的最近交易日收盘
+  （与公开 overview 同源），live:false + trade_date + data_note 明示日期
+- 板块主力净流入：新浪 MoneyFlow（算法估算口径，页面明示）；
+  非实时帧无可核实日期的当日资金流，flows 置空并在 flow_note 明示暂无，
+  不拿无日期字段的上一交易日估算冒充
 任一板块失败返回 None/空并在 degraded 列表明示，前端显示「暂无」与数据时间，
 绝不拿旧数据冒充实时、绝不新旧混拼。口径：沪深两市，不含北交所。
 """
@@ -17,7 +21,7 @@ import urllib.request
 from datetime import datetime
 
 from ..cache import ttl_cache
-from . import live_market
+from . import live_market, market
 
 SCOPE = "沪深两市口径（主板/创业板/科创板），不含北交所"
 
@@ -97,7 +101,7 @@ def _heat(board_type: str) -> list[dict]:
     } for i in (page.get("items") or [])]
 
 
-def _lights(br: dict, senti: dict, flows: list[dict], indexes: list[dict]) -> list[dict]:
+def _lights(br: dict, senti: dict, flows: list[dict], indexes: list[dict], live: bool = True) -> list[dict]:
     """四盏灯：资金/情绪/量能/结构。green=健康 yellow=中性 red=风险，依据数字随灯返回。"""
     lights = []
     inflow = sum(f["net_inflow"] for f in flows if f["net_inflow"] > 0)
@@ -120,7 +124,7 @@ def _lights(br: dict, senti: dict, flows: list[dict], indexes: list[dict]) -> li
     lights.append({
         "key": "volume", "label": "量能",
         "level": "green" if (ratio or 0) >= 1.1 else ("red" if ratio is not None and ratio < 0.7 else "yellow"),
-        "basis": f"成交额折算为 20 日均额的 {ratio:.2f} 倍" if ratio else "暂无量能对比数据",
+        "basis": f"成交额{'折算' if live else ''}为 20 日均额的 {ratio:.2f} 倍" if ratio else "暂无量能对比数据",
     })
     pcts = [i.get("pct_chg") for i in indexes if i.get("pct_chg") is not None]
     up_idx = sum(1 for p in pcts if p > 0)
@@ -132,8 +136,11 @@ def _lights(br: dict, senti: dict, flows: list[dict], indexes: list[dict]) -> li
     return lights
 
 
-def _conclusion(br: dict, senti: dict, flows: list[dict]) -> str:
-    """一句话结论：模板填真实数字，缺哪块就不写哪块，绝不编。"""
+def _conclusion(br: dict, senti: dict, flows: list[dict], day_label: str = "今天") -> str:
+    """一句话结论：模板填真实数字，缺哪块就不写哪块，绝不编。
+
+    非实时帧 day_label 传交易日期（如「2026-12-25」），不写「今天」冒充当日。
+    """
     parts = []
     ratio = senti.get("amount_ratio")
     if ratio is not None and (not isinstance(ratio, (int, float)) or math.isnan(ratio)):
@@ -141,7 +148,7 @@ def _conclusion(br: dict, senti: dict, flows: list[dict]) -> str:
     amount = br.get("amount")
     if amount:
         vol = "放量" if (ratio or 0) >= 1.1 else ("缩量" if ratio is not None and ratio < 0.85 else "量能平稳")
-        parts.append(f"今天{vol}，成交 {amount/1e12:.2f} 万亿" if amount >= 1e12 else f"今天{vol}，成交 {amount/1e8:.0f} 亿")
+        parts.append(f"{day_label}{vol}，成交 {amount/1e12:.2f} 万亿" if amount >= 1e12 else f"{day_label}{vol}，成交 {amount/1e8:.0f} 亿")
     top_in = max((f for f in flows if f["net_inflow"] > 0), key=lambda f: f["net_inflow"], default=None)
     top_out = min((f for f in flows if f["net_inflow"] < 0), key=lambda f: f["net_inflow"], default=None)
     if top_in:
@@ -183,44 +190,35 @@ def _verdict(br: dict, senti: dict, flows: list[dict]) -> dict:
 def _finite(v):
     return v if isinstance(v, (int, float)) and math.isfinite(v) else None
 
-@ttl_cache(60)
-def frame() -> dict:
-    degraded: list[str] = []
-    if not live_market.available():
-        return {
-            "live": False, "scope": SCOPE, "as_of": None,
-            "generated_at": datetime.now().isoformat(timespec="seconds"),
-            "conclusion": "实时行情暂不可用，稍后自动重试。",
-            "lights": [], "breadth": None, "sentiment": None, "ladder": None,
-            "indexes": [], "flows": [], "heat": [], "degraded": ["live_market"],
-        }
-    tasks = {
-        "breadth": live_market.breadth,
-        "sentiment": live_market.sentiment,
-        "ladder": lambda: live_market.limit_ladder(detail=False),
-        "indexes": live_market.indexes,
-        "flows": _sina_sector_flows,
-    }
+def _run_tasks(tasks: dict) -> tuple[dict, list[str]]:
     results: dict[str, object] = {}
+    degraded: list[str] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         futures = {k: pool.submit(_safe, fn) for k, fn in tasks.items()}
         for k, fut in futures.items():
             results[k] = fut.result()
             if results[k] is None:
                 degraded.append(k)
+    return results, degraded
+
+
+def _assemble(results: dict, degraded: list[str], *, live: bool,
+              trade_date, data_note: str, flow_note: str) -> dict:
     br = results.get("breadth") or {}
     senti = results.get("sentiment") or {}
     flows = results.get("flows") or []
     indexes = results.get("indexes") or []
     ladder = results.get("ladder") or {}
     return {
-        "live": True, "scope": SCOPE,
-        "as_of": br.get("as_of") or senti.get("as_of"),
+        "live": live, "scope": SCOPE,
+        "as_of": (br.get("as_of") or senti.get("as_of")) if live else None,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "trade_date": br.get("trade_date"),
-        "conclusion": _conclusion(br, senti, flows),
+        "trade_date": trade_date or br.get("trade_date"),
+        "data_note": data_note,
+        "conclusion": _conclusion(br, senti, flows,
+                                  day_label="今天" if live else f"{trade_date} "),
         "verdict": _verdict(br, senti, flows),
-        "lights": _lights(br, senti, flows, indexes),
+        "lights": _lights(br, senti, flows, indexes, live=live),
         "breadth": {k: br.get(k) for k in ("up", "down", "flat", "limit_up", "limit_down",
                                             "broken", "touched", "seal_rate", "amount", "up_ratio", "total",
                                             "histogram")} or None,
@@ -229,15 +227,61 @@ def frame() -> dict:
                        "amount_ratio": _finite(senti.get("amount_ratio"))} if senti else None),
         "ladder": {"max_streak": ladder.get("max_streak"), "limit_up": ladder.get("limit_up"),
                    "tiers": [{"streak": t.get("streak"), "count": t.get("count")} for t in (ladder.get("tiers") or [])]},
-        # curve = 近 30 日收盘价（日线真实值，末点为今日实时价），前端标注口径
+        # curve = 近 30 日收盘价（日线真实值；实时帧末点为今日实时价），前端标注口径
         "indexes": [{"name": i.get("name"), "pct_chg": i.get("pct_chg"), "close": i.get("close"),
                      "curve": [c.get("close") for c in (i.get("curve") or [])
                                if _finite(c.get("close"))]} for i in indexes],
         "flows": flows,
         "heat": flows,
         "degraded": degraded,
-        "flow_note": "主力净流入为新浪算法估算（大单买入−大单卖出），不是真实账户数据",
+        "flow_note": flow_note,
     }
+
+
+@ttl_cache(60)
+def frame() -> dict:
+    if live_market.available():
+        results, degraded = _run_tasks({
+            "breadth": live_market.breadth,
+            "sentiment": live_market.sentiment,
+            "ladder": lambda: live_market.limit_ladder(detail=False),
+            "indexes": live_market.indexes,
+            "flows": _sina_sector_flows,
+        })
+        br = results.get("breadth") or {}
+        return _assemble(
+            results, degraded, live=True,
+            trade_date=br.get("trade_date"),
+            data_note=f"实时行情 {br.get('as_of') or ''}".strip(),
+            flow_note="主力净流入为新浪算法估算（大单买入−大单卖出），不是真实账户数据",
+        )
+    # 非交易日/盘前/快照不可用：回退最近交易日日线收盘（与公开 overview 同源），
+    # 不再返回空帧。资金流无可核实日期的当日数据，置空明示暂无。
+    day = _safe(market.latest_trade_date)
+    if not day:
+        return {
+            "live": False, "scope": SCOPE, "as_of": None, "trade_date": None,
+            "data_note": live_market.fallback_note(None),
+            "generated_at": datetime.now().isoformat(timespec="seconds"),
+            "conclusion": "行情数据暂无，稍后自动重试。",
+            "verdict": {"label": "数据暂无", "tone": "flat", "basis": "行情源暂不可用"},
+            "lights": [], "breadth": None, "sentiment": None, "ladder": None,
+            "indexes": [], "flows": [], "heat": [], "degraded": ["live_market", "daily_quotes"],
+            "flow_note": "板块资金流暂无",
+        }
+    results, degraded = _run_tasks({
+        "breadth": lambda: market.breadth(day),
+        "sentiment": lambda: market.sentiment(day),
+        "ladder": lambda: market.limit_ladder(day, detail=False),
+        "indexes": lambda: market.index_overview(day),
+    })
+    degraded.append("flows")
+    return _assemble(
+        results, degraded, live=False,
+        trade_date=str(day),
+        data_note=live_market.fallback_note(day),
+        flow_note="非交易日/盘前无当日板块资金流，暂无（不拿无日期核实的估算冒充）",
+    )
 
 
 # ---- 二期：板块→个股下钻（新浪 MoneyFlow，估算口径，流入/流出拆分） ----

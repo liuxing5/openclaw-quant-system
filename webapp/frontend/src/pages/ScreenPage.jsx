@@ -95,7 +95,7 @@ export default function ScreenPage() {
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <h1 className="display-title text-xl font-semibold">投研大屏</h1>
         <span className="text-sm text-slate-300">
-          {frame?.scope || pub?.scope} · 市场 {frame?.as_of || '暂无'} · 雷达 {radar?.trade_date || '暂无'}
+          {frame?.scope || pub?.scope} · 市场 {frame?.data_note || frame?.as_of || '暂无'} · 雷达 {radar?.trade_date || '暂无'}
           {frame?.degraded?.length ? ` · 部分暂无（${frame.degraded.join('/')}）` : ''}
         </span>
         <button className="glass ml-auto rounded-full px-4 py-1.5 text-sm text-slate-100" onClick={() => setAnimate(!animate)}>
@@ -107,7 +107,7 @@ export default function ScreenPage() {
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {/* 市场定性 */}
         <section className={`${verdict?.tone === 'hot' ? 'anim-hero-hot' : 'anim-hero'} relative col-span-2 overflow-hidden rounded-2xl border border-white/10 p-4 text-left`}>
-          <div className="kicker">今日定性 · VERDICT</div>
+          <div className="kicker">{frame?.live ? '今日定性' : `${frame?.trade_date || ''} 定性（收盘）`} · VERDICT</div>
           <div className="relative text-4xl font-black tracking-wide text-slate-50 [text-shadow:0_0_26px_rgba(56,189,248,.45)] sm:text-5xl">
             {verdict?.label || radar?.market_state || '数据暂无'}
           </div>
@@ -129,7 +129,7 @@ export default function ScreenPage() {
         </AnimCard>
 
         <AnimCard label="量能水位" onClick={() => navigate('/market-env/history')}
-          sub={ratio != null ? `折算全天 = 20日均额 ${ratio.toFixed(2)} 倍` : '20日对比暂无'}>
+          sub={ratio != null ? `${frame?.live ? '折算全天' : '全天成交额'} = 20日均额 ${ratio.toFixed(2)} 倍` : '20日对比暂无'}>
           <Thermo fillPct={thermoFill} animate={animate} />
           <div className="text-center text-sm text-slate-300">
             <CountNum value={br?.amount ? br.amount / 1e12 : null} decimals={2} animate={animate} className="text-2xl font-bold text-[#ffd166]" /> 万亿
@@ -142,7 +142,7 @@ export default function ScreenPage() {
           {flows.length
             ? <ParticleFlow animate={animate} height={300} items={flows.map((f) => ({ ...f, net: f.net_inflow }))}
                 onPick={(nd) => pickSector(flows.find((f) => f.code === nd.code) || nd)} />
-            : <div className="py-16 text-center text-sm text-slate-400">板块资金流暂无</div>}
+            : <div className="py-16 text-center text-sm text-slate-400">{frame?.live === false ? '板块资金流暂无（非交易日/盘前无当日数据）' : '板块资金流暂无'}</div>}
           <div className="mt-1 flex flex-wrap gap-1.5">
             {flows.slice(0, 5).concat(flows.slice(-5)).map((f) => (
               <button key={f.code} onClick={() => pickSector(f)}
@@ -260,7 +260,7 @@ export default function ScreenPage() {
         </AnimCard>
 
         <AnimCard label="资金异动" onClick={() => navigate('/anomaly')}
-          sub={anomaly ? `今日事件 ${anomaly.total ?? '—'} 条 · ${anomaly.as_of || anomaly.trade_date || ''}` : '异动数据暂无'}>
+          sub={anomaly ? `${anomaly.trade_date || ''} 事件 ${anomaly.total ?? '—'} 条` : '异动数据暂无'}>
           <div className="flex h-32 items-end justify-center gap-1.5 pb-2">
             {Object.entries(anomaly?.by_kind || {}).slice(0, 10).map(([k, v], i) => {
               const max = Math.max(...Object.values(anomaly.by_kind || {}), 1)

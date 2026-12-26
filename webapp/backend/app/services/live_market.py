@@ -86,6 +86,25 @@ def available() -> bool:
     return quote_date == today_bj
 
 
+def fallback_note(trade_date) -> str:
+    """非实时帧的数据日期说明：明示展示的是哪天收盘，绝不冒充今日实时。
+
+    节假日（工作日）无交易日历可核实时只说「实时行情暂不可用」，
+    不臆断「非交易日」。
+    """
+    d = str(trade_date)[:10] if trade_date else None
+    if not d:
+        return "暂无可用行情数据"
+    now = datetime.now(timezone(timedelta(hours=8)))
+    if d == now.date().isoformat():
+        return f"展示 {d} 收盘数据（非实时）"
+    if now.weekday() >= 5:
+        return f"非交易日，展示 {d} 收盘"
+    if (now.hour, now.minute) < (9, 25):
+        return f"盘前，展示 {d} 收盘"
+    return f"实时行情暂不可用，展示 {d} 收盘"
+
+
 def _items() -> list[dict]:
     return live_snapshot.get_snapshot().get("items") or []
 
