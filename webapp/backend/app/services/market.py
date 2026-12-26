@@ -709,8 +709,14 @@ def sentiment(
     ladder = ladder_data if ladder_data is not None else limit_ladder(day, detail=False)
     amounts = amounts_data if amounts_data is not None else amount_series(day, 21)
 
-    today_amount = amounts[-1]["amount"] if amounts else 0
-    prev_amounts = [a["amount"] for a in amounts[:-1]]
+    # 存量日线个别日 amount 为 NaN（SUM 含 NaN）：过滤非有限/非正值，
+    # 否则 avg20=NaN、量能维 min(100, NaN)=100 假满格（与 live_market 同口径）。
+    import math as _math
+    def _amt(a):
+        x = _f(a.get("amount"))
+        return x if x is not None and _math.isfinite(x) and x > 0 else None
+    today_amount = (_amt(amounts[-1]) if amounts else None) or 0
+    prev_amounts = [x for x in (_amt(a) for a in amounts[:-1]) if x]
     avg20 = sum(prev_amounts) / len(prev_amounts) if prev_amounts else 0
 
     max_streak = ladder.get("max_streak") or 0
@@ -760,6 +766,9 @@ def sentiment(
         },
     ]
 
+    for d in dims:
+        v = d["value"]
+        d["value"] = round(max(0.0, min(100.0, v)), 1) if isinstance(v, (int, float)) and _math.isfinite(v) else 0.0
     score = round(sum(d["value"] for d in dims) / len(dims), 1)
     band = next(b for b in SENTIMENT_BANDS if score >= b[0])
     return {

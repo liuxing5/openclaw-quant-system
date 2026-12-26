@@ -142,7 +142,7 @@ export default function ScreenPage() {
           {flows.length
             ? <ParticleFlow animate={animate} height={300} items={flows.map((f) => ({ ...f, net: f.net_inflow }))}
                 onPick={(nd) => pickSector(flows.find((f) => f.code === nd.code) || nd)} />
-            : <div className="py-16 text-center text-sm text-slate-400">{frame?.live === false ? '板块资金流暂无（非交易日/盘前无当日数据）' : '板块资金流暂无'}</div>}
+            : <div className="py-16 text-center text-sm text-slate-400">{frame?.flow_note || '板块资金流暂无'}</div>}
           <div className="mt-1 flex flex-wrap gap-1.5">
             {flows.slice(0, 5).concat(flows.slice(-5)).map((f) => (
               <button key={f.code} onClick={() => pickSector(f)}

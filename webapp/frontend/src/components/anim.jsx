@@ -129,9 +129,13 @@ export function RadarDims({ dims, animate = true, height = 150 }) {
     ctx.strokeStyle = AMBER; ctx.lineWidth = 2; ctx.stroke()
     ctx.font = `${Math.max(13, w * 0.042)}px sans-serif`; ctx.textAlign = 'center'
     list.forEach((d, i) => {
-      const [x, y] = pt(i, R + 18)
+      const [x, y] = pt(i, R + 16)
       ctx.fillStyle = '#9db4d2'
-      ctx.fillText((d.label || '').slice(0, 4), x, y + 4)
+      ctx.fillText((d.label || '').slice(0, 4), x, y)
+      ctx.fillStyle = '#e8eef7'
+      ctx.font = `bold ${Math.max(13, w * 0.042)}px sans-serif`
+      ctx.fillText(d.value == null ? '—' : String(Math.round(d.value)), x, y + Math.max(14, w * 0.045))
+      ctx.font = `${Math.max(13, w * 0.042)}px sans-serif`
     })
     return animate && p < 1
   }, [key, animate], height)

@@ -6,8 +6,8 @@
   非交易日/盘前/快照不可用时回退 market 日线口径的最近交易日收盘
   （与公开 overview 同源），live:false + trade_date + data_note 明示日期
 - 板块主力净流入：新浪 MoneyFlow（算法估算口径，页面明示）；
-  非实时帧无可核实日期的当日资金流，flows 置空并在 flow_note 明示暂无，
-  不拿无日期字段的上一交易日估算冒充
+  非交易日新浪返回最近交易日收盘资金流，照常展示并在 flow_note
+  明示数据日期（最近交易日），不冒充当日实时
 任一板块失败返回 None/空并在 degraded 列表明示，前端显示「暂无」与数据时间，
 绝不拿旧数据冒充实时、绝不新旧混拼。口径：沪深两市，不含北交所。
 """
@@ -256,7 +256,7 @@ def frame() -> dict:
             flow_note="主力净流入为新浪算法估算（大单买入−大单卖出），不是真实账户数据",
         )
     # 非交易日/盘前/快照不可用：回退最近交易日日线收盘（与公开 overview 同源），
-    # 不再返回空帧。资金流无可核实日期的当日数据，置空明示暂无。
+    # 不再返回空帧。资金流取新浪最近交易日收盘值并明示日期。
     day = _safe(market.latest_trade_date)
     if not day:
         return {
@@ -274,13 +274,15 @@ def frame() -> dict:
         "sentiment": lambda: market.sentiment(day),
         "ladder": lambda: market.limit_ladder(day, detail=False),
         "indexes": lambda: market.index_overview(day),
+        # 非交易日/盘前新浪 MoneyFlow 返回最近交易日收盘资金流，
+        # 与本帧 trade_date（最近交易日）同日，展示并明示日期+估算口径。
+        "flows": _sina_sector_flows,
     })
-    degraded.append("flows")
     return _assemble(
         results, degraded, live=False,
         trade_date=str(day),
         data_note=live_market.fallback_note(day),
-        flow_note="非交易日/盘前无当日板块资金流，暂无（不拿无日期核实的估算冒充）",
+        flow_note=f"非交易日/盘前，展示 {day} 收盘板块资金流（新浪算法估算，大单买入−大单卖出，不是真实账户数据）",
     )
 
 
