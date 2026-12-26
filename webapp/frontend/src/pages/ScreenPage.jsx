@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api.js'
 import BackfillPanel from '../components/BackfillPanel.jsx'
+import PipelinePanel from '../components/PipelinePanel.jsx'
 import { fmtAmount, fmtPct } from '../lib/format.js'
 import {
   Alarm, AnimCard, CountNum, CurveDraw, Falls, FunnelAnim, Gauge, HBars, HeatDots,
@@ -403,6 +404,7 @@ export default function ScreenPage() {
         </section>
       )}
 
+      <div className="mt-3"><PipelinePanel /></div>
       <div className="mt-3"><BackfillPanel items={history} /></div>
 
       <p className="pb-4 pt-3 text-center text-[13px] text-slate-400">

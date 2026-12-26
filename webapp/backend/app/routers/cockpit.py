@@ -3,7 +3,7 @@
 博主共振明细只进内部版：读取需登录 token，ingest 需环境变量 BLOGGER_INGEST_TOKEN。"""
 from fastapi import APIRouter, Header, HTTPException, Request
 
-from ..services import auth, blogger, cockpit
+from ..services import auth, blogger, cockpit, pipeline
 
 router = APIRouter(prefix="/cockpit", tags=["cockpit"])
 
@@ -34,6 +34,25 @@ def _bloggers_for(symbol: str, authorization: str | None):
     if not auth.parse_token(token):
         return None
     return blogger.for_stock(symbol[2:] if len(symbol) == 8 else symbol)
+
+
+@router.get("/pipeline")
+def cockpit_pipeline(authorization: str | None = Header(default=None)):
+    """串联融合流水线：雷达→环境定仓→共振校验→回填裁判+DSR。含观察池，需登录。"""
+    _require_user(authorization)
+    return pipeline.pipeline()
+
+
+@router.post("/pipeline/trial")
+async def cockpit_pipeline_trial(request: Request,
+                                 authorization: str | None = Header(default=None)):
+    """登记一次策略试错（新变体/参数组），DSR 门槛随之抬高。"""
+    _require_user(authorization)
+    payload = await request.json()
+    name = str((payload or {}).get("name") or "").strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="name 必填：这次试了什么")
+    return pipeline.register_trial(name, str((payload or {}).get("note") or ""))
 
 
 @router.get("/bloggers")

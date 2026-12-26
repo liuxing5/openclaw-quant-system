@@ -397,13 +397,15 @@ export function FunnelAnim({ stages, animate = true }) {
         const pct = s.n ? Math.max(9, (Math.log10(s.n + 1) / Math.log10(max + 1)) * 100) : 4
         return (
           <div key={s.label} className="flex items-center gap-2 text-[13px]">
-            <span className="w-16 shrink-0 text-right text-slate-300">{s.label}</span>
-            <div className="h-6 rounded-md" style={{
-              width: on ? `${pct}%` : '0%',
-              background: `linear-gradient(90deg, rgba(59,130,246,${0.35 + i * 0.14}), rgba(255,90,90,${0.35 + i * 0.14}))`,
-              transition: animate ? `width 1.2s cubic-bezier(.2,.9,.3,1) ${i * 0.15}s` : 'none',
-            }} />
-            <b className="text-slate-100"><CountNum value={s.n} animate={animate} /></b>
+            <span className="w-12 shrink-0 text-right text-slate-300 sm:w-16">{s.label}</span>
+            <div className="h-6 min-w-0 flex-1 overflow-hidden rounded-md bg-white/5">
+              <div className="h-full rounded-md" style={{
+                width: on ? `${pct}%` : '0%',
+                background: `linear-gradient(90deg, rgba(59,130,246,${0.35 + i * 0.14}), rgba(255,90,90,${0.35 + i * 0.14}))`,
+                transition: animate ? `width 1.2s cubic-bezier(.2,.9,.3,1) ${i * 0.15}s` : 'none',
+              }} />
+            </div>
+            <b className="shrink-0 text-slate-100"><CountNum value={s.n} animate={animate} /></b>
           </div>
         )
       })}
@@ -429,13 +431,15 @@ export function HBars({ rows, animate = true, onPick, fmt = (v) => v }) {
         return (
           <Tag key={r.label} onClick={onPick ? () => onPick(r) : undefined}
             className={`flex w-full items-center gap-2 text-left text-[13px] ${onPick ? 'cursor-pointer hover:opacity-80' : ''}`}>
-            <span className="w-24 shrink-0 truncate text-right text-slate-200" title={r.label}>{r.label}</span>
-            <span className="h-5 rounded" style={{
-              width: on ? `${Math.max(3, (Math.abs(r.n || 0) / max) * 52)}%` : '0%',
-              background: r.color || '#3b82f6',
-              transition: animate ? 'width 1.1s cubic-bezier(.2,.9,.3,1)' : 'none',
-            }} />
-            <b className="whitespace-nowrap text-slate-100">{fmt(r.n)}</b>
+            <span className="w-11 shrink-0 truncate text-right text-slate-200 sm:w-24" title={r.label}>{r.label}</span>
+            <span className="h-5 min-w-0 flex-1 overflow-hidden rounded bg-white/5">
+              <span className="block h-full rounded" style={{
+                width: on ? `${Math.max(3, (Math.abs(r.n || 0) / max) * 100)}%` : '0%',
+                background: r.color || '#3b82f6',
+                transition: animate ? 'width 1.1s cubic-bezier(.2,.9,.3,1)' : 'none',
+              }} />
+            </span>
+            <b className="shrink-0 whitespace-nowrap text-slate-100">{fmt(r.n)}</b>
             {r.extra && <span className="whitespace-nowrap text-slate-500">{r.extra}</span>}
           </Tag>
         )
