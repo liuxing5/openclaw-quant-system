@@ -44,10 +44,10 @@ export function AnimCard({ label, sub, children, onClick, className = '' }) {
       onClick={onClick}
       className={`glass glass-card relative overflow-hidden rounded-2xl p-3 text-left sm:p-4 ${onClick ? 'cursor-pointer transition hover:border-white/30' : ''} ${className}`}
     >
-      <div className="kicker !text-[11px]">{label}</div>
+      <div className="kicker !text-[13px]">{label}</div>
       {children}
-      {sub && <div className="mt-1 text-[11px] leading-relaxed text-slate-400">{sub}</div>}
-      {onClick && <div className="absolute right-3 top-3 text-[11px] text-slate-500">详情 ›</div>}
+      {sub && <div className="mt-1.5 text-[13px] leading-relaxed text-slate-300">{sub}</div>}
+      {onClick && <div className="absolute right-3 top-3 text-[13px] text-slate-400">详情 ›</div>}
     </Tag>
   )
 }
@@ -127,7 +127,7 @@ export function RadarDims({ dims, animate = true, height = 150 }) {
     ctx.closePath()
     ctx.fillStyle = 'rgba(255,184,77,.32)'; ctx.fill()
     ctx.strokeStyle = AMBER; ctx.lineWidth = 2; ctx.stroke()
-    ctx.font = `${Math.max(10, w * 0.038)}px sans-serif`; ctx.textAlign = 'center'
+    ctx.font = `${Math.max(13, w * 0.042)}px sans-serif`; ctx.textAlign = 'center'
     list.forEach((d, i) => {
       const [x, y] = pt(i, R + 18)
       ctx.fillStyle = '#9db4d2'
@@ -157,9 +157,9 @@ export function Tug({ up, down, animate = true }) {
           className="bg-gradient-to-r from-[#2ebd85] to-emerald-900" />
       </div>
       <div className="mt-1 flex items-baseline justify-between font-extrabold">
-        <span className="text-xl text-[#f6465d]">▲ <CountNum value={up} animate={animate} /></span>
-        <span className="text-[11px] font-normal text-slate-400">上涨 {total ? upPct.toFixed(1) : '—'}%</span>
-        <span className="text-xl text-[#2ebd85]"><CountNum value={down} animate={animate} /> ▼</span>
+        <span className="text-2xl text-[#f6465d]">▲ <CountNum value={up} animate={animate} /></span>
+        <span className="text-[13px] font-normal text-slate-300">上涨 {total ? upPct.toFixed(1) : '—'}%</span>
+        <span className="text-2xl text-[#2ebd85]"><CountNum value={down} animate={animate} /> ▼</span>
       </div>
     </div>
   )
@@ -189,8 +189,8 @@ export function HistBars({ histogram, animate = true }) {
             transition: animate ? 'height 1.3s cubic-bezier(.2,.9,.3,1)' : 'none',
           }}
           title={`${b.label} ${b.count} 家`}>
-          <i className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] not-italic text-slate-200">{b.count}</i>
-          <em className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] not-italic text-slate-500">{b.label}</em>
+          <i className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] not-italic text-slate-200">{b.count}</i>
+          <em className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] not-italic text-slate-400">{b.label}</em>
         </div>
       ))}
     </div>
@@ -216,8 +216,8 @@ export function Steps({ tiers, animate = true }) {
             height: on ? `${18 + (t.streak / maxStreak) * 78}%` : '0%',
             transition: animate ? 'height 1.2s ease' : 'none',
           }}>
-          <i className="absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] not-italic text-slate-200">{t.count}家</i>
-          <em className="absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap text-[10px] not-italic text-slate-500">{t.streak}板</em>
+          <i className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] not-italic text-slate-100">{t.count}家</i>
+          <em className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] not-italic text-slate-400">{t.streak}板</em>
         </div>
       ))}
     </div>
@@ -284,7 +284,7 @@ export function Spark({ pts, up, animate = true, height = 24 }) {
     })
     return () => cancelAnimationFrame(id)
   }, [list.join(','), animate])
-  if (list.length < 2) return <span className="text-[11px] text-slate-500">曲线暂无</span>
+  if (list.length < 2) return <span className="text-[13px] text-slate-400">曲线暂无</span>
   const w = 88; const h = 26
   const min = Math.min(...list); const max = Math.max(...list); const span = max - min || 1
   const points = list.map((v, i) => `${(i / (list.length - 1)) * w},${h - 3 - ((v - min) / span) * (h - 6)}`).join(' ')
@@ -315,7 +315,7 @@ export function ParticleFlow({ items, centerLabel = '全市场', animate = true,
     const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, pulse * 3)
     gr.addColorStop(0, 'rgba(120,200,255,.95)'); gr.addColorStop(1, 'rgba(120,200,255,0)')
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, pulse * 3, 0, 7); ctx.fill()
-    ctx.fillStyle = '#dff2ff'; ctx.font = `bold ${Math.max(12, w * 0.028)}px sans-serif`; ctx.textAlign = 'center'
+    ctx.fillStyle = '#dff2ff'; ctx.font = `bold ${Math.max(15, w * 0.032)}px sans-serif`; ctx.textAlign = 'center'
     ctx.fillText(centerLabel, cx, cy + 5)
     nodes.forEach((nd) => {
       const mx = (cx + nd.x) / 2; const my = (cy + nd.y) / 2 - h * 0.07
@@ -323,7 +323,7 @@ export function ParticleFlow({ items, centerLabel = '全市场', animate = true,
       ctx.lineWidth = Math.max(1.2, (Math.abs(nd.net) / maxAbs) * 7)
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo(mx, my, nd.x, nd.y); ctx.stroke()
       ctx.fillStyle = nd.net > 0 ? '#ff8fa0' : '#7dffc9'
-      ctx.font = `${Math.max(10, w * 0.024)}px sans-serif`
+      ctx.font = `${Math.max(13, w * 0.028)}px sans-serif`
       ctx.fillText(`${nd.name} ${nd.net > 0 ? '+' : ''}${(nd.net / 1e8).toFixed(1)}亿`, nd.x, nd.y - 10)
       const capNow = w < 640 ? Math.min(300, cap) : cap
       if (animate && !document.hidden && Math.random() < (Math.abs(nd.net) / maxAbs) * 0.85 && particles.current.length < capNow) {
@@ -368,8 +368,8 @@ export function ScaleBalance({ buyW = 0, sellW = 0, buyLabel, sellLabel, animate
         <line x1="25" y1="34" x2="175" y2="34" stroke="#8fa3bd" strokeWidth="3" />
         <circle cx="25" cy="54" r={buyR} fill={RED} opacity="0.9" />
         <circle cx="175" cy="54" r={sellR} fill={GREEN} opacity="0.9" />
-        <text x="25" y="92" fill="#ff8fa0" fontSize="11" textAnchor="middle">{buyLabel}</text>
-        <text x="175" y="92" fill="#7dffc9" fontSize="11" textAnchor="middle">{sellLabel}</text>
+        <text x="25" y="92" fill="#ff8fa0" fontSize="13" textAnchor="middle">{buyLabel}</text>
+        <text x="175" y="92" fill="#7dffc9" fontSize="13" textAnchor="middle">{sellLabel}</text>
       </g>
       <polygon points="100,86 88,108 112,108" fill="#33507e" />
     </svg>
@@ -392,9 +392,9 @@ export function FunnelAnim({ stages, animate = true }) {
       {list.map((s, i) => {
         const pct = s.n ? Math.max(9, (Math.log10(s.n + 1) / Math.log10(max + 1)) * 100) : 4
         return (
-          <div key={s.label} className="flex items-center gap-2 text-[11px]">
-            <span className="w-14 shrink-0 text-right text-slate-400">{s.label}</span>
-            <div className="h-5 rounded-md" style={{
+          <div key={s.label} className="flex items-center gap-2 text-[13px]">
+            <span className="w-16 shrink-0 text-right text-slate-300">{s.label}</span>
+            <div className="h-6 rounded-md" style={{
               width: on ? `${pct}%` : '0%',
               background: `linear-gradient(90deg, rgba(59,130,246,${0.35 + i * 0.14}), rgba(255,90,90,${0.35 + i * 0.14}))`,
               transition: animate ? `width 1.2s cubic-bezier(.2,.9,.3,1) ${i * 0.15}s` : 'none',
@@ -424,9 +424,9 @@ export function HBars({ rows, animate = true, onPick, fmt = (v) => v }) {
         const Tag = onPick ? 'button' : 'div'
         return (
           <Tag key={r.label} onClick={onPick ? () => onPick(r) : undefined}
-            className={`flex w-full items-center gap-2 text-left text-[11px] ${onPick ? 'cursor-pointer hover:opacity-80' : ''}`}>
-            <span className="w-20 shrink-0 truncate text-right text-slate-300" title={r.label}>{r.label}</span>
-            <span className="h-4 rounded" style={{
+            className={`flex w-full items-center gap-2 text-left text-[13px] ${onPick ? 'cursor-pointer hover:opacity-80' : ''}`}>
+            <span className="w-24 shrink-0 truncate text-right text-slate-200" title={r.label}>{r.label}</span>
+            <span className="h-5 rounded" style={{
               width: on ? `${Math.max(3, (Math.abs(r.n || 0) / max) * 52)}%` : '0%',
               background: r.color || '#3b82f6',
               transition: animate ? 'width 1.1s cubic-bezier(.2,.9,.3,1)' : 'none',
@@ -472,8 +472,8 @@ export function OrbitAI({ n = 0, animate = true }) {
         })}
       </div>
       <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-        <div className="text-2xl font-extrabold text-sky-200">AI</div>
-        <div className="text-[10px] text-slate-400">观察池 {n} 只</div>
+        <div className="text-3xl font-extrabold text-sky-200">AI</div>
+        <div className="text-[12px] text-slate-300">观察池 {n} 只</div>
       </div>
     </div>
   )
