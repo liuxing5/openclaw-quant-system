@@ -286,13 +286,14 @@ def membership_status_for_token(token: str | None) -> str | None:
 
 def register_intent(email: str, plan: str) -> dict:
     """付费意向登记：只记录邮箱+档位，不收款、不开通。重复登记幂等。"""
-    ensure_table()
+    # 先校验入参再碰 DB：无效邮箱快速 400，不依赖数据库可用性
     email = (email or "").strip().lower()
     if not _EMAIL_RE.match(email):
         raise ValueError("请输入有效邮箱")
     p = _PLANS.get(plan)
     if not p:
         raise ValueError("plan 必须是 month / quarter / year")
+    ensure_table()
     with db_session() as conn:
         cur = conn.cursor()
         try:

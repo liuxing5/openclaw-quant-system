@@ -20,14 +20,20 @@ CREATE TABLE IF NOT EXISTS app_settings (
 """
 
 
-def _ensure():
+_ensured = False
+
+
+def ensure_settings_table():
+    """建 app_settings 表。禁止在 import 期调用（会阻塞 uvicorn 绑端口）；
+    由 main 的后台 bootstrap 线程调用，失败不阻断服务。"""
+    global _ensured
+    if _ensured:
+        return
     try:
         execute(_DDL)
+        _ensured = True
     except Exception:  # noqa: BLE001
         pass
-
-
-_ensure()
 
 
 def _now() -> str:
@@ -67,11 +73,26 @@ def _safe_query(sql: str, params=()):
 
 @router.get("/health")
 def health():
-    try:
-        db_ok = scalar("SELECT 1") == 1
-    except Exception as e:  # noqa: BLE001
-        return {"status": "error", "db": "down", "detail": str(e)[:200], "time": _now()}
-    return {"status": "ok" if db_ok else "error", "db": "ok" if db_ok else "down", "time": _now()}
+    # 健康检查必须秒回：DB 探活放子线程限时 2 秒，超时只报 db=timeout，
+    # 服务本身活着就 status=ok，避免 Render 因 DB 慢误杀新实例。
+    import threading
+
+    result: dict = {}
+
+    def _probe():
+        try:
+            result["db_ok"] = scalar("SELECT 1") == 1
+        except Exception as e:  # noqa: BLE001
+            result["error"] = str(e)[:200]
+
+    t = threading.Thread(target=_probe, daemon=True)
+    t.start()
+    t.join(timeout=2)
+    if t.is_alive():
+        return {"status": "ok", "db": "timeout", "time": _now()}
+    if "error" in result:
+        return {"status": "ok", "db": "down", "detail": result["error"], "time": _now()}
+    return {"status": "ok", "db": "ok" if result.get("db_ok") else "down", "time": _now()}
 
 
 @router.get("/settings/public")

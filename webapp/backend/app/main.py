@@ -9,6 +9,8 @@
     * 生产：npm run build 后，本服务直接托管 dist  →  http://127.0.0.1:8000/dashboard
 """
 import math
+import threading
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -156,13 +158,40 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
     )
 
 
+def _bootstrap() -> None:
+    """后台初始化：建表（短超时、最多重试 3 次）→ 启动预热/大资金线程。
+
+    全部在守护线程里跑，uvicorn 先绑端口对外服务；DB 慢/锁等待
+    只会让后台初始化降级，不会再拖死 Render 健康检查。
+    """
+    t0 = time.time()
+    print("[boot] bootstrap thread started", flush=True)
+    for attempt in range(1, 4):
+        try:
+            result = init_schema(force=attempt > 1)
+            system.ensure_settings_table()
+            print(f"[boot] init_schema attempt={attempt} ok={result.get('ok')} "
+                  f"errors={len(result.get('errors') or [])} "
+                  f"elapsed={time.time() - t0:.1f}s", flush=True)
+            if result.get("ok"):
+                break
+        except Exception as exc:  # noqa: BLE001
+            print(f"[boot] init_schema attempt={attempt} failed: {exc!r:.200} "
+                  f"elapsed={time.time() - t0:.1f}s", flush=True)
+        if attempt < 3:
+            time.sleep(5 * attempt)
+    try:
+        start_warmup()
+        print(f"[boot] warmup/bigmoney threads started elapsed={time.time() - t0:.1f}s", flush=True)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[boot] start_warmup failed: {exc!r:.200}", flush=True)
+    print(f"[boot] bootstrap done elapsed={time.time() - t0:.1f}s", flush=True)
+
+
 @app.on_event("startup")
 def _on_startup():
-    try:
-        init_schema()
-    except Exception:  # noqa: BLE001 建表失败不阻断启动
-        pass
-    start_warmup()
+    print("[boot] startup event: serving immediately, bootstrap in background", flush=True)
+    threading.Thread(target=_bootstrap, name="bootstrap", daemon=True).start()
 
 
 @app.on_event("shutdown")

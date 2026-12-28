@@ -51,7 +51,15 @@ def _new_conn():
     # 且本项目的 SQL 都是短事务、无会话级状态，可安全切换。
     if not os.getenv("WEBAPP_DATABASE_URL") and "pooler.supabase.com:5432" in url:
         url = url.replace("pooler.supabase.com:5432", "pooler.supabase.com:6543")
-    return psycopg2.connect(url)
+    # 短连接超时：DB 不可达/池满时快速失败降级，绝不让建连挂住启动与请求
+    return psycopg2.connect(
+        url,
+        connect_timeout=int(os.getenv("WEBAPP_DB_CONNECT_TIMEOUT", "5")),
+        keepalives=1,
+        keepalives_idle=30,
+        keepalives_interval=10,
+        keepalives_count=3,
+    )
 
 
 def _checkout():

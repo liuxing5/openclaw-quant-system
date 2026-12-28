@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import threading
 
-from .db import execute
+from .db import db_session
 
 _LOCK = threading.Lock()
 _DONE = False
@@ -396,11 +396,25 @@ def init_schema(force: bool = False) -> dict:
         if _DONE and not force:
             return {"ok": True, "skipped": True}
         created, errors = [], []
-        for stmt in _DDL:
-            try:
-                execute(" ".join(stmt.split()))
-                created.append(1)
-            except Exception as exc:  # noqa: BLE001
-                errors.append(str(exc)[:200])
+        # 单连接跑完所有 DDL，并设锁/语句超时：旧实例占锁或 DB 慢时
+        # 快速失败降级，绝不无限期挂住（曾导致 Render 健康检查超时）。
+        try:
+            with db_session() as conn:
+                cur = conn.cursor()
+                try:
+                    cur.execute("SET lock_timeout = '3s'")
+                    cur.execute("SET statement_timeout = '10s'")
+                    for stmt in _DDL:
+                        try:
+                            cur.execute(" ".join(stmt.split()))
+                            conn.commit()
+                            created.append(1)
+                        except Exception as exc:  # noqa: BLE001
+                            conn.rollback()
+                            errors.append(str(exc)[:200])
+                finally:
+                    cur.close()
+        except Exception as exc:  # noqa: BLE001 建连失败整体降级
+            errors.append(str(exc)[:200])
         _DONE = True
     return {"ok": not errors, "tables": len(_DDL), "errors": errors}
