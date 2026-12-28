@@ -52,13 +52,13 @@ export default function AuthPage({ mode = 'login' }) {
           </div>
           <p className="text-xs font-semibold tracking-[0.3em] text-amber-300">QUANT RESEARCH</p>
           <h1 className="display-title mt-2 text-[44px] font-black leading-tight">投研平台</h1>
-          <p className="mt-2 text-sm text-slate-400">注册即送 3 天免费试用 · 到期后订阅月/季/年卡</p>
+          <p className="mt-2 text-sm text-slate-400">注册即送 7 天免费试用 · 到期后订阅月/季/年卡</p>
         </div>
 
         <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0b1220]/95 p-6 shadow-2xl shadow-black/40">
           <h2 className="text-xl font-extrabold">{isRegister ? '注册账号' : '登录账号'}</h2>
           <p className="mt-1 text-xs text-slate-400">
-            {isRegister ? '首次注册自动获得 3 天全功能试用' : '登录后继续使用策略、异动与 AI 分析'}
+            {isRegister ? '首次注册自动获得 7 天全功能试用' : '登录后继续使用策略、异动与 AI 分析'}
           </p>
 
           <form onSubmit={submit} className="mt-5 space-y-3">
@@ -120,7 +120,7 @@ export default function AuthPage({ mode = 'login' }) {
             {err ? <p className="rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{err}</p> : null}
 
             <Button type="submit" loading={loading} className="w-full !bg-amber-400 !text-slate-950 hover:!bg-amber-300">
-              {isRegister ? '注册并开始 3 天试用' : '登录'}
+              {isRegister ? '注册并开始 7 天试用' : '登录'}
             </Button>
           </form>
 

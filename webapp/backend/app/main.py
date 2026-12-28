@@ -41,6 +41,7 @@ from .routers import (
     strategy,
     system,
 )
+from .services import auth as _auth_svc
 from .warmup import start_warmup, stop_warmup
 
 # webapp/frontend/dist（app/main.py -> app -> backend -> webapp）
@@ -100,6 +101,51 @@ api.include_router(content.router)
 api.include_router(finance.router)
 api.include_router(admin.router)
 app.include_router(api)
+
+# ---------------------------------------------------------------------------
+# 会员付费墙（服务端）：免费层只开放公开聚合/内容/埋点，会员层接口
+# 需有效 token 且会员状态为 trial/active。前端订阅墙只是展示，
+# 真正的权限边界在这里——未登录直调接口拿不到会员数据。
+# ---------------------------------------------------------------------------
+_MEMBER_PREFIXES = (
+    "/api/v1/cockpit", "/api/v1/dashboard", "/api/v1/radar",
+    "/api/v1/strategies", "/api/v1/stock-analysis", "/api/v1/ai/",
+    "/api/v1/anomaly", "/api/v1/reviews", "/api/v1/sentiment",
+    "/api/v1/recommend", "/api/v1/market-data", "/api/v1/market-env",
+    "/api/v1/watchlists", "/api/v1/holdings", "/api/v1/alerts",
+    "/api/v1/simulation", "/api/v1/finance", "/api/v1/index/",
+    "/api/v1/data/", "/api/v1/boards", "/api/v1/limit-ladder",
+    "/api/v1/workbench", "/api/v1/system", "/api/v1/permissions",
+    "/api/v1/profile", "/api/v1/settings/all", "/api/v1/feedbacks",
+)
+_MEMBER_EXEMPT = (
+    "/api/v1/cockpit/bloggers/ingest",  # 自带 X-Ingest-Token 校验
+)
+
+
+@app.middleware("http")
+async def membership_gate(request: Request, call_next):
+    path = request.url.path
+    if path.startswith(_MEMBER_PREFIXES) and not path.startswith(_MEMBER_EXEMPT):
+        header = request.headers.get("authorization") or ""
+        token = header[7:].strip() if header.lower().startswith("bearer ") else None
+        try:
+            status = _auth_svc.membership_status_for_token(token)
+        except Exception:  # noqa: BLE001 DB 不可用时 fail-closed，不放行会员数据
+            return JSONResponse(
+                {"detail": "会员状态校验暂不可用，请稍后重试", "code": "membership_check_unavailable"},
+                status_code=503,
+            )
+        if status not in ("trial", "active"):
+            return JSONResponse(
+                {
+                    "detail": "该功能为会员功能：注册享 7 天免费试用，到期订阅后继续使用",
+                    "code": "membership_required",
+                    "membership_status": status or "anonymous",
+                },
+                status_code=401 if status is None else 403,
+            )
+    return await call_next(request)
 
 
 @app.exception_handler(Exception)

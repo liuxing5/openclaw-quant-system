@@ -1,6 +1,6 @@
 /**
  * 本地会员账号上下文：token 存 localStorage，所有 API 自动带 Authorization。
- * 未登录 → 登录页；试用/会员到期 → 订阅墙；试用 3 天。
+ * 未登录 → 登录页；试用/会员到期 → 订阅墙；试用 7 天。
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { api } from './api.js'

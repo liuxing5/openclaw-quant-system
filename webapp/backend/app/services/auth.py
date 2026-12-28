@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""本地会员制账号：注册送 3 天试用，到期后订阅月/季/年卡。
+"""本地会员制账号：注册送 7 天试用，到期后订阅月/季/年卡。
 
 不依赖外部账号服务：用户表落在本地 PostgreSQL ``app_users``，
 密码 PBKDF2-SHA256，登录 token 用 HMAC-SHA256 自签（7 天有效）。
@@ -21,10 +21,10 @@ from datetime import datetime, timedelta, timezone
 
 from ..db import db_session, query, query_one
 
-TRIAL_DAYS = 3
+TRIAL_DAYS = 7
 TOKEN_DAYS = 7
 _SECRET = os.getenv("AUTH_SECRET", "biaoge-local-auth-2026").encode()
-_ADMIN_KEY = os.getenv("MEMBERSHIP_ADMIN_KEY", "lx@610323")
+_ADMIN_KEY = os.getenv("MEMBERSHIP_ADMIN_KEY", "")  # 无默认值：未配置则开通接口 fail-closed
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _PLANS = {
     "month": {"label": "月卡", "price": 98, "days": 30},
@@ -237,6 +237,8 @@ def me(user_id: str | None) -> dict | None:
 
 def activate(email: str, plan: str, admin_key: str) -> dict:
     ensure_table()
+    if not _ADMIN_KEY:
+        raise PermissionError("服务端未配置 MEMBERSHIP_ADMIN_KEY，开通接口已禁用")
     if not admin_key or not hmac.compare_digest(str(admin_key), _ADMIN_KEY):
         raise PermissionError("管理员密钥错误")
     p = _PLANS.get(plan)
@@ -259,3 +261,14 @@ def activate(email: str, plan: str, admin_key: str) -> dict:
         finally:
             cur.close()
     return public_user(_row_to_dict(query_one("SELECT * FROM app_users WHERE id = %s", (row["id"],))))
+
+
+def membership_status_for_token(token: str | None) -> str | None:
+    """token -> 会员状态（trial/active/expired）；无效 token 返回 None。"""
+    uid = parse_token(token)
+    if not uid:
+        return None
+    user = me(uid)
+    if not user:
+        return None
+    return (user.get("membership") or {}).get("status")
