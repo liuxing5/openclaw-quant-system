@@ -146,7 +146,7 @@ def _resonance_check(watch: list[dict]) -> tuple[dict, dict]:
 
 @ttl_cache(120)
 def pipeline() -> dict:
-    home = radar.radar_home()
+    home = radar.radar_home(stage="auto")
     env = home.get("market") or {}
     state = env.get("state") or "未知"
     cap = POSITION_CAP.get(state)

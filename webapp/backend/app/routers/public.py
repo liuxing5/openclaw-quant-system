@@ -84,7 +84,7 @@ def _market() -> dict | None:
 
 
 def _radar() -> dict | None:
-    home = radar_svc.radar_home()
+    home = radar_svc.radar_home(stage="auto")
     if not home or home.get("empty"):
         return None
     stats = home.get("stats") or {}
@@ -92,6 +92,7 @@ def _radar() -> dict | None:
     meta = home.get("meta") or {}
     return {
         "trade_date": home.get("trade_date"),
+        "stage": home.get("stage"),
         "scope": MARKET_SCOPE,
         "data_time": home.get("data_time"),
         "market_state": env.get("state"),

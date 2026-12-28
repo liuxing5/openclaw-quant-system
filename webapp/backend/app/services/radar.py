@@ -462,6 +462,15 @@ def ingest_intraday_snapshot(day: date, stage: str, refresh: bool = False) -> di
     rows = [r for r in rows if r.get("snap_time") and r["snap_time"].date() == day]
     if len(rows) < _INTRADAY_MIN_COVERAGE:
         raise ValueError(f"盘中快照覆盖不足（{len(rows)} 只 < {_INTRADAY_MIN_COVERAGE}），拒绝生成盘中榜单")
+    # 覆盖达标且快照时间为当日 => 今日确为交易日。trade_calendar 由日线生成、
+    # 盘中还没有今天，必须先补入，否则扫描 SQL 的 cal JOIN 丢弃全部盘中行。
+    try:
+        execute(
+            "INSERT INTO trade_calendar (trade_date) VALUES (%s) ON CONFLICT DO NOTHING",
+            (day,),
+        )
+    except Exception:  # noqa: BLE001 日历表异常不阻断快照，scan_cte 另有并入防御
+        pass
     # 昨收统一取上一交易日收盘价（与日线扫描 SQL 的 LEAD(close) 口径一致），
     # 避免除权除息或接口字段差异导致盘中涨跌幅与日线口径不一致。
     prev_day = scalar(
@@ -1502,8 +1511,29 @@ def _ensure_day(day: date | None, stage: str = "final") -> date | None:
     return None
 
 
+def _resolve_auto_stage(day: date | None) -> tuple[date | None, str]:
+    """auto：今日已有盘中扫描（confirm 优先于 pre）就展示今日，否则收盘定稿。"""
+    today = beijing_today()
+    if day and _d(day) != today:
+        return _d(day), "final"
+    for st in ("confirm", "pre"):
+        row = query_one(
+            "SELECT scanned_cnt FROM app_radar_scans WHERE trade_date = %s AND stage = %s",
+            (today, st),
+        )
+        if row and int(row.get("scanned_cnt") or 0) > 0:
+            return today, st
+    return day, "final"
+
+
 def radar_home(day: date | str | None = None, stage: str = "final") -> dict:
-    """首页作战面板：市场环境 + 统计 + 当日观察池榜单。"""
+    """首页作战面板：市场环境 + 统计 + 当日观察池榜单。
+
+    stage="auto" 时盘中优先今日 pre/confirm 快照，避免大屏/公开页整天停在
+    上一交易日 final；无今日盘中扫描才回退 final 并如实标注 trade_date。
+    """
+    if stage == "auto":
+        day, stage = _resolve_auto_stage(_d(day))
     d = _ensure_day(_d(day), stage)
     if not d:
         return {"trade_date": None, "stage": stage, "empty": True, "market": market_env(None),
@@ -1878,3 +1908,48 @@ def warm_latest(min_interval_sec: int = 1800) -> dict:
         "market_state": res["market"]["state"],
         "forward_updated": fwd.get("updated", 0),
     }
+
+
+def warm_intraday(min_interval_sec: int = 600) -> dict:
+    """盘中自动扫描：交易时段每 min_interval_sec 刷新今日 pre（14:50 后 confirm）。
+
+    此前 warmup 只重扫上一交易日 final，盘中 pre/confirm 没有任何自动任务，
+    大屏雷达块整天停在上一交易日。快照覆盖不足（节假日/源故障）时
+    ingest 会 fail-closed 报错，这里捕获后如实返回 ok=False，不造数据。
+    15:00 后若当日日线未入库，用 final 收盘快照定稿（同口径）。
+    """
+    now = beijing_now()
+    if now.weekday() >= 5:
+        return {"ok": True, "scanned": False, "reason": "weekend"}
+    mins = now.hour * 60 + now.minute
+    if mins < 9 * 60 + 30 or mins > 15 * 60 + 35:
+        return {"ok": True, "scanned": False, "reason": "off_hours"}
+    today = now.date()
+    if mins >= 15 * 60:
+        stage = "final"
+        if _has_daily(today):
+            return {"ok": True, "scanned": False, "reason": "daily_ready"}
+    elif mins >= 14 * 60 + 50:
+        stage = "confirm"
+    else:
+        stage = "pre"
+    row = query_one(
+        "SELECT data_time, scanned_cnt FROM app_radar_scans "
+        "WHERE trade_date = %s AND stage = %s",
+        (today, stage),
+    )
+    if row and int(row.get("scanned_cnt") or 0) > 0 and row.get("data_time"):
+        dt = row["data_time"]
+        age = (datetime.now(dt.tzinfo) - dt).total_seconds() if dt.tzinfo else 99999
+        if age < min_interval_sec:
+            return {"ok": True, "scanned": False, "trade_date": today.isoformat(),
+                    "stage": stage, "age_sec": int(age)}
+    try:
+        res = run_scan(today, stage, persist=True, refresh_snapshot=True)
+    except Exception as exc:  # noqa: BLE001 节假日/覆盖不足：不生成残缺榜单
+        return {"ok": False, "scanned": False, "trade_date": today.isoformat(),
+                "stage": stage, "reason": str(exc)[:200]}
+    return {"ok": True, "scanned": True, "trade_date": today.isoformat(),
+            "stage": stage, "scanned_cnt": res["stats"]["scanned_cnt"],
+            "watch_cnt": res["stats"]["watch_cnt"],
+            "market_state": res["market"]["state"]}

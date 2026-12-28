@@ -246,7 +246,15 @@ def scan_cte(lookback: int = 66) -> str:
     tail = _SCORED_TAIL.format(src="day_rows", ind_join="", mkt_src="mkt1", mkt_join="TRUE")
     return f"""
 params AS MATERIALIZED (SELECT %(d)s::date AS d),
-{_CAL_CTE},
+cal AS MATERIALIZED (
+  -- 盘中当日尚无日线、trade_calendar 还没有今天：把目标日并入日历，
+  -- 否则 base JOIN cal 会把全部盘中快照行丢弃（扫描池=0）。
+  SELECT trade_date, ROW_NUMBER() OVER (ORDER BY trade_date) AS seq FROM (
+    SELECT trade_date FROM trade_calendar
+    UNION
+    SELECT (SELECT d FROM params) WHERE %(snap_stage)s::text IS NOT NULL
+  ) t
+),
 lb AS (
   SELECT MIN(trade_date) AS lb_start, MAX(trade_date) AS lb_end FROM (
     SELECT trade_date FROM cal WHERE trade_date < (SELECT d FROM params)

@@ -32,6 +32,7 @@ import { fmtAmount, fmtDateTime, fmtNum, fmtPct, pctTone, ratioPct } from '../li
 import { toast } from '../lib/toast.jsx'
 
 const STAGE_OPTIONS = [
+  { value: 'auto', label: '最新（盘中今日 / 收盘定稿）' },
   { value: 'final', label: '收盘定稿（15:00 后）' },
   { value: 'confirm', label: '盘前确认（14:50-15:00）' },
   { value: 'pre', label: '盘中初筛（14:30-14:50）' },
@@ -1130,7 +1131,7 @@ function IntradayLayerCard({ stage, onStageChange, stats, dataTime, dataSource }
 
 export default function RadarPage() {
   const [date, setDate] = useState('')
-  const [stage, setStage] = useState('final')
+  const [stage, setStage] = useState('auto')
   const [selected, setSelected] = useState(null)
   const [scanning, setScanning] = useState(false)
   const [histDays, setHistDays] = useState(30)
@@ -1153,7 +1154,7 @@ export default function RadarPage() {
   }, [data])
 
   const detail = useApi(
-    () => (selected ? api.get(`/radar/candidate/${selected}`, { date: data?.trade_date || undefined, stage }) : Promise.resolve(null)),
+    () => (selected ? api.get(`/radar/candidate/${selected}`, { date: data?.trade_date || undefined, stage: data?.stage || 'final' }) : Promise.resolve(null)),
     [selected, data?.trade_date, stage],
     { enabled: Boolean(selected) },
   )
@@ -1176,7 +1177,7 @@ export default function RadarPage() {
   const rescan = async () => {
     setScanning(true)
     try {
-      await api.post('/radar/scan', { date: data?.trade_date || undefined, stage, refresh: stage !== 'final' })
+      await api.post('/radar/scan', { date: data?.trade_date || undefined, stage: data?.stage || 'final', refresh: (data?.stage || 'final') !== 'final' })
       toast.success('扫描完成，已更新当日快照')
       home.reload()
       if (selected) detail.reload()

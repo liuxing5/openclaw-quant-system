@@ -68,6 +68,8 @@ def _jobs() -> list[tuple]:
         (live_market.overview, (), {"refresh": False}),
         # 短线雷达：最新交易日快照（内部按 30 分钟节流，不会每轮都重扫）
         (radar_svc.warm_latest, (), {}),
+        # 盘中雷达：每轮检查、内部 10 分钟节流刷新今日 pre/confirm 快照
+        (radar_svc.warm_intraday, (), {}),
     ]
 
 

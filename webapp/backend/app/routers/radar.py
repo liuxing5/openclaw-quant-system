@@ -24,7 +24,7 @@ router = APIRouter(prefix="/radar", tags=["radar"])
 @router.get("/home")
 def home(
     date: str | None = Query(None, description="交易日 YYYY-MM-DD，默认最新快照日"),
-    stage: str = Query("final", description="pre / confirm / final"),
+    stage: str = Query("auto", description="auto（盘中优先今日）/ pre / confirm / final"),
 ):
     return svc.radar_home(date, stage)
 
