@@ -21,6 +21,7 @@ import threading
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from ..cache import ttl_cache
 from ..db import query
@@ -214,20 +215,22 @@ _thread: threading.Thread | None = None
 
 
 def _loop() -> None:
+    # 周期调度：抓取耗时计入 10 秒周期（干完再等 10 秒会把间隔拖到 15~40 秒）；
+    # 交易判断按北京时间，不依赖服务器时区
+    import time as _time
+
     while not _stop.is_set():
+        started = _time.time()
         ok = False
         try:
             _set_current(snapshot.refresh())
             ok = True
         except Exception:  # noqa: BLE001 外部源/数据库未就绪时快速重试
             pass
-        now = datetime.now()
+        now = datetime.now(ZoneInfo("Asia/Shanghai"))
         trading = now.weekday() < 5 and (9 * 60 <= now.hour * 60 + now.minute <= 15 * 60)
-        if not ok:
-            delay = 3
-        else:
-            delay = 10 if trading else 300  # 大资金异动要秒级，盘中 10 秒一轮
-        if _stop.wait(delay):
+        period = 3 if not ok else (10 if trading else 300)
+        if _stop.wait(max(0.5, period - (_time.time() - started))):
             break
 
 

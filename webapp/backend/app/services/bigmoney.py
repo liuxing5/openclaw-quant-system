@@ -4,9 +4,11 @@
 数据源（2026-12-28 盘中实测，见面板标注）：
 - 全市场快照：腾讯 qt.gtimg.cn 批量接口（live_snapshot，盘中 10 秒一轮），
   给价格/涨跌幅/成交额/量比/涨跌停价/买一卖一。两轮快照差分 = 短窗成交额增量。
-- 逐笔：东方财富 push2 stock/details，**3 秒聚合逐笔**（时间/价/量(手)/笔数/方向
-  1=买盘 2=卖盘 4=中性），不是 Level-2 真逐笔、更不是席位数据——席位盘中
-  不公开，谁都拿不到。单股请求实测约 1~3 秒，只对快照筛出的候选股抓。
+- 逐笔：腾讯 ifzq getMingxi **3 秒聚合分笔**（时间/价/量(手)/金额/B买盘 S卖盘），
+  与全市场快照同为 gtimg 域；2026-12-28 实测东财 push2 在 Render 出口全灭
+  （tick_ok=0），故换腾讯为主源、东财 push2delay 短超时兜底。腾讯单次只回最近
+  20 笔（约 60 秒），内存按笔号累积拼满 3 分钟窗口并标注实际覆盖秒数。
+  不是 Level-2 真逐笔、更不是席位数据——席位盘中不公开，谁都拿不到。
 - 龙虎榜：东方财富 datacenter 公开报表（盘后披露），营业部净买与当日异动对账。
 
 规则透明、只做观察名单：已涨停标「跟不上」、涨幅过高标「风险高」，不荐股。
@@ -30,8 +32,11 @@ from . import live_snapshot
 
 _UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
        "Referer": "https://quote.eastmoney.com/"}
-_TICK_URL = ("https://push2.eastmoney.com/api/qt/stock/details/get"
+_TICK_URL = ("https://push2delay.eastmoney.com/api/qt/stock/details/get"
              "?secid={secid}&fields1=f1,f2,f3,f4&fields2=f51,f52,f53,f54,f55&pos=-120")
+_TX_TICK_URL = "https://ifzq.gtimg.cn/appstock/app/dealinfo/getMingxi?code={symbol}"
+_TX_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "Referer": "https://gu.qq.com/"}
 _DC_URL = "https://datacenter-web.eastmoney.com/api/data/v1/get?"
 
 # 异动阈值（透明规则，面板同步展示）
@@ -47,6 +52,9 @@ COST = 0.0025  # 双边成本，与事后回填一致
 _prev: dict[str, dict] = {}
 _prev_at: float = 0.0
 _lock = threading.Lock()
+# 腾讯分笔只回最近 20 笔（约 60 秒）：按 (code -> {笔号: tick}) 累积拼 3 分钟窗口
+_tick_ring: dict[str, dict[int, dict]] = {}
+_tick_err: str | None = None
 
 
 def _now() -> datetime:
@@ -67,8 +75,8 @@ def _secid(ts_code: str) -> str:
     return f"{'1' if ex.upper() == 'SH' else '0'}.{pure}"
 
 
-def _get_json(url: str, timeout: float = 8) -> dict:
-    req = urllib.request.Request(url, headers=_UA)
+def _get_json(url: str, timeout: float = 8, headers: dict | None = None) -> dict:
+    req = urllib.request.Request(url, headers=headers or _UA)
     with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 域名固定
         return json.loads(resp.read().decode("utf-8", "replace"))
 
@@ -77,13 +85,84 @@ def _get_json(url: str, timeout: float = 8) -> dict:
 # 东财 3 秒聚合逐笔
 # ---------------------------------------------------------------------------
 
-def _tick_stats(ts_code: str) -> dict | None:
-    """抓最近 120 个 3 秒聚合笔，算近 3 分钟买/卖盘金额与大单。失败返回 None。"""
+def _stats_from_ticks(ticks: list[dict], started: float, source: str) -> dict | None:
+    if not ticks:
+        return None
+    ticks.sort(key=lambda t: t["sec"])
+    last_sec = ticks[-1]["sec"]
+    window = [t for t in ticks if last_sec - t["sec"] <= RULES["tick_window_sec"]]
+    if not window:
+        return None
+    buy = sum(t["amount"] for t in window if t["side"] == 1)
+    sell = sum(t["amount"] for t in window if t["side"] == 2)
+    big_buy = sum(t["amount"] for t in window
+                  if t["side"] == 1 and t["amount"] >= RULES["big_tick_min"])
+    max_tick = max((t["amount"] for t in window), default=0)
+    first_price = window[0]["price"]
+    return {
+        "buy_3m": round(buy), "sell_3m": round(sell), "net_buy_3m": round(buy - sell),
+        "big_buy_3m": round(big_buy), "max_tick": round(max_tick),
+        "tick_count_3m": len(window), "last_tick_time": ticks[-1]["time"],
+        "window_sec": last_sec - window[0]["sec"],
+        "price_chg_3m_pct": round((ticks[-1]["price"] / first_price - 1) * 100, 2)
+        if first_price else None,
+        "fetch_ms": round((time.time() - started) * 1000),
+        "tick_source": source,
+    }
+
+
+def _tick_stats_tencent(ts_code: str) -> dict | None:
+    """腾讯 getMingxi 3 秒聚合分笔：idx/时间/价/涨跌/量(手)/金额(元)/B|S|M。
+
+    单次只回最近 20 笔，内存累积拼窗口（重启后约 2 分钟拼满 3 分钟）。
+    """
+    global _tick_err
+    pure, _, ex = ts_code.partition(".")
+    symbol = f"{'sh' if ex.upper() == 'SH' else 'sz'}{pure}"
     started = time.time()
     try:
-        data = _get_json(_TICK_URL.format(secid=_secid(ts_code)))
+        data = _get_json(_TX_TICK_URL.format(symbol=symbol), timeout=3.5, headers=_TX_UA)
+        raw = ((data.get("data") or {}).get("data")) or ""
+        rows = [r for r in str(raw).split("|") if r]
+    except Exception as exc:  # noqa: BLE001
+        _tick_err = f"tencent {type(exc).__name__}: {str(exc)[:100]}"
+        return None
+    parsed: dict[int, dict] = {}
+    for row in rows:
+        parts = row.split("/")
+        if len(parts) < 7:
+            continue
+        try:
+            idx = int(parts[0])
+            h, m, sec = (int(x) for x in parts[1].split(":"))
+            price, amount = float(parts[2]), float(parts[5])
+        except (ValueError, IndexError):
+            continue
+        side = {"B": 1, "S": 2}.get(parts[6].strip().upper(), 4)
+        parsed[idx] = {"sec": h * 3600 + m * 60 + sec, "time": parts[1],
+                       "price": price, "amount": amount, "side": side}
+    if not parsed:
+        _tick_err = "tencent empty details"
+        return None
+    with _lock:
+        ring = _tick_ring.setdefault(ts_code, {})
+        ring.update(parsed)
+        last_sec = max(t["sec"] for t in ring.values())
+        for k in [k for k, t in ring.items() if last_sec - t["sec"] > 240]:
+            del ring[k]
+        ticks = list(ring.values())
+    return _stats_from_ticks(ticks, started, "tencent-mingxi")
+
+
+def _tick_stats_em(ts_code: str) -> dict | None:
+    """东财 push2delay 3 秒聚合逐笔兜底（短超时，Render 出口实测 push2 全灭）。"""
+    global _tick_err
+    started = time.time()
+    try:
+        data = _get_json(_TICK_URL.format(secid=_secid(ts_code)), timeout=2.5)
         details = (data.get("data") or {}).get("details") or []
-    except Exception:  # noqa: BLE001 单股失败不拖垮整轮
+    except Exception as exc:  # noqa: BLE001
+        _tick_err = f"eastmoney {type(exc).__name__}: {str(exc)[:100]}"
         return None
     ticks = []
     for row in details:
@@ -91,30 +170,18 @@ def _tick_stats(ts_code: str) -> dict | None:
         if len(parts) < 5:
             continue
         try:
-            h, m, s = (int(x) for x in parts[0].split(":"))
+            h, m, sec = (int(x) for x in parts[0].split(":"))
             price, vol_hands, side = float(parts[1]), float(parts[2]), int(parts[4])
         except (ValueError, IndexError):
             continue
-        ticks.append({"sec": h * 3600 + m * 60 + s, "time": parts[0],
+        ticks.append({"sec": h * 3600 + m * 60 + sec, "time": parts[0],
                       "price": price, "amount": price * vol_hands * 100, "side": side})
-    if not ticks:
-        return None
-    last_sec = ticks[-1]["sec"]
-    window = [t for t in ticks if last_sec - t["sec"] <= RULES["tick_window_sec"]]
-    buy = sum(t["amount"] for t in window if t["side"] == 1)
-    sell = sum(t["amount"] for t in window if t["side"] == 2)
-    big_buy = sum(t["amount"] for t in window
-                  if t["side"] == 1 and t["amount"] >= RULES["big_tick_min"])
-    max_tick = max((t["amount"] for t in window), default=0)
-    first_price = window[0]["price"] if window else None
-    return {
-        "buy_3m": round(buy), "sell_3m": round(sell), "net_buy_3m": round(buy - sell),
-        "big_buy_3m": round(big_buy), "max_tick": round(max_tick),
-        "tick_count_3m": len(window), "last_tick_time": ticks[-1]["time"],
-        "price_chg_3m_pct": round((ticks[-1]["price"] / first_price - 1) * 100, 2)
-        if first_price else None,
-        "fetch_ms": round((time.time() - started) * 1000),
-    }
+    return _stats_from_ticks(ticks, started, "eastmoney-delay")
+
+
+def _tick_stats(ts_code: str) -> dict | None:
+    """腾讯分笔为主、东财延迟域兜底；单股失败不拖垮整轮。"""
+    return _tick_stats_tencent(ts_code) or _tick_stats_em(ts_code)
 
 
 # ---------------------------------------------------------------------------
@@ -169,7 +236,7 @@ def scan() -> dict:
 
     tick_ms: list[int] = []
     if trading and top:
-        with ThreadPoolExecutor(max_workers=6) as pool:
+        with ThreadPoolExecutor(max_workers=12) as pool:
             stats = list(pool.map(lambda r: _tick_stats(r["ts_code"]), top))
         for r, st in zip(top, stats):
             r["tick"] = st
@@ -213,6 +280,8 @@ def scan() -> dict:
             "net_buy_3m": tick.get("net_buy_3m"), "big_buy_3m": tick.get("big_buy_3m"),
             "max_tick": tick.get("max_tick"), "last_tick_time": tick.get("last_tick_time"),
             "price_chg_3m_pct": tick.get("price_chg_3m_pct"),
+            "tick_window_sec": tick.get("window_sec"),
+            "tick_source": tick.get("tick_source"),
             "score": round(score, 1), "reasons": reasons,
             "follow_level": level, "follow_label": level_label,
             "trigger_at": now.isoformat(timespec="seconds"),
@@ -229,10 +298,11 @@ def scan() -> dict:
         "snapshot_interval_sec": interval, "refresh_sec": 10,
         "tick_fetch_ms_avg": round(sum(tick_ms) / len(tick_ms)) if tick_ms else None,
         "tick_ok": len(tick_ms), "candidate_n": len(top),
+        "tick_error": _tick_err if len(tick_ms) < len(top) else None,
         "events": events,
         "source": {
             "snapshot": "腾讯行情全市场快照（盘中10秒一轮）",
-            "tick": "东方财富3秒聚合逐笔（非Level-2、非席位数据）",
+            "tick": "腾讯3秒聚合分笔（内存累积3分钟窗口，东财延迟域兜底；非Level-2、非席位数据）",
             "seat": "营业部席位盘中不公开，仅盘后龙虎榜",
         },
         "rules": RULES,
@@ -381,12 +451,16 @@ _thread: threading.Thread | None = None
 
 
 def _loop() -> None:
+    # 周期调度：整轮（含逐笔抓取）压进 10 秒周期，而不是干完再等 10 秒
     while not _stop.is_set():
+        started = time.time()
         try:
             scan.refresh()
         except Exception:  # noqa: BLE001
             pass
-        _stop.wait(10 if _is_trading() else 300)
+        period = 10 if _is_trading() else 300
+        if _stop.wait(max(0.5, period - (time.time() - started))):
+            break
 
 
 def start_refresher() -> None:

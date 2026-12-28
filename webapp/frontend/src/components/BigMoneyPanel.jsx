@@ -3,7 +3,7 @@ import { api } from '../lib/api.js'
 import { fmtAmount, fmtPct } from '../lib/format.js'
 
 /** 盘中大资金异动实时监测：10 秒轮询 /cockpit/bigmoney。
- * 口径明示：腾讯全市场快照差分 + 东财 3 秒聚合逐笔（非 Level-2、非席位）；
+ * 口径明示：腾讯全市场快照差分 + 腾讯 3 秒聚合分笔（非 Level-2、非席位）；
  * 席位只有盘后龙虎榜。已涨停/涨幅过高标跟不上/风险高，只观察不荐股。 */
 
 const levelCls = {
@@ -55,7 +55,7 @@ export default function BigMoneyPanel() {
         </span>
       </div>
       <p className="mt-1 text-[13px] text-slate-400">
-        {data?.note || '腾讯全市场快照差分筛候选 + 东财3秒聚合逐笔确认大单；营业部席位盘中不公开，只有盘后龙虎榜。'}
+        {data?.note || '腾讯全市场快照差分筛候选 + 腾讯3秒聚合分笔确认大单；营业部席位盘中不公开，只有盘后龙虎榜。'}
       </p>
       {err && <p className="mt-2 text-sm text-amber-300">刷新失败（{err}），显示上一帧。</p>}
 
