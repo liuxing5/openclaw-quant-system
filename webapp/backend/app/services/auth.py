@@ -3,7 +3,7 @@
 
 不依赖外部账号服务：用户表落在本地 PostgreSQL ``app_users``，
 密码 PBKDF2-SHA256，登录 token 用 HMAC-SHA256 自签（7 天有效）。
-支付走人工：管理员用 ``/api/v1/auth/activate`` 按 QQ 确认后开通。
+收款暂未接入：先注册试用 + 付费意向登记（app_membership_intents），收款开通后通知；管理员开通接口保留备用。
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ _SECRET = os.getenv("AUTH_SECRET", "biaoge-local-auth-2026").encode()
 _ADMIN_KEY = os.getenv("MEMBERSHIP_ADMIN_KEY", "")  # 无默认值：未配置则开通接口 fail-closed
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _PLANS = {
-    "month": {"label": "月卡", "price": 98, "days": 30},
+    "month": {"label": "早鸟月卡", "price": 49, "original_price": 98, "days": 30},
     "quarter": {"label": "季卡", "price": 268, "days": 90},
     "year": {"label": "年卡", "price": 688, "days": 365},
 }
@@ -62,6 +62,16 @@ def ensure_table() -> None:
             cur = conn.cursor()
             try:
                 cur.execute(_DDL)
+                cur.execute("""
+CREATE TABLE IF NOT EXISTS app_membership_intents (
+    id uuid PRIMARY KEY,
+    email text NOT NULL,
+    plan text NOT NULL,
+    price integer NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (email, plan)
+)
+""")
                 conn.commit()
             finally:
                 cur.close()
@@ -272,3 +282,44 @@ def membership_status_for_token(token: str | None) -> str | None:
     if not user:
         return None
     return (user.get("membership") or {}).get("status")
+
+
+def register_intent(email: str, plan: str) -> dict:
+    """付费意向登记：只记录邮箱+档位，不收款、不开通。重复登记幂等。"""
+    ensure_table()
+    email = (email or "").strip().lower()
+    if not _EMAIL_RE.match(email):
+        raise ValueError("请输入有效邮箱")
+    p = _PLANS.get(plan)
+    if not p:
+        raise ValueError("plan 必须是 month / quarter / year")
+    with db_session() as conn:
+        cur = conn.cursor()
+        try:
+            cur.execute(
+                """
+                INSERT INTO app_membership_intents (id, email, plan, price)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT (email, plan) DO NOTHING
+                """,
+                (str(uuid.uuid4()), email, plan, p["price"]),
+            )
+            conn.commit()
+        finally:
+            cur.close()
+    row = query_one("SELECT count(*) AS c FROM app_membership_intents", ())
+    return {"ok": True, "email": email, "plan": plan, "plan_label": p["label"],
+            "price": p["price"], "intent_count": int((row or {}).get("c") or 0),
+            "note": "已登记意向，收款开通后将邮件通知；登记不产生任何费用。"}
+
+
+def list_intents(admin_key: str) -> dict:
+    ensure_table()
+    if not _ADMIN_KEY:
+        raise PermissionError("服务端未配置 MEMBERSHIP_ADMIN_KEY，意向查询已禁用")
+    if not admin_key or not hmac.compare_digest(str(admin_key), _ADMIN_KEY):
+        raise PermissionError("管理员密钥错误")
+    rows = query("SELECT email, plan, price, created_at FROM app_membership_intents ORDER BY created_at DESC LIMIT 500", ())
+    items = [{"email": r["email"], "plan": r["plan"], "price": r["price"],
+              "created_at": _iso(r.get("created_at"))} for r in (rows or [])]
+    return {"count": len(items), "items": items}

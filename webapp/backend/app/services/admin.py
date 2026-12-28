@@ -892,7 +892,7 @@ def students(page: int, size: int, keyword: str = "") -> dict:
     })
 
 
-_PAYMENT_PLAN_PRICE = {"month": 98, "quarter": 268, "year": 688}
+_PAYMENT_PLAN_PRICE = {"month": 49, "quarter": 268, "year": 688}  # month=早鸟首月价，原价98
 _PAYMENT_CHANNELS = {"wechat": "微信", "alipay": "支付宝"}
 
 

@@ -184,7 +184,7 @@ export default function ProfilePage() {
                   <div key={p.name} className="rounded-xl border border-slate-200 px-4 py-3 text-center dark:border-slate-700">
                     <p className="text-xs text-slate-500 dark:text-slate-400">{p.name}</p>
                     <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-100">¥{p.price}</p>
-                    <p className="mt-1 text-[10px] text-slate-400">联系管理员 QQ：122273233 获取开通</p>
+                    <p className="mt-1 text-[10px] text-slate-400">收款接入中，可在会员页登记付费意向</p>
                   </div>
                 ))}
               </div>

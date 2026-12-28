@@ -52,7 +52,7 @@ export default function AuthPage({ mode = 'login' }) {
           </div>
           <p className="text-xs font-semibold tracking-[0.3em] text-amber-300">QUANT RESEARCH</p>
           <h1 className="display-title mt-2 text-[44px] font-black leading-tight">投研平台</h1>
-          <p className="mt-2 text-sm text-slate-400">注册即送 7 天免费试用 · 到期后订阅月/季/年卡</p>
+          <p className="mt-2 text-sm text-slate-400">注册即送 7 天免费试用 · 早鸟月卡 ¥49（原价 ¥98）</p>
         </div>
 
         <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#0b1220]/95 p-6 shadow-2xl shadow-black/40">
@@ -131,7 +131,7 @@ export default function AuthPage({ mode = 'login' }) {
             </Link>
           </div>
           <p className="mt-4 border-t border-white/10 pt-3 text-center text-[10px] text-slate-500">
-            本平台仅提供数据辅助分析，不构成投资建议 · 客服 QQ 122273233
+            本平台仅提供数据辅助分析，不构成投资建议 · 注册送 7 天试用，付费意向登记中
           </p>
         </div>
       </div>
