@@ -226,7 +226,7 @@ def _loop() -> None:
         if not ok:
             delay = 3
         else:
-            delay = 20 if trading else 300
+            delay = 10 if trading else 300  # 大资金异动要秒级，盘中 10 秒一轮
         if _stop.wait(delay):
             break
 

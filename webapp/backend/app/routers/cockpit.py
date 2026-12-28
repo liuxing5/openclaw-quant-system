@@ -3,7 +3,7 @@
 博主共振明细只进内部版：读取需登录 token，ingest 需环境变量 BLOGGER_INGEST_TOKEN。"""
 from fastapi import APIRouter, Header, HTTPException, Request
 
-from ..services import auth, blogger, cockpit, pipeline
+from ..services import auth, bigmoney, blogger, cockpit, pipeline
 
 router = APIRouter(prefix="/cockpit", tags=["cockpit"])
 
@@ -11,6 +11,12 @@ router = APIRouter(prefix="/cockpit", tags=["cockpit"])
 @router.get("/frame")
 def cockpit_frame():
     return cockpit.frame()
+
+
+@router.get("/bigmoney")
+def cockpit_bigmoney():
+    """盘中大资金异动实时监测（公开行情口径）+ 龙虎榜对账 + 次日溢价回填。"""
+    return bigmoney.payload()
 
 
 @router.get("/sector/{code}")

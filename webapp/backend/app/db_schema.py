@@ -361,6 +361,29 @@ _DDL = [
     """
     CREATE INDEX IF NOT EXISTS idx_radar_bt_created ON app_radar_backtests (created_at DESC)
     """,
+    """
+    CREATE TABLE IF NOT EXISTS app_bigmoney_events (
+        id           bigserial PRIMARY KEY,
+        trade_date   date NOT NULL,
+        ts_code      varchar(16) NOT NULL,
+        name         varchar(64),
+        trigger_at   varchar(32) NOT NULL,
+        bucket       varchar(16) NOT NULL,
+        price        numeric,
+        pct_chg      numeric,
+        score        numeric,
+        net_buy_3m   numeric,
+        big_buy_3m   numeric,
+        delta_amount numeric,
+        follow_level varchar(16),
+        reasons      text,
+        created_at   timestamptz NOT NULL DEFAULT now(),
+        UNIQUE (trade_date, ts_code, bucket)
+    )
+    """,
+    """
+    CREATE INDEX IF NOT EXISTS idx_bigmoney_date ON app_bigmoney_events (trade_date DESC, score DESC)
+    """,
 ]
 
 

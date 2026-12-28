@@ -119,6 +119,12 @@ def start_warmup() -> None:
         live_snapshot.start_refresher()  # 全市场实时快照独立刷新，异动页读热缓存
     except Exception:  # noqa: BLE001
         pass
+    try:
+        from .services import bigmoney
+
+        bigmoney.start_refresher()  # 大资金异动盘中 10 秒重扫
+    except Exception:  # noqa: BLE001
+        pass
     _log("started")
 
 
