@@ -2,7 +2,7 @@
   "title": "杨永兴八步隔夜法",
   "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
   "date": "2026-12-29",
-  "updated": "2026-12-29 01:10:22",
+  "updated": "2026-12-29 14:37:10",
   "steps": [
     {
       "name": "14:30-14:50 尾盘窗口",
@@ -42,19 +42,118 @@
     },
     {
       "name": "VWAP + 强于大盘",
-      "pass": 2,
-      "eliminated": 2,
+      "pass": 5,
+      "eliminated": 0,
       "rule": "全天在 VWAP 上方，且强于上证/深证"
     },
     {
       "name": "回踩 VWAP 不破",
       "pass": 0,
-      "eliminated": 2,
+      "eliminated": 5,
       "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"
     }
   ],
-  "candidates": [],
-  "candidate_count": 0,
+  "candidates": [
+    {
+      "code": "000026.SZ",
+      "name": "飞亚达",
+      "score": null,
+      "entry": 31.63,
+      "stop": 31.62,
+      "target": null,
+      "quant_score": null,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 31.62,
+      "pct_chg": 3.6,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "002987.SZ",
+      "name": "京北方",
+      "score": null,
+      "entry": 12.78,
+      "stop": 12.945,
+      "target": null,
+      "quant_score": null,
+      "tags": [
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 12.945,
+      "pct_chg": 4.41,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "603011.SH",
+      "name": "合锻智能",
+      "score": null,
+      "entry": 19.09,
+      "stop": 19.04,
+      "target": null,
+      "quant_score": null,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 19.04,
+      "pct_chg": 3.98,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "603118.SH",
+      "name": "共进股份",
+      "score": null,
+      "entry": 12.77,
+      "stop": 12.693,
+      "target": null,
+      "quant_score": null,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 12.693,
+      "pct_chg": 3.99,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "002232.SZ",
+      "name": "启明信息",
+      "score": null,
+      "entry": 15.35,
+      "stop": 15.248,
+      "target": null,
+      "quant_score": null,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 15.248,
+      "pct_chg": 3.44,
+      "confirmed": false,
+      "path": "待确认"
+    }
+  ],
+  "candidate_count": 5,
   "confirmed_count": 0,
   "note": "严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 回测确认信号均值 −0.71%/笔（含未来函数口径，真实只会更差），先观察，不建议重仓。"
 }
