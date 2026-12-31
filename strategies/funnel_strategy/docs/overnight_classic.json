@@ -1,8 +1,8 @@
 {
   "title": "杨永兴八步隔夜法",
   "schedule": "14:30 全市场主板扫描 → 14:40-14:50 买入 → 次日 09:30-10:00 卖出",
-  "date": "2026-12-30",
-  "updated": "2026-12-30 14:37:19",
+  "date": "2026-12-31",
+  "updated": "2026-12-31 14:36:59",
   "steps": [
     {
       "name": "14:30-14:50 尾盘窗口",
@@ -42,24 +42,24 @@
     },
     {
       "name": "VWAP + 强于大盘",
-      "pass": 2,
+      "pass": 5,
       "eliminated": 0,
       "rule": "全天在 VWAP 上方，且强于上证/深证"
     },
     {
       "name": "回踩 VWAP 不破",
       "pass": 0,
-      "eliminated": 2,
+      "eliminated": 5,
       "rule": "尾盘回踩均价线不有效跌破，次日 9:30-9:40 清仓"
     }
   ],
   "candidates": [
     {
-      "code": "002232.SZ",
-      "name": "启明信息",
+      "code": "000032.SZ",
+      "name": "深桑达Ａ",
       "score": null,
-      "entry": 16.35,
-      "stop": 16.164,
+      "entry": 12.01,
+      "stop": 11.964,
       "target": null,
       "quant_score": null,
       "tags": [
@@ -69,17 +69,17 @@
         "待确认"
       ],
       "source": "腾讯1m",
-      "vwap": 16.164,
-      "pct_chg": 4.87,
+      "vwap": 11.964,
+      "pct_chg": 4.08,
       "confirmed": false,
       "path": "待确认"
     },
     {
-      "code": "600579.SH",
-      "name": "中化装备",
+      "code": "603118.SH",
+      "name": "共进股份",
       "score": null,
-      "entry": 7.56,
-      "stop": 7.481,
+      "entry": 13.33,
+      "stop": 13.194,
       "target": null,
       "quant_score": null,
       "tags": [
@@ -89,13 +89,70 @@
         "待确认"
       ],
       "source": "腾讯1m",
-      "vwap": 7.481,
-      "pct_chg": 4.71,
+      "vwap": 13.194,
+      "pct_chg": 4.96,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "002657.SZ",
+      "name": "中科金财",
+      "score": null,
+      "entry": 15.82,
+      "stop": 15.745,
+      "target": null,
+      "quant_score": null,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "回踩不破",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 15.745,
+      "pct_chg": 3.67,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "605366.SH",
+      "name": "宏柏新材",
+      "score": null,
+      "entry": 8.38,
+      "stop": 8.175,
+      "target": null,
+      "quant_score": null,
+      "tags": [
+        "VWAP上方",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 8.175,
+      "pct_chg": 4.88,
+      "confirmed": false,
+      "path": "待确认"
+    },
+    {
+      "code": "002819.SZ",
+      "name": "东方中科",
+      "score": null,
+      "entry": 22.76,
+      "stop": 22.045,
+      "target": null,
+      "quant_score": null,
+      "tags": [
+        "VWAP上方",
+        "强于大盘",
+        "待确认"
+      ],
+      "source": "腾讯1m",
+      "vwap": 22.045,
+      "pct_chg": 4.5,
       "confirmed": false,
       "path": "待确认"
     }
   ],
-  "candidate_count": 2,
+  "candidate_count": 5,
   "confirmed_count": 0,
   "note": "严格规则：主板、近20日涨停基因、VWAP/强于大盘、尾盘回踩确认；14:40-14:50 买入，次日 09:30-10:00 卖出。⚠️ 回测确认信号均值 −0.71%/笔（含未来函数口径，真实只会更差），先观察，不建议重仓。"
 }
