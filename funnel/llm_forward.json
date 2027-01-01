@@ -1,7 +1,7 @@
 {
   "source": "llm_multisource",
-  "generated_at": "2027-01-01",
-  "generated_at_time": "2027-01-01 15:56:06",
+  "generated_at": "2027-01-02",
+  "generated_at_time": "2027-01-02 00:04:13",
   "timezone_note": "generated_at/generated_at_time 为北京时间(UTC+8)；data_as_of = daily_quotes 最新交易日（数据实际截止日）",
   "data_as_of": "2027-01-01",
   "quote_coverage": {
